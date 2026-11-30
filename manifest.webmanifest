@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "MS Digital Tech - School ERP",
+  "short_name": "MS Digital Tech",
+  "description": "School management, attendance, academics and fee management by MS Digital Tech.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#102b46",
+  "theme_color": "#102b46",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
