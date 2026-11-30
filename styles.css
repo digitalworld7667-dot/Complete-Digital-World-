@@ -1044,3 +1044,9 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 @media (max-width: 380px) {
   #appView .nav { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Installable app entry point */
+.pwa-install-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #b9954e;background:linear-gradient(135deg,#f2d78f,#c59a4d);color:#172238;border-radius:9px;padding:10px 14px;font:700 13px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.pwa-install-button:disabled{opacity:.7;cursor:default}
+.pwa-install-button.is-ready{box-shadow:0 0 0 3px #d7b76a33}
+@media(max-width:760px){.pwa-install-button{padding:9px 10px;font-size:12px}.site-nav{gap:8px}}

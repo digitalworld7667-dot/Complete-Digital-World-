@@ -1,0 +1,28 @@
+{
+  "name": "MS Digital Tech School ERP",
+  "short_name": "MS Digital",
+  "description": "MS Digital Tech School ERP for school administrators, teachers, parents and students.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#101d31",
+  "theme_color": "#101d31",
+  "categories": [
+    "education",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
