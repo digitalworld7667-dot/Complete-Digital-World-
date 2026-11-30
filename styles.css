@@ -1053,3 +1053,5 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 
 .fee-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fee-summary .stat{min-width:0;padding:14px}.fee-summary .stat b{font-size:clamp(18px,2vw,28px)}
 @media(max-width:760px){.fee-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.premium-fee-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.premium-fee-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}.premium-fee-card small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.premium-fee-card strong{display:block;color:var(--gold);font-size:clamp(16px,1.8vw,23px);overflow-wrap:anywhere}.overview-fee-widget{margin:14px 0}.overview-fee-widget .premium-widget-heading{margin-bottom:12px}@media(max-width:900px){.premium-fee-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
