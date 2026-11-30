@@ -1050,3 +1050,6 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .pwa-install-button:disabled{opacity:.7;cursor:default}
 .pwa-install-button.is-ready{box-shadow:0 0 0 3px #d7b76a33}
 @media(max-width:760px){.pwa-install-button{padding:9px 10px;font-size:12px}.site-nav{gap:8px}}
+
+.fee-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fee-summary .stat{min-width:0;padding:14px}.fee-summary .stat b{font-size:clamp(18px,2vw,28px)}
+@media(max-width:760px){.fee-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
