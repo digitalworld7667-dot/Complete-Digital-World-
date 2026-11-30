@@ -23,6 +23,23 @@ Deno.serve(async (req) => {
     if (error) return reply({ error: error.message || 'Could not select subscription plan.' }, 400);
     return reply(data);
   }
+  if (action === 'set_trial') {
+    if (actor.role !== 'super_admin') return reply({ error: 'Only Super Admin can manage school trials.' }, 403);
+    const schoolId = String(body.school_id || ''), trialAction = String(body.trial_action || '');
+    const days = body.trial_days === null || body.trial_days === undefined ? null : Number(body.trial_days);
+    if (!schoolId || !['start','extend','end'].includes(trialAction) || (trialAction !== 'end' && (!Number.isInteger(days) || days < 1 || days > 365))) return reply({ error: 'Choose a school and a valid trial duration (1–365 days).' }, 400);
+    const { data, error } = await admin.rpc('super_admin_set_trial', { p_actor_id: caller.id, p_school_id: schoolId, p_action: trialAction, p_trial_days: days });
+    if (error) return reply({ error: error.message || 'Could not update school trial.' }, 400);
+    return reply(data);
+  }
+  if (action === 'set_default_trial') {
+    if (actor.role !== 'super_admin') return reply({ error: 'Only Super Admin can change the default trial.' }, 403);
+    const days = Number(body.trial_days);
+    if (!Number.isInteger(days) || days < 1 || days > 365) return reply({ error: 'Default trial must be 1–365 days.' }, 400);
+    const { data, error } = await admin.rpc('super_admin_set_default_trial_days', { p_actor_id: caller.id, p_days: days });
+    if (error) return reply({ error: error.message || 'Could not update default trial.' }, 400);
+    return reply(data);
+  }
   if (action === 'set_plan') {
     if (actor.role !== 'super_admin') return reply({ error: 'Only Super Admin can manage school plans and discounts.' }, 403);
     const schoolId = String(body.school_id || ''), plan = String(body.plan || '');
