@@ -2388,3 +2388,65 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     -webkit-overflow-scrolling:touch!important;
   }
 }
+
+
+/* FINAL PHONE PAGE-SCROLL OVERRIDE.
+   Make the document root the only vertical scroller so a finger swipe anywhere
+   on the dashboard moves the full page, not a nested panel. Desktop is untouched. */
+@media screen and (max-width:760px){
+  html:has(#appView:not([hidden])){
+    display:block!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:scroll!important;
+    scroll-behavior:smooth!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  body:has(#appView:not([hidden])){
+    display:contents!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overscroll-behavior: auto!important;
+    touch-action:pan-y!important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap{
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+  #appView:not([hidden]){
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+  #appView:not([hidden]) .dashboard-shell,
+  #appView:not([hidden]) #panel,
+  #appView:not([hidden]) .premium-dashboard,
+  #appView:not([hidden]) .premium-dashboard-grid,
+  #appView:not([hidden]) .premium-widget{
+    position:relative!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+}
