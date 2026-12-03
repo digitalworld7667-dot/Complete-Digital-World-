@@ -1,9 +1,9 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v2";
+const CACHE_NAME = "ms-digital-tech-pwa-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261130-pwa1",
-  "/app.js?v=20261130-pwaassets1",
+  "/styles.css?v=20261203-mobile-full1",
+  "/app.js?v=20261203-mobile-full1",
   "/favicon.svg?v=20261126-1",
   "/app-icon.svg",
   "/manifest.webmanifest"
@@ -54,7 +54,7 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) cache.put(request, response.clone());
         return response;
       }).catch(() => null);
-      return cached || (await network) || Response.error();
+      return (await network) || cached || Response.error();
     })());
   }
 });
