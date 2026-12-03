@@ -1055,3 +1055,20 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 @media(max-width:760px){.fee-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .premium-fee-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.premium-fee-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}.premium-fee-card small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.premium-fee-card strong{display:block;color:var(--gold);font-size:clamp(16px,1.8vw,23px);overflow-wrap:anywhere}.overview-fee-widget{margin:14px 0}.overview-fee-widget .premium-widget-heading{margin-bottom:12px}@media(max-width:900px){.premium-fee-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Grouped role-specific admin navigation */
+#appView .nav{display:flex;flex-direction:column;align-items:stretch;gap:9px;overflow:visible}
+#appView .nav-overview{width:100%;text-align:left;border:1px solid #b8914c55;background:#1b2b41;color:#e8d4a7;border-radius:10px;padding:12px 13px;font-weight:800}
+#appView .nav-group{border:1px solid #34445a;border-radius:10px;background:#142238;overflow:hidden}
+#appView .nav-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;color:#e2c98f;font-size:11px;font-weight:800;letter-spacing:.65px;text-transform:uppercase;cursor:pointer;user-select:none}
+#appView .nav-group>summary::-webkit-details-marker{display:none}
+#appView .nav-group[open]>summary{border-bottom:1px solid #34445a;background:#192a41}
+#appView .nav-group-chevron{font-size:15px;transition:transform .15s ease}
+#appView .nav-group[open] .nav-group-chevron{transform:rotate(180deg)}
+#appView .nav-group-items{display:flex;flex-direction:column;gap:3px;padding:6px}
+#appView .nav-group-items button{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#c0c9d5;border-radius:7px;padding:9px 10px;font-size:12px}
+#appView .nav-group-items button:hover{background:#22344c;color:#fff}
+#appView .nav-group-items button.active,#appView .nav-overview.active{background:linear-gradient(90deg,#c5a15b30,#c5a15b0d);border-color:#b8914c88;border-left:3px solid #d7b977;color:#f4dca8;font-weight:800}
+@media(max-width:900px){#appView .nav{display:flex;flex-direction:column;flex-wrap:nowrap}#appView .sidebar{max-height:340px;overflow:auto}}
+@media(max-width:700px){#appView .sidebar{max-height:320px}#appView .nav-group-items button{font-size:12px}}
