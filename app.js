@@ -39,6 +39,17 @@
    {title:'Administration',items:['Activity Logs','Accounts']}
   ]
  };
+ function closeMobileDrawer(){const appView=$('#appView'),menuButton=$('#mobileMenuButton');appView?.classList.remove('mobile-drawer-open');menuButton?.setAttribute('aria-expanded','false');}
+ function openMobileDrawer(){const appView=$('#appView'),menuButton=$('#mobileMenuButton');appView?.classList.add('mobile-drawer-open');menuButton?.setAttribute('aria-expanded','true');}
+ function setupMobileAppShell(){
+  const menu=$('#mobileMenuButton'),close=$('#mobileDrawerClose'),backdrop=$('#mobileDrawerBackdrop'),logout=$('#mobileDrawerLogout'),bell=$('#mobileNotificationsButton'),profileButton=$('#mobileProfileButton');
+  if(menu)menu.onclick=()=>$('#appView')?.classList.contains('mobile-drawer-open')?closeMobileDrawer():openMobileDrawer();
+  if(close)close.onclick=closeMobileDrawer;
+  if(backdrop)backdrop.onclick=closeMobileDrawer;
+  if(logout)logout.onclick=()=>$('#logoutBtn')?.click();
+  if(bell)bell.onclick=()=>{const button=$('#nav [data-tab="Notifications"]');if(button)button.click();else openMobileDrawer();};
+  if(profileButton)profileButton.onclick=()=>{openMobileDrawer();$('#mobileDrawerLogout')?.scrollIntoView({block:'nearest'});};
+ }
  function renderSidebar(tabs){
   const groups=adminSidebarGroups[profile.role]||[];
   const used=new Set(['Overview']);
@@ -53,12 +64,13 @@
   const remaining=tabs.filter(item=>!used.has(item));
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+extra;
+  const mobileName=$('#mobileAccountName'),mobileRole=$('#mobileAccountRole');if(mobileName)mobileName.textContent=$('#welcomeName')?.textContent||'Account';if(mobileRole)mobileRole.textContent=$('#roleLabel')?.textContent||'Workspace';
   const mobileNav=$('#mobileNav');
   if(mobileNav){
    mobileNav.innerHTML=tabs.map(item=>'<button type="button" data-mobile-tab="'+esc(item)+'" class="mobile-feature-card '+(item===active?'active':'')+'" aria-current="'+(item===active?'page':'false')+'">'+esc(displayTabLabel(item))+'</button>').join('');
    mobileNav.querySelectorAll('button[data-mobile-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.mobileTab;renderNav();renderPanel();});
   }
-  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;renderNav();renderPanel();});
+  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;closeMobileDrawer();renderNav();renderPanel();});
  }
 
 
@@ -86,7 +98,8 @@
   renderApp();
  }
  async function renderApp(){ $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;$('#topUser').textContent=profile.full_name+' · '+displayRoleLabel(profile.role);$('#roleLabel').textContent=displayRoleLabel(profile.role).toUpperCase();$('#welcomeName').textContent='Welcome, '+profile.full_name;$('#schoolLabel').textContent=profile.school_id?(institutionInfo?.name||'Institution')+' · '+String(institutionInfo?.institution_type||'school').toUpperCase()+' · ID: '+profile.school_id:'Platform-wide administration';let allowedTabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();allowedTabs=allowedTabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}if(!allowedTabs.includes(active))active='Overview';renderSidebar(allowedTabs);renderPanel(); }
- async function renderNav(){let tabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();tabs=tabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}renderSidebar(tabs);}
+ async setupMobileAppShell();
+ function renderNav(){let tabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();tabs=tabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}renderSidebar(tabs);}
  async function queryTable(tab){const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!sessionData?.session?.access_token||!user||!profile)throw new Error('Login session abhi ready nahi hai. Please sign out karke dobara login karein.');const [table,cols]=tableMap[tab];let q=client.from(table).select(cols).limit(tab==='Students'?1000:100).order(tab==='Bus Logs'?'event_time':'created_at',{ascending:false}).throwOnError();if(profile.role!=='super_admin'&&profile.school_id&&cols.includes('school_id'))q=q.eq('school_id',profile.school_id);
   if(profile.role==='student'&&['Attendance','Marks','Fees','Fee Payments','Homework Submissions'].includes(tab)){if(!studentLink)throw new Error('Student profile mapping missing.');q=q.eq('student_id',studentLink)}
   if(profile.role==='parent'&&['Attendance','Marks','Fees','Fee Payments','Homework Submissions','Bus Logs'].includes(tab)){if(!studentLink)throw new Error('Parent-child mapping missing.');q=q.eq('student_id',studentLink)}
