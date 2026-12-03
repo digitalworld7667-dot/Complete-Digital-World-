@@ -53,7 +53,9 @@
   const remaining=tabs.filter(item=>!used.has(item));
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+extra;
-  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;renderNav();renderPanel();});
+  const sidebar=$('.sidebar'),menuToggle=$('#mobileWorkspaceToggle');
+  if(menuToggle){menuToggle.setAttribute('aria-expanded',sidebar.classList.contains('mobile-menu-open')?'true':'false');menuToggle.onclick=()=>{const opened=sidebar.classList.toggle('mobile-menu-open');menuToggle.setAttribute('aria-expanded',opened?'true':'false');menuToggle.innerHTML=(opened?'Close menu':'Open menu')+' <span aria-hidden="true">'+(opened?'×':'☰')+'</span>';};}
+  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;sidebar?.classList.remove('mobile-menu-open');if(menuToggle){menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='Open menu <span aria-hidden="true">☰</span>'; }renderNav();renderPanel();});
  }
 
 
