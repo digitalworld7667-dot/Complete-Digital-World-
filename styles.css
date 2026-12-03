@@ -1746,3 +1746,73 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
   }
   body:has(#appView:not([hidden])) > footer { display: block !important; }
 }
+
+
+/* Mobile-only compact workspace drawer: keep the active dashboard visible. */
+.mobile-workspace-toggle{display:none}
+@media (max-width:760px){
+  #appView:not([hidden]) .sidebar{
+    max-height:none!important;
+    height:auto!important;
+    padding:9px 11px!important;
+    border-radius:13px;
+    overflow:visible!important;
+  }
+  #appView:not([hidden]) .sidebar-heading{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    min-height:34px;
+    padding:0 2px!important;
+    font-size:10px!important;
+    letter-spacing:1.5px;
+  }
+  #appView:not([hidden]) .mobile-workspace-toggle{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:38px;
+    padding:8px 13px;
+    border:1px solid rgba(211,178,112,.72);
+    border-radius:9px;
+    background:linear-gradient(135deg,#d9b66d,#f0d89e);
+    color:#172238;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.2px;
+    touch-action:manipulation;
+  }
+  #appView:not([hidden]) #nav,
+  #appView:not([hidden]) .nav{
+    display:none!important;
+    margin-top:9px;
+  }
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav,
+  #appView:not([hidden]) .sidebar.mobile-menu-open .nav{
+    display:flex!important;
+  }
+  #appView:not([hidden]) .sidebar.mobile-menu-open{
+    max-height:min(62vh,520px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav > .nav-group,
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav > .nav-overview{
+    width:100%!important;
+  }
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav > .nav-group > summary{
+    min-height:43px!important;
+    padding:10px 12px!important;
+  }
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav .nav-group-items button,
+  #appView:not([hidden]) .sidebar.mobile-menu-open #nav > .nav-overview{
+    min-height:41px!important;
+    padding:9px 11px!important;
+  }
+  #appView:not([hidden]) #panel{
+    margin-top:0!important;
+  }
+}
