@@ -1194,3 +1194,358 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     text-align: left;
   }
 }
+
+
+/* ==========================================================
+   FINAL MOBILE ERP WORKSPACE
+   Keep every existing role/module reachable and touch-usable.
+   This block intentionally overrides earlier conflicting
+   phone navigation experiments above.
+   ========================================================== */
+@media (max-width: 760px) {
+  html:has(body #appView:not([hidden])),
+  body:has(#appView:not([hidden])) {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden !important;
+  }
+  body:has(#appView:not([hidden])) {
+    position: fixed;
+    inset: 0;
+    display: block;
+  }
+  body:has(#appView:not([hidden])) > header.top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    padding: 6px 10px;
+    overflow: hidden;
+    z-index: 40;
+  }
+  body:has(#appView:not([hidden])) > header.top .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+  body:has(#appView:not([hidden])) > header.top .brand b {
+    display: block;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  body:has(#appView:not([hidden])) > header.top .brand small {
+    display: block;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  body:has(#appView:not([hidden])) > header.top .logo {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+  body:has(#appView:not([hidden])) > header.top .top-user {
+    flex: 0 1 42%;
+    min-width: 0;
+    max-width: 42%;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body:has(#appView:not([hidden])) > main.wrap {
+    position: absolute;
+    inset: 58px 0 0 0;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    overflow: hidden !important;
+  }
+  #appView:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #appView:not([hidden]) .welcome {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 8px;
+    padding: 11px 12px;
+  }
+  #appView:not([hidden]) .welcome > * {
+    min-width: 0;
+  }
+  #appView:not([hidden]) .welcome h1 {
+    font-size: clamp(18px, 4.8vw, 23px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  #appView:not([hidden]) .welcome p {
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  #appView:not([hidden]) .welcome button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  #appView:not([hidden]) .dashboard-shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) !important;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    gap: 8px;
+    margin: 0;
+    overflow: hidden;
+  }
+  #appView:not([hidden]) .sidebar {
+    position: static !important;
+    inset: auto !important;
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0;
+    min-height: 0;
+    max-height: min(34vh, 250px) !important;
+    padding: 8px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #appView:not([hidden]) .sidebar-heading {
+    padding: 2px 5px 7px;
+    font-size: 9px;
+    text-align: left;
+  }
+  /* Important: nav contains <details> groups, not just buttons.
+     Keep each group full-width and stacked; never put groups in a row. */
+  #appView:not([hidden]) #nav,
+  #appView:not([hidden]) .nav {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start;
+    gap: 6px !important;
+    width: 100%;
+    min-width: 0;
+    overflow: visible !important;
+    padding: 0 0 3px;
+  }
+  #appView:not([hidden]) #nav > .nav-overview,
+  #appView:not([hidden]) #nav > .nav-group {
+    display: block;
+    flex: 0 0 auto;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  #appView:not([hidden]) #nav > .nav-group {
+    overflow: hidden;
+  }
+  #appView:not([hidden]) #nav > .nav-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+  #appView:not([hidden]) #nav > .nav-group[open] > summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  #appView:not([hidden]) #nav .nav-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 6px;
+  }
+  #appView:not([hidden]) #nav .nav-group-items button,
+  #appView:not([hidden]) #nav > .nav-overview {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 11px;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+  #appView:not([hidden]) #panel {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    padding: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #appView:not([hidden]) #panel > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #appView:not([hidden]) #panel .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #appView:not([hidden]) #panel h2 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  #appView:not([hidden]) #panel h3 {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  #appView:not([hidden]) #panel p,
+  #appView:not([hidden]) #panel label,
+  #appView:not([hidden]) #panel .muted {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  #appView:not([hidden]) #panel button,
+  #appView:not([hidden]) #panel input[type="button"],
+  #appView:not([hidden]) #panel input[type="submit"] {
+    min-height: 42px;
+    padding: 10px 12px;
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+  #appView:not([hidden]) #panel input:not([type="checkbox"]):not([type="radio"]),
+  #appView:not([hidden]) #panel select,
+  #appView:not([hidden]) #panel textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 11px;
+    font-size: 16px;
+  }
+  #appView:not([hidden]) #panel input[type="checkbox"],
+  #appView:not([hidden]) #panel input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    vertical-align: middle;
+  }
+  #appView:not([hidden]) #panel .form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 2px 12px;
+    width: 100%;
+    max-width: none;
+  }
+  #appView:not([hidden]) #panel .form-grid .wide {
+    grid-column: 1 / -1;
+  }
+  #appView:not([hidden]) #panel .grid,
+  #appView:not([hidden]) #panel .grid-two,
+  #appView:not([hidden]) #panel .premium-stat-grid,
+  #appView:not([hidden]) #panel .premium-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-width: 0;
+  }
+  #appView:not([hidden]) #panel .card,
+  #appView:not([hidden]) #panel .premium-widget,
+  #appView:not([hidden]) #panel .premium-stat-card {
+    min-width: 0;
+    max-width: 100%;
+    padding: 13px;
+  }
+  #appView:not([hidden]) #panel .actions,
+  #appView:not([hidden]) #panel .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #appView:not([hidden]) #panel .table-wrap,
+  #appView:not([hidden]) #panel .school-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #appView:not([hidden]) #panel table {
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    font-size: 12px;
+  }
+  #appView:not([hidden]) #panel th,
+  #appView:not([hidden]) #panel td {
+    padding: 9px 8px;
+    white-space: nowrap;
+  }
+  #appView:not([hidden]) #panel img,
+  #appView:not([hidden]) #panel video,
+  #appView:not([hidden]) #panel canvas,
+  #appView:not([hidden]) #panel iframe {
+    max-width: 100%;
+  }
+  #appView:not([hidden]) #panel #qrReader {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden;
+  }
+  body:has(#appView:not([hidden])) > footer {
+    display: none !important;
+  }
+}
+@media (max-width: 380px) {
+  #appView:not([hidden]) .welcome {
+    padding: 9px;
+  }
+  #appView:not([hidden]) .welcome h1 {
+    font-size: 18px;
+  }
+  #appView:not([hidden]) #panel {
+    padding: 9px;
+  }
+}
