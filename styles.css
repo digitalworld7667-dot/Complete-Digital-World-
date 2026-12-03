@@ -2345,3 +2345,46 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
   }
   #appView:not([hidden]) #panel .premium-stat-grid > .premium-stat-card > strong{font-size:20px!important}
 }
+
+
+/* MOBILE SCROLL FIX: keep the authenticated workspace in normal document flow.
+   Allow vertical page scrolling on phones; only the side drawer scrolls independently. */
+@media (max-width:760px){
+  html:has(#appView:not([hidden])){
+    height:auto!important;min-height:100%!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+  }
+  body:has(#appView:not([hidden])){
+    position:static!important;
+    display:block!important;
+    height:auto!important;min-height:100vh!important;
+    max-height:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap{
+    display:block!important;position:relative!important;
+    height:auto!important;min-height:100vh!important;max-height:none!important;
+    overflow-x:hidden!important;overflow-y:visible!important;
+    touch-action:pan-y!important;
+  }
+  #appView:not([hidden]){
+    display:block!important;position:relative!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;touch-action:pan-y!important;
+  }
+  #appView:not([hidden]) .dashboard-shell,
+  #appView:not([hidden]) #panel,
+  #appView:not([hidden]) .premium-dashboard,
+  #appView:not([hidden]) .premium-dashboard-grid{
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;
+  }
+  #appView:not([hidden]) .mobile-app-header{position:relative!important;top:auto!important}
+  #appView:not([hidden]) .sidebar{
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}
