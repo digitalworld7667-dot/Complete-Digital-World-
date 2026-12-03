@@ -1907,3 +1907,79 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important;
   }
 }
+
+
+/* Exact phone layout: feature navigation sits INSIDE the admin header card.
+   The dashboard panel remains below it. Desktop/laptop keeps its original sidebar. */
+.mobile-workspace-area{display:none}
+@media (max-width:760px){
+  #appView:not([hidden]) .welcome{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 38px!important;
+    grid-template-areas:"identity logout" "features features"!important;
+    align-items:center!important;
+    gap:9px 10px!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    padding:13px!important;margin:0 0 10px!important;box-sizing:border-box!important;
+  }
+  #appView:not([hidden]) .welcome .welcome-identity{
+    grid-area:identity!important;min-width:0!important;
+  }
+  #appView:not([hidden]) .welcome .eyebrow{
+    display:block!important;font-size:10px!important;letter-spacing:1.6px!important;
+  }
+  #appView:not([hidden]) .welcome h1{
+    margin:3px 0!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.2!important;
+  }
+  #appView:not([hidden]) .welcome #schoolLabel{
+    margin:4px 0 0!important;font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  #appView:not([hidden]) .welcome #logoutBtn{
+    grid-area:logout!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+    padding:0!important;font-size:0!important;border-radius:9px!important;
+  }
+  #appView:not([hidden]) .welcome #logoutBtn::after{content:"↪";font-size:21px!important;font-weight:700!important}
+  #appView:not([hidden]) .mobile-workspace-area{
+    grid-area:features!important;display:block!important;width:100%!important;min-width:0!important;
+    padding-top:8px!important;border-top:1px solid rgba(211,178,112,.38)!important;
+  }
+  #appView:not([hidden]) .mobile-workspace-label{
+    margin:0 0 6px 2px!important;font-size:9px!important;font-weight:800!important;
+    letter-spacing:1.8px!important;color:#d8bd83!important;
+  }
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:stretch!important;gap:7px!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;height:auto!important;min-height:53px!important;padding:1px 2px 11px!important;
+    margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+    box-sizing:border-box!important;white-space:nowrap!important;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain!important;
+    scrollbar-width:auto!important;scrollbar-color:#d9b66d #26364d!important;
+  }
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip::-webkit-scrollbar{display:block!important;height:8px!important}
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip::-webkit-scrollbar-track{background:#26364d!important;border-radius:10px!important}
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip::-webkit-scrollbar-thumb{background:#d9b66d!important;border-radius:10px!important}
+  #appView:not([hidden]) #mobileNav .mobile-feature-card{
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;min-width:94px!important;max-width:150px!important;min-height:42px!important;
+    padding:8px 11px!important;margin:0!important;border:1px solid rgba(210,181,122,.55)!important;
+    border-radius:8px!important;background:#172943!important;color:#e8d6ad!important;
+    font-size:11px!important;font-weight:700!important;line-height:1.2!important;
+    white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important;
+    scroll-snap-align:start;touch-action:pan-x manipulation;
+  }
+  #appView:not([hidden]) #mobileNav .mobile-feature-card.active{
+    background:linear-gradient(145deg,#d8b66f,#f0d99f)!important;
+    border-color:#f4dca4!important;color:#152238!important;
+  }
+  #appView:not([hidden]) .dashboard-shell{
+    display:block!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;
+  }
+  #appView:not([hidden]) .sidebar{display:none!important}
+  #appView:not([hidden]) #panel{
+    display:block!important;width:100%!important;height:auto!important;min-width:0!important;
+    min-height:240px!important;max-height:none!important;margin:0!important;padding:14px!important;
+    box-sizing:border-box!important;overflow:visible!important;
+  }
+}
