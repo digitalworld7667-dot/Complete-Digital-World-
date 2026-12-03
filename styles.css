@@ -2405,15 +2405,15 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     -webkit-overflow-scrolling:touch!important;
   }
   body:has(#appView:not([hidden])){
-    display:contents!important;
+    display:block!important;
     position:static!important;
     inset:auto!important;
     width:100%!important;
     height:auto!important;
-    min-height:0!important;
+    min-height:100dvh!important;
     max-height:none!important;
     overflow:visible!important;
-    overscroll-behavior: auto!important;
+    overscroll-behavior-y:auto!important;
     touch-action:pan-y!important;
   }
   body:has(#appView:not([hidden])) > main.wrap{
