@@ -1072,3 +1072,125 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 #appView .nav-group-items button.active,#appView .nav-overview.active{background:linear-gradient(90deg,#c5a15b30,#c5a15b0d);border-color:#b8914c88;border-left:3px solid #d7b977;color:#f4dca8;font-weight:800}
 @media(max-width:900px){#appView .nav{display:flex;flex-direction:column;flex-wrap:nowrap}#appView .sidebar{max-height:340px;overflow:auto}}
 @media(max-width:700px){#appView .sidebar{max-height:320px}#appView .nav-group-items button{font-size:12px}}
+
+
+/* Mobile admin workspace refinements (College, Coaching and School) */
+@media (max-width: 900px) {
+  .top {
+    height: auto;
+    min-height: 68px;
+    padding: 10px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .top-user {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-size: 11px;
+  }
+  #appView {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 12px 36px;
+    overflow-x: clip;
+  }
+  #appView .dashboard-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+  #appView .sidebar {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    min-width: 0;
+    overflow: visible;
+    padding: 12px;
+  }
+  #appView .nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-direction: initial;
+    flex-wrap: initial;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  #appView .nav-overview,
+  #appView .nav-group {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #appView .nav-overview {
+    grid-column: 1 / -1;
+  }
+  #appView .nav-group > summary {
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  #appView .nav-group-items button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  #appView .dashboard-shell > .panel {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 14px;
+  }
+  #appView .welcome {
+    gap: 12px;
+    padding: 15px;
+    align-items: flex-start;
+  }
+  #appView .welcome h1 {
+    font-size: clamp(20px, 5vw, 25px);
+    line-height: 1.2;
+  }
+  #appView .welcome > * {
+    min-width: 0;
+  }
+  #appView .premium-dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #appView .premium-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #appView .premium-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #appView .premium-stat-card,
+  #appView .premium-widget {
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  #appView .nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #appView .premium-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top {
+    align-items: flex-start;
+  }
+  .top-user {
+    text-align: left;
+  }
+}
