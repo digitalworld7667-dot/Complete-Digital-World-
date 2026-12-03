@@ -41,6 +41,8 @@ Deno.serve(async (req) => {
   if(role==='student'&&(!String(body.class_name||'').trim()||!String(body.roll_number||'').trim())) return reply({error:'Student class and roll number are required.'},400);
   const teacherClasses=role==='teacher'?[...new Set(String(body.class_names||'').split(',').map((x:string)=>x.trim()).filter(Boolean))]:[];
   if(role==='teacher'&&!teacherClasses.length) return reply({error:'Teacher ke liye kam se kam ek assigned class enter karein (comma separated).'},400);
+  const teacherJoiningDate=String(body.joining_date||'').trim(),teacherMonthlySalary=Number(body.monthly_salary);
+  if(role==='teacher'&&(!/^\d{4}-\d{2}-\d{2}$/.test(teacherJoiningDate)||!Number.isFinite(teacherMonthlySalary)||teacherMonthlySalary<=0)) return reply({error:'Teacher joining date aur valid monthly salary required hai.'},400);
   if(role==='parent'){
     const studentId=String(body.student_id||'');
     if(!studentId)return reply({error:'Parent must be linked to a student record.'},400);
@@ -61,7 +63,7 @@ Deno.serve(async (req) => {
   if(role==='school_admin') return reply({success:true,user_id:uid,role,login_id:loginId,temporary_password:tempPassword,message:'School Admin account created. Give the login slip privately; password change is required at first login.'});
   let row:any=null;
   if(role==='student') row={profile_id:uid,school_id:schoolId,student_name:fullName,class_name:String(body.class_name||'').trim(),section:String(body.section||'').trim()||null,roll_number:String(body.roll_number||'').trim(),admission_number:String(body.admission_number||'').trim()||null,guardian_contact:String(body.guardian_contact||'').trim()||null};
-  if(role==='teacher') row={profile_id:uid,school_id:schoolId,teacher_name:fullName,subject:String(body.subject||'').trim()};
+  if(role==='teacher') row={profile_id:uid,school_id:schoolId,teacher_name:fullName,subject:String(body.subject||'').trim(),joining_date:teacherJoiningDate,monthly_salary:teacherMonthlySalary,salary_enabled:true};
   if(role==='parent') row={profile_id:uid,school_id:schoolId,parent_name:fullName,student_id:String(body.student_id||''),relationship:String(body.relationship||'').trim()||null};
   if(role==='bus_driver'){
     if(String(body.bus_number||'').trim()){
