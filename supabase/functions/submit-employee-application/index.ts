@@ -34,8 +34,8 @@ Deno.serve(async (req) => {
   const captchaToken = String(body.captcha_token || '').trim();
 
   if (fullName.length < 2 || fullName.length > 120) return reply({ error: 'Please enter your full name.' }, 400);
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 320) return reply({ error: 'Please enter a valid email address.' }, 400);
-  if (!/^[0-9+()\\-\\s]{8,20}$/.test(phone)) return reply({ error: 'Please enter a valid phone number.' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) return reply({ error: 'Please enter a valid email address.' }, 400);
+  if (!/^[0-9+()\-\s]{8,20}$/.test(phone)) return reply({ error: 'Please enter a valid phone number.' }, 400);
   if (!captchaToken) return reply({ error: 'Please complete CAPTCHA verification.' }, 400);
 
   const captchaBody = new URLSearchParams({ secret: captchaSecret, response: captchaToken });
