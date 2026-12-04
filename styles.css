@@ -2450,3 +2450,74 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     touch-action:pan-y!important;
   }
 }
+
+
+/* FINAL VERIFIED PHONE SCROLL OVERRIDE — all authenticated dashboard roles.
+   The document is the vertical scroller on phones; desktop workspace rules stay intact. */
+@media screen and (max-width:760px){
+  html:has(#appView:not([hidden])){
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  body:has(#appView:not([hidden])){
+    display:block!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:visible!important;
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap{
+    display:block!important;
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    overflow:visible!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #appView:not([hidden]){
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #appView:not([hidden]) .dashboard-shell,
+  #appView:not([hidden]) #panel,
+  #appView:not([hidden]) .premium-dashboard,
+  #appView:not([hidden]) .premium-dashboard-grid,
+  #appView:not([hidden]) .premium-widget{
+    position:relative!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  /* Keep the navigation drawer independently scrollable while open. */
+  #appView:not([hidden]) .sidebar{
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+  }
+}
