@@ -2599,3 +2599,49 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     grid-template-areas:"identity logout" "features features"!important;
   }
 }
+
+/* PHONE SCROLL BEHAVIOUR: match laptop workspace.
+   Header + welcome/features stay in place; dashboard panel scrolls vertically. */
+@media screen and (max-width:760px){
+  html:has(#appView:not([hidden])),
+  body:has(#appView:not([hidden])){
+    width:100%!important;height:100%!important;min-height:100%!important;
+    max-height:100%!important;overflow:hidden!important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;height:100dvh!important;min-height:0!important;
+    max-height:100dvh!important;margin:0!important;overflow:hidden!important;
+  }
+  #appView:not([hidden]){
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    width:100%!important;height:100%!important;min-height:0!important;
+    max-height:100%!important;overflow:hidden!important;
+  }
+  #appView:not([hidden]) .mobile-app-header{
+    position:relative!important;top:auto!important;flex:0 0 auto!important;
+  }
+  #appView:not([hidden]) .welcome{
+    flex:0 0 auto!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;
+  }
+  #appView:not([hidden]) .mobile-workspace-area{display:block!important}
+  #appView:not([hidden]) .dashboard-shell{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    max-height:none!important;overflow:hidden!important;
+  }
+  #appView:not([hidden]) #panel{
+    display:block!important;flex:1 1 0!important;width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #appView:not([hidden]) #panel .premium-dashboard,
+  #appView:not([hidden]) #panel .premium-dashboard-grid,
+  #appView:not([hidden]) #panel .premium-widget{
+    height:auto!important;max-height:none!important;overflow:visible!important;
+  }
+}
