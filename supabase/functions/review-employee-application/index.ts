@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   const url = Deno.env.get('SUPABASE_URL');
   const anon = Deno.env.get('SUPABASE_ANON_KEY');
   const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '');
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!url || !anon || !service || !jwt) return reply({ error: 'A valid Founder session is required.' }, 401);
 
   const callerClient = createClient(url, anon, {
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
   }
 
   const joiningDate = String(body.joining_date || new Date().toISOString().slice(0, 10));
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(joiningDate)) return reply({ error: 'Invalid joining date.' }, 400);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(joiningDate)) return reply({ error: 'Invalid joining date.' }, 400);
   const salaryRaw = body.monthly_salary;
   const salary = salaryRaw === '' || salaryRaw === null || salaryRaw === undefined ? null : Number(salaryRaw);
   if (salary !== null && (!Number.isFinite(salary) || salary < 0 || salary > 10000000)) {
