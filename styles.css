@@ -990,13 +990,14 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 #appView .premium-ad-empty{margin-top:10px;min-height:110px;display:grid;place-items:center;text-align:center;color:#aeb9c8;background:#17253a;border-radius:9px;padding:20px}
 @media(max-width:600px){#appView .ad-admin-card{align-items:flex-start;flex-wrap:wrap}#appView .ad-admin-card img{width:100%;height:130px}#appView .ad-admin-actions{width:100%}}
 
-/* Keep the original bottom advertising area on Super Admin overview only */
-#appView .super-admin-ad-reserved{display:block;width:100%;min-height:220px;margin:30px 0 8px;padding:16px;border:1px dashed #b99455;border-radius:14px;background:linear-gradient(135deg,#101a2a,#17253a);box-sizing:border-box}
-#appView .super-admin-ad-label{display:block;color:#d9bd7e;font-size:9px;font-weight:800;letter-spacing:1.5px;margin-bottom:12px}
-#appView .super-admin-ad-placeholder{min-height:155px;display:grid;place-items:center;color:#aeb9c8;font-size:12px}
-#appView .super-admin-ad-link{display:flex;flex-direction:column;gap:7px;color:#f2dfb4;text-decoration:none}
-#appView .super-admin-ad-link img{display:block;width:100%;max-height:190px;min-height:130px;object-fit:contain;border-radius:8px}
-#appView .super-admin-ad-link span{font-size:12px;font-weight:700}
+/* Compact advertisement slot for every signed-in dashboard except Super Admin */
+#appView .dashboard-ad-slot{display:block;width:100%;min-height:96px;margin:18px 0 4px;padding:10px 12px;border:1px dashed #c5a15b;border-radius:11px;background:linear-gradient(135deg,#121e30,#1a2b42);box-sizing:border-box}
+#appView .dashboard-ad-label{display:block;color:#d9bd7e;font-size:9px;font-weight:800;letter-spacing:1.2px;margin-bottom:7px}
+#appView .dashboard-ad-placeholder{min-height:52px;display:grid;place-items:center;color:#aeb9c8;font-size:11px}
+#appView .dashboard-ad-link{display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#f2dfb4;text-decoration:none}
+#appView .dashboard-ad-link img{display:block;width:100%;max-height:112px;object-fit:contain;border-radius:7px}
+#appView .dashboard-ad-link span{font-size:11px;font-weight:700}
+@media(max-width:760px){#appView .dashboard-ad-slot{min-height:82px;margin:14px 0 2px;padding:8px 10px}#appView .dashboard-ad-link img{max-height:88px}#appView .dashboard-ad-placeholder{min-height:42px}}
 
 /* Institution registration chooser and responsive cards */
 .site-nav .nav-register{border:1px solid rgba(220,190,130,.65);background:transparent;color:#f0d79d;border-radius:30px;padding:9px 18px;font-weight:750;cursor:pointer}
