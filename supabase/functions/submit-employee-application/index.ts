@@ -37,6 +37,7 @@ Deno.serve(async (req) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) return reply({ error: 'Please enter a valid email address.' }, 400);
   if (!/^[0-9+()\-\s]{8,20}$/.test(phone)) return reply({ error: 'Please enter a valid phone number.' }, 400);
   if (!captchaToken) return reply({ error: 'Please complete CAPTCHA verification.' }, 400);
+  if (String(body.declaration || '') !== 'on') return reply({ error: 'Please accept the application declaration.' }, 400);
 
   const captchaBody = new URLSearchParams({ secret: captchaSecret, response: captchaToken });
   const captchaResponse = await fetch('https://api.hcaptcha.com/siteverify', {
@@ -70,6 +71,7 @@ Deno.serve(async (req) => {
     status: 'submitted'
   }).select('id,application_code').single();
 
+  if (error?.code === '23505') return reply({ error: 'An application with this email is already submitted or approved.' }, 409);
   if (error || !data) return reply({ error: 'Application could not be saved. Please try again.' }, 500);
   return reply({ success: true, application_code: data.application_code, message: 'Application submitted successfully.' });
 });
