@@ -41,6 +41,9 @@ create index if not exists employee_applications_status_created_idx
   on public.employee_applications(status, created_at desc);
 create index if not exists employee_applications_email_idx
   on public.employee_applications(lower(email));
+create unique index if not exists employee_applications_one_active_email_idx
+  on public.employee_applications(lower(email))
+  where status in ('submitted','under_review','correction_required','approved');
 
 create table if not exists public.employees (
   id uuid primary key default gen_random_uuid(),
