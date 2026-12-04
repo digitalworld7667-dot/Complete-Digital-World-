@@ -2,19 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://msdigitaltech.in.net/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://msdigitaltech.in.net/school-erp.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://msdigitaltech.in.net/capabilities.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-04</lastmod>
   </url>
-  <url><loc>https://msdigitaltech.in.net/college-erp.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://msdigitaltech.in.net/coaching-management.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://msdigitaltech.in.net/college-erp.html</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://msdigitaltech.in.net/coaching-management.html</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
 </urlset>
