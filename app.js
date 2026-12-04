@@ -370,7 +370,7 @@ async function renderPaymentSettings(panel){
   const cards=available.map(([name,count],i)=>'<article class="premium-stat-card"><span class="premium-stat-icon">'+['▦','♙','♧','◷','₹','▤'][i%6]+'</span><small>'+esc(name.toUpperCase())+'</small><strong>'+count+'</strong><em>Live records</em></article>').join('');
   let dashboardAdMarkup='';
   if(!isSuper){
-   const {data:ads,error:adError}=await client.from('active_dashboard_ads').select('id,title,advertiser_name,image_url,target_url').order('created_at',{ascending:false}).limit(1);
+   const {data:ads,error:adError}=await client.from('dashboard_ad_creatives').select('id,title,advertiser_name,image_url,target_url').order('created_at',{ascending:false}).limit(1);
    if(adError)console.warn('Dashboard advertisement unavailable',adError);
    const ad=ads?.[0];
    if(ad){
