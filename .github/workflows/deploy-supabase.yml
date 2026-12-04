@@ -47,3 +47,9 @@ jobs:
 
       - name: Deploy first-login password activation function
         run: supabase functions deploy complete-first-login --no-verify-jwt --yes
+
+      - name: Deploy public employee application function
+        run: supabase functions deploy submit-employee-application --no-verify-jwt --yes
+
+      - name: Deploy Founder-only employee review function
+        run: supabase functions deploy review-employee-application --no-verify-jwt --yes
