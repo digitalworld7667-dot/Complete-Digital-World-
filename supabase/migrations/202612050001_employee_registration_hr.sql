@@ -5,6 +5,13 @@ alter table public.profiles
   drop constraint if exists profiles_login_id_format_check;
 
 alter table public.profiles
+  drop constraint if exists profiles_role_check;
+
+alter table public.profiles
+  add constraint profiles_role_check
+  check (role in ('super_admin','school_admin','teacher','parent','student','bus_driver','field_executive'));
+
+alter table public.profiles
   add constraint profiles_login_id_format_check
   check (login_id is null or login_id ~ '^MSD-(STD|TCH|PAR|DRV|ADM|FE)-[0-9]{4,10}$');
 
