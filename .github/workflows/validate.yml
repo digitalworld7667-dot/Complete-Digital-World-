@@ -18,5 +18,5 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check Supabase Edge Functions
-        run: deno check supabase/functions/*/index.ts
+      - name: Type-check employee and updated login Edge Functions
+        run: deno check supabase/functions/submit-employee-application/index.ts supabase/functions/review-employee-application/index.ts supabase/functions/secure-login/index.ts

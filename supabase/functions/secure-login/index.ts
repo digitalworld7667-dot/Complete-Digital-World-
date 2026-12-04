@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   let identityForLockout = email;
 
   if (!identifier.includes('@')) {
-    if (!/^MSD-(STD|TCH|PAR|DRV|ADM)-[0-9]{4,10}$/i.test(identifier)) {
+    if (!/^MSD-(STD|TCH|PAR|DRV|ADM|FE)-[0-9]{4,10}$/i.test(identifier)) {
       identityForLockout = identifier;
     } else {
       const { data: profile, error: lookupError } = await admin
