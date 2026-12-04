@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
   if (error || !data.session || !data.user) {
     const authStatus = Number((error as { status?: number } | null)?.status || 0);
     const captchaFailure = /captcha/i.test(String(error?.message || ''));
-    if (!captchaFailure && authStatus !== 429) {
+    if (!captchaFailure && (authStatus === 400 || authStatus === 401)) {
       const { data: failureState, error: failureError } = await admin.rpc('record_login_failure', {
         p_identity_hash: identityHash,
       });
