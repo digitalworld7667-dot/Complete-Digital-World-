@@ -29,6 +29,7 @@ Deploy these functions from their folders:
 
 - `submit-employee-application` — public endpoint, validates hCaptcha server-side before saving an application.
 - `review-employee-application` — validates the caller's active `super_admin` profile before approving, rejecting or requesting corrections.
+- `secure-login` — extended to recognize `MSD-FE-...` Employee IDs, retaining the existing CAPTCHA and 24-hour login-lockout checks.
 
 Both functions have `verify_jwt = false` in `supabase/config.toml` because the submit endpoint is public and the review endpoint performs its own user-JWT and Super Admin authorization checks in the function body. Do not remove those checks.
 
@@ -45,7 +46,7 @@ If `HCAPTCHA_SECRET` is not configured, public applications intentionally fail c
 3. Founder can approve, reject or request correction.
 4. Approval creates a Supabase Auth user, a `profiles` row with role `field_executive`, an employee record and seven training lessons.
 5. HR receives the one-time temporary password in the approval response. Share it privately.
-6. Employee signs in at `employee-portal.html` using the registered email and temporary password, then must change the password at first login.
+6. Employee signs in at `employee-portal.html` using the Employee ID and temporary password, completes CAPTCHA, and must change the password at first login. Login uses the existing `secure-login` lockout flow.
 
 The temporary password is not stored in the employee table and is not displayed again after the approval response. If it is lost, use the existing authorized account recovery process.
 
@@ -60,5 +61,5 @@ This first delivery implements registration, review, account creation, employee 
 - Test public application submission with valid and invalid CAPTCHA tokens.
 - Test HR access with an active Super Admin and confirm a non-admin is denied.
 - Approve a test application and confirm the profile role, employee code and seven training rows are created.
-- Sign in through the employee portal and confirm the first-login password change works.
+- Sign in through the employee portal using Employee ID, CAPTCHA and temporary password; confirm lockout protection and first-login password change work.
 - Confirm employee accounts cannot access the main ERP workspace or another employee's data.
