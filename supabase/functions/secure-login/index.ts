@@ -9,13 +9,19 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
 });
 
+async function hashIdentity(value: string): Promise<string> {
+  const normalized = value.trim().toLowerCase();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const url = Deno.env.get('SUPABASE_URL')!;
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const url = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !anonKey || !serviceKey) return json({ error: 'Server auth configuration missing.' }, 500);
 
   let body: { email?: string; login_id?: string; password?: string; captchaToken?: string };
@@ -30,24 +36,68 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   let email = identifier.toLowerCase();
+  let identityForLockout = email;
+
   if (!identifier.includes('@')) {
     if (!/^MSD-(STD|TCH|PAR|DRV|ADM)-[0-9]{4,10}$/i.test(identifier)) {
-      return json({ error: 'Login ID ya password galat hai.' }, 401);
+      identityForLockout = identifier;
+    } else {
+      const { data: profile, error: lookupError } = await admin
+        .from('profiles').select('id,account_status').eq('login_id', identifier.toUpperCase()).maybeSingle();
+      if (lookupError) return json({ error: 'Login service temporarily unavailable. Please try again.' }, 503);
+      if (!profile) {
+        identityForLockout = identifier;
+      } else {
+        if (profile.account_status !== 'active') return json({ error: 'This account is not active. Please contact your school administrator.' }, 403);
+        const { data: authData, error: authLookupError } = await admin.auth.admin.getUserById(profile.id);
+        if (authLookupError || !authData.user?.email) return json({ error: 'Login ID ya password galat hai.' }, 401);
+        email = authData.user.email.toLowerCase();
+        identityForLockout = email;
+      }
     }
-    const { data: profile, error: lookupError } = await admin
-      .from('profiles').select('id,account_status').eq('login_id', identifier.toUpperCase()).maybeSingle();
-    if (lookupError || !profile) return json({ error: 'Login ID ya password galat hai.' }, 401);
-    if (profile.account_status !== 'active') return json({ error: 'This account is not active. Please contact your school administrator.' }, 403);
-    const { data: authData, error: authLookupError } = await admin.auth.admin.getUserById(profile.id);
-    if (authLookupError || !authData.user?.email) return json({ error: 'Login ID ya password galat hai.' }, 401);
-    email = authData.user.email.toLowerCase();
+  }
+
+  let identityHash: string;
+  try {
+    identityHash = await hashIdentity(identityForLockout);
+    const { data: lockState, error: lockError } = await admin.rpc('check_login_lockout', { p_identity_hash: identityHash });
+    if (lockError || !lockState) {
+      console.error('Login lockout check failed:', lockError);
+      return json({ error: 'Account security check is temporarily unavailable. Please try again.' }, 503);
+    }
+    if (lockState.locked) {
+      return json({ error: 'Too many failed login attempts. This account is locked for 24 hours. Contact your Super Admin if you need help.' }, 429);
+    }
+  } catch (error) {
+    console.error('Login lockout check failed:', error);
+    return json({ error: 'Account security check is temporarily unavailable. Please try again.' }, 503);
   }
 
   const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await authClient.auth.signInWithPassword({
     email, password, options: { captchaToken }
   });
-  if (error || !data.session || !data.user) return json({ error: 'Login ID/email ya password galat hai.' }, 401);
+
+  if (error || !data.session || !data.user) {
+    const authStatus = Number((error as { status?: number } | null)?.status || 0);
+    const captchaFailure = /captcha/i.test(String(error?.message || ''));
+    if (!captchaFailure && authStatus !== 429) {
+      const { data: failureState, error: failureError } = await admin.rpc('record_login_failure', {
+        p_identity_hash: identityHash,
+      });
+      if (failureError) {
+        console.error('Could not record failed login:', failureError);
+        return json({ error: 'Login failed and account security could not be updated. Please try again later.' }, 503);
+      }
+      if (failureState?.locked) {
+        return json({ error: 'Too many failed login attempts. This account is locked for 24 hours. Contact your Super Admin if you need help.' }, 429);
+      }
+    }
+    return json({ error: 'Login ID ya password galat hai.' }, 401);
+  }
+
+  const { error: clearError } = await admin.rpc('clear_login_failures', { p_identity_hash: identityHash });
+  if (clearError) console.error('Could not clear successful login failure counter:', clearError);
 
   const { data: profileState, error: profileStateError } = await admin.from('profiles')
     .select('account_status').eq('id', data.user.id).maybeSingle();
