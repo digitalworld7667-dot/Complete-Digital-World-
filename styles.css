@@ -3,6 +3,7 @@
 .attendance-roster{margin-top:20px}.attendance-roster h3{margin:0}.att-status{min-width:125px;padding:9px;margin:0}.attendance-roster .actions{margin:18px 0 8px}.attendance-roster .panel-head{margin-top:22px}
 
 .captcha-slot{display:flex;justify-content:flex-start;min-height:78px;margin:12px 0;overflow:visible}
+.login-captcha-slot{min-height:0!important;margin:0!important;padding:0!important}
 
 .class-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;padding:12px;border:1px solid var(--line);border-radius:10px}.class-options label,.form-grid label.wide.small{display:flex;align-items:center;gap:8px;font-weight:500}.class-options input,.form-grid label.wide.small input{width:auto;margin:0}.form-grid h3{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--navy)}@media(max-width:760px){.class-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
