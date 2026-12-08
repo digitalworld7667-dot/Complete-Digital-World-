@@ -293,6 +293,31 @@ async function renderPaymentSettings(panel){
 
 
 
+ async function renderMyMarksReport(panel){
+  if(!studentLink)throw new Error(profile.role==='parent'?'Parent account is not linked to a student. Ask School Admin to link the correct student.':'Your student profile could not be found. Contact your School Admin.');
+  const [studentResult,marksResult]=await Promise.all([
+   client.from('students').select('id,student_name,class_name,section,roll_number,admission_number,school_id').eq('id',studentLink).single(),
+   client.from('marks').select('id,subject,exam_name,marks_obtained,maximum_marks,academic_unit_id,created_at').eq('student_id',studentLink).order('created_at',{ascending:false}).limit(500)
+  ]);
+  if(studentResult.error)throw studentResult.error;if(marksResult.error)throw marksResult.error;
+  const student=studentResult.data,marks=marksResult.data||[];
+  const unitIds=[...new Set(marks.map(x=>x.academic_unit_id).filter(Boolean))];
+  let unitNames={};
+  if(unitIds.length){const units=await client.from('institution_academic_units').select('id,name').in('id',unitIds);if(units.error)throw units.error;unitNames=Object.fromEntries((units.data||[]).map(x=>[x.id,x.name]));}
+  const grade=p=>p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':p>=33?'E':'F';
+  const groups=new Map();
+  marks.forEach(m=>{const key=m.exam_name||'Other';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m);});
+  const examNames=[...groups.keys()].sort((a,b)=>a.localeCompare(b));
+  panel.innerHTML='<div class="panel-head"><div><h2>My Report Card</h2><p class="muted">Subject-wise marks, grades and examination performance.</p></div><button class="outline" id="printMyReport" type="button">Print report card</button></div><section class="card"><div class="grid-two"><div><span class="muted">Student</span><h3>'+esc(student.student_name)+'</h3></div><div><span class="muted">Class / Section</span><h3>'+esc(student.class_name)+(student.section?' / '+esc(student.section):'')+'</h3></div><div><span class="muted">Roll number</span><b>'+esc(student.roll_number||'—')+'</b></div><div><span class="muted">Admission number</span><b>'+esc(student.admission_number||'—')+'</b></div></div></section><section class="card"><label>Examination<select id="myReportExam"><option value="">Select examination</option>'+examNames.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><div id="myReportResult"><p class="empty">'+(marks.length?'Select an examination to view your report card.':'No marks have been published yet.')+'</p></div></section>';
+  $('#printMyReport').onclick=()=>window.print();
+  $('#myReportExam').onchange=()=>{
+   const name=$('#myReportExam').value,rows=groups.get(name)||[];
+   if(!rows.length){$('#myReportResult').innerHTML='<p class="empty">Select an examination.</p>';return;}
+   const total=rows.reduce((n,x)=>n+Number(x.marks_obtained),0),maximum=rows.reduce((n,x)=>n+Number(x.maximum_marks),0),percentage=maximum?total/maximum*100:0,passed=rows.every(x=>Number(x.marks_obtained)/Number(x.maximum_marks)*100>=33);
+   $('#myReportResult').innerHTML='<div class="grid-two"><div class="stat"><b>'+total.toFixed(2)+' / '+maximum.toFixed(2)+'</b><span>Total marks</span></div><div class="stat"><b>'+percentage.toFixed(2)+'%</b><span>Overall percentage</span></div><div class="stat"><b>'+grade(percentage)+'</b><span>Overall grade</span></div><div class="stat"><b>'+(passed?'PASS':'NEEDS IMPROVEMENT')+'</b><span>Result status · 33% subject pass threshold</span></div></div><h3>'+esc(name)+' · Subject-wise result</h3><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Academic unit</th><th>Marks</th><th>Percentage</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+rows.map(x=>{const p=Number(x.marks_obtained)/Number(x.maximum_marks)*100;return '<tr><td>'+esc(x.subject)+'</td><td>'+esc(unitNames[x.academic_unit_id]||'—')+'</td><td>'+esc(x.marks_obtained)+' / '+esc(x.maximum_marks)+'</td><td>'+p.toFixed(2)+'%</td><td>'+grade(p)+'</td><td>'+(p>=33?'Pass':'Fail')+'</td></tr>';}).join('')+'</tbody><tfoot><tr><th>Total</th><th>—</th><th>'+total.toFixed(2)+' / '+maximum.toFixed(2)+'</th><th>'+percentage.toFixed(2)+'%</th><th>'+grade(percentage)+'</th><th>'+(passed?'PASS':'NEEDS IMPROVEMENT')+'</th></tr></tfoot></table></div><p class="muted small">This report reflects marks currently saved by your institution. Results may change if an authorized staff member updates the marks.</p>';
+  };
+  if(examNames.length){$('#myReportExam').value=examNames[0];$('#myReportExam').dispatchEvent(new Event('change'));}
+ }
  async function renderSchoolMarksManager(panel){
   const isTeacher=profile.role==='teacher',schoolId=profile.school_id;
   let assigned=[];
@@ -624,6 +649,7 @@ async function renderDriverGps(panel){
   }
   if(active==='Courses & Batches'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'){await renderAcademicUnits(panel,'coaching');return}
   if(active==='Departments & Programs'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='college'){await renderAcademicUnits(panel,'college');return}
+  if(['Marks','My Marks'].includes(active)&&['student','parent'].includes(profile.role)){await renderMyMarksReport(panel);return}
   if(active==='Marks'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicResults(panel);return}
   if(active==='Marks'&&['school_admin','teacher'].includes(profile.role)){await renderSchoolMarksManager(panel);return}
   if(active==='Timetable'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicTimetable(panel);return}
