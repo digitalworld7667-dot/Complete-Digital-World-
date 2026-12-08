@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         return json({ error: 'Too many failed login attempts. This account is locked for 24 hours. Contact your Super Admin if you need help.' }, 429);
       }
     }
-    return json({ error: 'Login ID ya password galat hai.' }, 401);
+    return json({ error: 'The Login ID or password is incorrect.' }, 401);
   }
 
   const { error: clearError } = await admin.rpc('clear_login_failures', { p_identity_hash: identityHash });
