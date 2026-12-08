@@ -754,11 +754,35 @@ async function renderQrAttendance(panel){
   if(isSuper){const r=await client.from('schools').select('id,name').order('name');if(r.error)throw r.error;schools=r.data||[];}
   if(isTeacher){const tr=await client.from('teachers').select('id').eq('profile_id',user.id).maybeSingle();if(tr.error)throw tr.error;if(!tr.data)throw new Error('Teacher profile mapping nahi mila.');teacherId=tr.data.id;const ar=await client.from('teacher_class_assignments').select('class_name').eq('teacher_id',teacherId);if(ar.error)throw ar.error;assignedClasses=[...new Set((ar.data||[]).map(x=>x.class_name))].sort();}
   const schoolOptions=isSuper?'<label>School<select id="qrSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
-  panel.innerHTML='<div class="panel-head"><div><h2>QR attendance</h2><p class="muted">Generate student QR cards or scan a student QR.</p></div><button class="outline" id="qrBack" type="button">Back</button></div><div class="card"><h3>1. Generate student QR cards</h3><div class="form-grid">'+schoolOptions+'<div class="wide"><p class="muted small">All active students ke QR cards ek saath generate honge. Class, section ya roll select karne ki zaroorat nahi.</p><button class="primary" id="qrLoadStudents" type="button">Generate QR Cards for All Active Students</button></div></div><div id="qrCards" class="grid-two"><p class="muted">Choose class to generate QR cards.</p></div></div><div class="card"><h3>2. Scan QR to mark Present</h3><p class="muted small">Scan a student QR card. Attendance date is the current school database date.</p><div id="qrReader" style="max-width:480px;width:100%"></div><div class="actions"><button class="primary" id="startQrScanner" type="button">Start camera scanner</button><button class="outline" id="stopQrScanner" type="button" disabled>Stop scanner</button></div><div id="qrScanResult" class="message" hidden></div></div>';
+  panel.innerHTML='<div class="panel-head"><div><h2>QR attendance</h2><p class="muted">Generate student QR cards or scan a student QR.</p></div><button class="outline" id="qrBack" type="button">Back</button></div><div class="card"><h3>1. Generate student QR cards</h3><div class="form-grid">'+schoolOptions+'<div class="wide"><p class="muted small">All active students ke QR cards ek saath generate honge. Class, section ya roll select karne ki zaroorat nahi.</p><button class="primary" id="qrLoadStudents" type="button">Generate QR Cards for All Active Students</button></div><div class="wide"><label>Generate QR for one student (name / roll / admission number)<input id="singleQrSearch" type="search" placeholder="Type student name or number"></label><button class="outline" id="singleQrFind" type="button">Find student</button><div id="singleQrMatches" class="wide"></div></div></div><div id="qrCards" class="grid-two"><p class="muted">Choose class to generate QR cards.</p></div></div><div class="card"><h3>2. Scan QR to mark Present</h3><p class="muted small">Scan a student QR card. Attendance date is the current school database date.</p><div id="qrReader" style="max-width:480px;width:100%"></div><div class="actions"><button class="primary" id="startQrScanner" type="button">Start camera scanner</button><button class="outline" id="stopQrScanner" type="button" disabled>Stop scanner</button></div><div id="qrScanResult" class="message" hidden></div></div>';
   $('#qrBack').onclick=()=>renderAttendanceModes(panel);
   const getSchool=()=>isSuper?$('#qrSchool').value:profile.school_id;
   const cards=$('#qrCards');
   if(isSuper)$('#qrSchool').onchange=()=>{cards.innerHTML='<p class="muted">Ready to generate all active student QR cards.</p>';};
+  $('#singleQrFind').onclick=async()=>{
+   const term=$('#singleQrSearch').value.trim(),schoolId=getSchool(),box=$('#singleQrMatches');
+   if(!schoolId){appMessage('School select karein.','error');return;}
+   if(!term){appMessage('Student name ya roll number likhein.','error');return;}
+   box.innerHTML='<p class="muted">Searching…</p>';
+   try{
+    let q=client.from('students').select('id,student_name,class_name,section,roll_number,admission_number').eq('school_id',schoolId).eq('student_status','active').or('student_name.ilike.%'+term+'%,roll_number.ilike.%'+term+'%,admission_number.ilike.%'+term+'%').order('student_name').limit(20);
+    if(isTeacher&&assignedClasses.length)q=q.in('class_name',assignedClasses);
+    const r=await q;if(r.error)throw r.error;
+    if(!r.data?.length){box.innerHTML='<p class="muted">No matching active student found.</p>';return;}
+    box.innerHTML='<div class="grid-two">'+r.data.map(st=>'<section class="card"><b>'+esc(st.student_name)+'</b><p class="muted small">Class '+esc(st.class_name)+' · Section '+esc(st.section||'—')+' · Roll '+esc(st.roll_number||'—')+'</p><button type="button" class="primary singleQrMake" data-student="'+esc(st.id)+'">Generate this student QR</button></section>').join('')+'</div>';
+    box.querySelectorAll('.singleQrMake').forEach(btn=>btn.onclick=async()=>{
+     btn.disabled=true;try{
+      const st=r.data.find(x=>x.id===btn.dataset.student);
+      const tokenResult=await client.rpc('get_or_create_student_attendance_qr',{p_student_id:st.id});if(tokenResult.error)throw tokenResult.error;
+      const token=tokenResult.data?.[0]?.token;if(!token)throw new Error('QR token could not be generated');
+      box.querySelectorAll('.singleQrResult').forEach(x=>x.remove());
+      const target=document.createElement('div');target.className='card singleQrResult';target.style.textAlign='center';target.innerHTML='<h3>'+esc(st.student_name)+'</h3><p>Class '+esc(st.class_name)+' · Section '+esc(st.section||'—')+' · Roll '+esc(st.roll_number||'—')+'</p><div class="singleQrImage" style="display:flex;justify-content:center;margin:12px"></div><button type="button" class="outline singleQrPrint">Print this QR card</button>';box.appendChild(target);
+      new QRCode(target.querySelector('.singleQrImage'),{text:token,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+      target.querySelector('.singleQrPrint').onclick=()=>{const n=target.querySelector('.singleQrImage');const img=n.querySelector('img')?.src||n.querySelector('canvas')?.toDataURL();if(!img){appMessage('QR image ready nahi hai.','error');return;}const w=window.open('','_blank','width=600,height=700');if(!w){appMessage('Allow pop-ups to print QR card.','error');return;}w.document.write('<html><head><title>Student QR Card</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>'+esc(st.student_name)+'</h2><p>Class '+esc(st.class_name)+' · Section '+esc(st.section||'—')+' · Roll '+esc(st.roll_number||'—')+'</p><img style="width:220px;height:220px" src="'+img+'"></body></html>');w.document.close();w.focus();w.print();};
+     }catch(e){appMessage(e.message||String(e),'error');}finally{btn.disabled=false;}
+    });
+   }catch(e){box.innerHTML='<p class="message error">'+esc(e.message||String(e))+'</p>';}
+  };
   $('#qrLoadStudents').onclick=async()=>{
    const btn=$('#qrLoadStudents'),schoolId=getSchool();if(!schoolId){appMessage('School select karein.','error');return;}
    btn.disabled=true;cards.innerHTML='<p class="muted">All active students ke secure QR cards generate ho rahe hain…</p>';
