@@ -315,6 +315,60 @@ async function renderPaymentSettings(panel){
   };
   if(examNames.length){$('#myReportExam').value=examNames[0];$('#myReportExam').dispatchEvent(new Event('change'));}
  }
+ async function renderHomeworkWorkspace(panel){
+  const role=profile.role,schoolId=profile.school_id,isStudent=role==='student',isParent=role==='parent',isTeacher=role==='teacher',canAssign=['school_admin','teacher'].includes(role),canReview=['school_admin','teacher'].includes(role);
+  let student=null,teacherId=null,assignedClasses=[];
+  if(isStudent||isParent){
+   if(!studentLink)throw new Error(isParent?'Parent account is not linked to a student. Ask School Admin to link the correct student.':'Your student profile could not be found.');
+   const sr=await client.from('students').select('id,student_name,class_name,section,roll_number').eq('id',studentLink).single();if(sr.error)throw sr.error;student=sr.data;
+  }
+  if(isTeacher){
+   const tr=await client.from('teachers').select('id').eq('profile_id',user.id).maybeSingle();if(tr.error)throw tr.error;if(!tr.data)throw new Error('Your teacher profile could not be found.');
+   teacherId=tr.data.id;const ar=await client.from('teacher_class_assignments').select('class_name').eq('teacher_id',teacherId);if(ar.error)throw ar.error;assignedClasses=[...new Set((ar.data||[]).map(x=>x.class_name).filter(Boolean))].sort();
+  }
+  const activeStudents=canAssign&&role==='school_admin'?await client.from('students').select('class_name,section').eq('school_id',schoolId).eq('student_status','active').order('class_name').limit(2000):null;
+  if(activeStudents?.error)throw activeStudents.error;
+  const classes=role==='school_admin'?[...new Set((activeStudents?.data||[]).map(x=>x.class_name).filter(Boolean))].sort():assignedClasses;
+  panel.innerHTML='<div class="panel-head"><div><h2>Homework & Assignments</h2><p class="muted">'+(canAssign?'Create assignments, track submissions and provide feedback.':'View assigned homework and track submission status.')+'</p></div></div>'+
+   (canAssign?'<section class="card"><h3>Create homework</h3><form id="homeworkCreateForm" class="form-grid"><label>Class / Course<select name="class_name" id="hwClass" required><option value="">Select class</option>'+classes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><label>Section<select name="section" id="hwSection"><option value="">All sections</option></select></label><label>Subject<input name="subject" maxlength="120" required placeholder="Mathematics"></label><label>Homework title<input name="title" maxlength="180" required placeholder="Chapter 3 exercises"></label><label>Due date<input name="due_date" type="date" min="'+new Date().toISOString().slice(0,10)+'"></label><label class="wide">Instructions<textarea name="description" rows="3" maxlength="5000" placeholder="Explain the work students need to complete."></textarea></label><div class="wide"><button class="primary" type="submit">Publish homework</button></div></form></section>':'')+
+   '<section class="card"><div class="panel-head"><h3>'+(isStudent||isParent?'Assigned homework':'Published homework')+'</h3><button class="outline small" id="refreshHomework" type="button">Refresh</button></div><div id="homeworkList"><p class="loading">Loading assignments…</p></div></section><section class="card" id="homeworkSubmissionArea" hidden><h3>Submit homework</h3><div id="homeworkSubmissionForm"></div></section>';
+  if(canAssign&&role==='school_admin'){
+   $('#hwClass').onchange=()=>{const opts=[...new Set((activeStudents.data||[]).filter(x=>x.class_name===$('#hwClass').value).map(x=>(x.section||'').trim()).filter(Boolean))].sort();$('#hwSection').innerHTML='<option value="">All sections</option>'+opts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');};
+  }
+  const form=$('#homeworkCreateForm');
+  if(form)form.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form));const payload={school_id:schoolId,class_name:d.class_name,section:d.section||null,subject:d.subject.trim(),title:d.title.trim(),description:d.description.trim()||null,due_date:d.due_date||null,assigned_by:user.id};const btn=form.querySelector('[type=submit]');btn.disabled=true;try{const {error}=await client.from('homework').insert(payload);if(error)throw error;appMessage('Homework published successfully.','success');form.reset();await loadHomework();}catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}};
+  async function loadHomework(){
+   const box=$('#homeworkList');box.innerHTML='<p class="loading">Loading assignments…</p>';
+   try{
+    let q=client.from('homework').select('id,class_name,section,subject,title,description,due_date,assigned_by,created_at').eq('school_id',schoolId).order('created_at',{ascending:false}).limit(300);
+    if(student){q=q.eq('class_name',student.class_name);}
+    if(isTeacher){if(!assignedClasses.length){box.innerHTML='<p class="empty">No classes are assigned to your teacher account yet.</p>';return;}q=q.in('class_name',assignedClasses);}
+    const hr=await q;if(hr.error)throw hr.error;const homework=hr.data||[];
+    if(!homework.length){box.innerHTML='<p class="empty">No homework has been published yet.</p>';return;}
+    const ids=homework.map(x=>x.id);
+    const sr=await client.from('homework_submissions').select('id,homework_id,student_id,submission_text,attachment_url,submitted_at,status,teacher_feedback,marks').eq('school_id',schoolId).in('homework_id',ids).order('submitted_at',{ascending:false});if(sr.error)throw sr.error;
+    const submissions=sr.data||[],byHomework=new Map();submissions.forEach(x=>{if(!byHomework.has(x.homework_id))byHomework.set(x.homework_id,[]);byHomework.get(x.homework_id).push(x);});
+    const studentsById={};
+    if(canReview&&submissions.length){const st=await client.from('students').select('id,student_name,roll_number').in('id',[...new Set(submissions.map(x=>x.student_id))]);if(st.error)throw st.error;(st.data||[]).forEach(x=>studentsById[x.id]=x);}
+    box.innerHTML=homework.map(h=>{
+     const own=(byHomework.get(h.id)||[]).find(x=>x.student_id===studentLink),list=byHomework.get(h.id)||[];
+     const due=h.due_date?new Date(h.due_date+'T23:59:59'):null,overdue=due&&due<new Date();
+     return '<article class="card" style="margin:12px 0"><div class="panel-head"><div><h3>'+esc(h.title)+'</h3><p class="muted small">'+esc(h.subject)+' · '+esc(h.class_name)+(h.section?' / '+esc(h.section):' / All sections')+'</p></div><span class="badge">'+(h.due_date?'Due '+esc(h.due_date):'No due date')+'</span></div><p>'+esc(h.description||'No additional instructions.')+'</p>'+
+      (student||isParent?'<p><b>Status:</b> '+(own?esc(own.status.toUpperCase()):'<span class="muted">Not submitted</span>')+'</p>'+(own?.teacher_feedback?'<p><b>Teacher feedback:</b> '+esc(own.teacher_feedback)+'</p>':'')+(own?.marks!==null&&own?.marks!==undefined?'<p><b>Marks:</b> '+esc(own.marks)+'</p>':'')+(isStudent?'<button class="primary" type="button" data-submit-homework="'+esc(h.id)+'" data-title="'+esc(h.title)+'" '+(own?'disabled':'')+'>'+(own?'Submitted':'Submit homework')+'</button>':''):'')+
+      (canReview?'<p class="muted small">'+list.length+' submission(s)</p>'+(list.length?'<div class="table-wrap"><table><thead><tr><th>Student</th><th>Submission</th><th>Status</th><th>Review</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+esc(studentsById[x.student_id]?.student_name||'Student')+' · '+esc(studentsById[x.student_id]?.roll_number||'')+'</td><td>'+esc(x.submission_text||'—')+(x.attachment_url?' <a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener">Open attachment</a>':'')+'</td><td>'+esc(x.status)+'</td><td><button class="outline small" type="button" data-review-homework="'+esc(x.id)+'" data-feedback="'+esc(x.teacher_feedback||'')+'" data-marks="'+esc(x.marks??'')+'">Review</button></td></tr>').join('')+'</tbody></table></div>':'<p class="muted small">No student submissions yet.</p>'):'')+'</article>';
+    }).join('');
+    box.querySelectorAll('[data-submit-homework]').forEach(btn=>btn.onclick=()=>openSubmission(btn.dataset.submitHomework,btn.dataset.title));
+    box.querySelectorAll('[data-review-homework]').forEach(btn=>btn.onclick=async()=>{const feedback=prompt('Teacher feedback:',btn.dataset.feedback);if(feedback===null)return;const raw=prompt('Marks (optional):',btn.dataset.marks);if(raw===null)return;const update={status:'reviewed',teacher_feedback:feedback.trim(),reviewed_by:user.id};if(raw.trim()!==''){const n=Number(raw);if(!Number.isFinite(n)||n<0){appMessage('Enter valid non-negative marks.','error');return;}update.marks=n;}btn.disabled=true;try{const {error}=await client.from('homework_submissions').update(update).eq('id',btn.dataset.reviewHomework).eq('school_id',schoolId);if(error)throw error;appMessage('Submission reviewed successfully.','success');await loadHomework();}catch(err){appMessage(friendlyError(err),'error');btn.disabled=false;}});
+   }catch(err){box.innerHTML='<p class="message error">'+esc(friendlyError(err))+'</p>';}
+  }
+  function openSubmission(homeworkId,title){
+   const area=$('#homeworkSubmissionArea'),mount=$('#homeworkSubmissionForm');area.hidden=false;mount.innerHTML='<p><b>'+esc(title)+'</b></p><form id="studentHomeworkSubmit" class="form-grid"><label class="wide">Your answer / work<textarea name="submission_text" rows="5" maxlength="10000" required placeholder="Write your answer or explain your completed work."></textarea></label><label class="wide">Attachment link (optional)<input name="attachment_url" type="url" placeholder="Paste a shareable file link"></label><div class="wide"><button class="primary" type="submit">Send submission</button></div></form>';
+   $('#studentHomeworkSubmit').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;try{const {error}=await client.from('homework_submissions').insert({school_id:schoolId,homework_id:homeworkId,student_id:studentLink,submission_text:d.submission_text.trim(),attachment_url:d.attachment_url.trim()||null,submitted_at:new Date().toISOString(),status:'submitted'});if(error)throw error;appMessage('Homework submitted successfully.','success');area.hidden=true;await loadHomework();}catch(err){appMessage(friendlyError(err),'error');btn.disabled=false;}};
+   area.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('#refreshHomework').onclick=loadHomework;
+  await loadHomework();
+ }
  async function renderSchoolMarksManager(panel){
   const isTeacher=profile.role==='teacher',schoolId=profile.school_id;
   let assigned=[];
@@ -647,6 +701,7 @@ async function renderDriverGps(panel){
   if(active==='Courses & Batches'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'){await renderAcademicUnits(panel,'coaching');return}
   if(active==='Departments & Programs'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='college'){await renderAcademicUnits(panel,'college');return}
   if(['Marks','My Marks'].includes(active)&&['student','parent'].includes(profile.role)){await renderMyMarksReport(panel);return}
+  if(active==='Homework'&&['school_admin','teacher','student','parent'].includes(profile.role)){await renderHomeworkWorkspace(panel);return}
   if(active==='Marks'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicResults(panel);return}
   if(active==='Marks'&&['school_admin','teacher'].includes(profile.role)){await renderSchoolMarksManager(panel);return}
   if(active==='Timetable'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicTimetable(panel);return}
