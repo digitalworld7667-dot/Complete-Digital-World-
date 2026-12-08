@@ -792,7 +792,7 @@ async function renderDriverGps(panel){
    $('#openConfiguredAttendance').onclick=()=>{if(!savedMode)return;if(savedMode==='simple')renderManualAttendance(panel);else if(savedMode==='qr')renderQrAttendance(panel);else renderMachineAttendance(panel);};
    $('#openAttendanceReports').onclick=()=>renderAttendanceReports(panel);
   }
-  if(!isSuper&&!isSchoolAdmin){panel.innerHTML='<div class="panel-head"><div><h2>Attendance</h2><p class="muted">Ask your School Admin to configure the permanent attendance method before using this section.</p></div></div><button class="outline" id="teacherAttendanceReports">View attendance reports</button>';$('#teacherAttendanceReports').onclick=()=>renderAttendanceReports(panel);return;}
+  if(isTeacher){const r=await client.from('school_settings').select('settings').eq('school_id',profile.school_id).maybeSingle();if(r.error)throw r.error;const settings=r.data?.settings&&typeof r.data.settings==='object'?r.data.settings:{};const mode=settings.attendance_mode;if(mode==='simple'){await renderManualAttendance(panel);return;}if(mode==='qr'){await renderQrAttendance(panel);return;}if(mode==='machine'){await renderMachineAttendance(panel);return;}panel.innerHTML='<div class="panel-head"><div><h2>Student Attendance</h2><p class="muted">The School Admin must configure the institution attendance mode before teachers can mark student attendance.</p></div></div><div class="empty">Attendance mode has not been configured yet. Please contact your School Admin.</div>';return;}if(!isSuper&&!isSchoolAdmin){panel.innerHTML='<div class="empty">Attendance is not available for this account.</div>';return;}
   await loadSettings();
 }
 async function renderQrAttendance(panel){
