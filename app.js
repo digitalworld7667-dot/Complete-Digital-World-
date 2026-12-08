@@ -645,7 +645,7 @@ async function renderDriverGps(panel){
   panel.innerHTML='<div class="panel-head"><div><h2>School attendance & performance</h2><p class="muted">Poore school ki daily attendance, missing entries aur performance trend — bina har student ko search kiye.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="card"><div class="form-grid">'+schoolField+'<label>Quick period<select id="reportPreset"><option value="today">Today</option><option value="10">Last 10 days</option><option value="12">Last 12 days</option><option value="30">Last 30 days</option><option value="custom">Custom date range</option></select></label><label>From date<input id="reportFrom" type="date" value="'+today+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Load full school report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download CSV / Excel</button><button class="outline" id="printAttendanceReport" type="button" disabled>Print / Save PDF</button></div></div></div><div id="attendanceReportResult"><p class="empty">Aaj ki poori school attendance dekhne ke liye Load full school report dabayein.</p></div>';
   $('#reportBack').onclick=()=>renderAttendanceModes(panel);
   const getSchool=()=>isSuper?$('#reportSchool').value:profile.school_id;
-  let currentSummary=[],currentDetails=[],currentSchoolName='School',activeDay=today;
+  let currentSummary=[],currentDetails=[],currentExportDetails=[],currentSchoolName='School',activeDay=today;
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const setPreset=value=>{const end=isoToday(),days=value==='today'?1:Number(value);if(value==='custom')return;$('#reportTo').value=end;$('#reportFrom').value=shiftDate(end,-(days-1));};
   $('#reportPreset').onchange=()=>{const v=$('#reportPreset').value;if(v!=='custom'){setPreset(v);$('#runAttendanceReport').click();}};
@@ -660,7 +660,7 @@ async function renderDriverGps(panel){
    const lines=['DAILY SCHOOL ATTENDANCE SUMMARY','Date,Total Active Students,Present,Late,Absent,Leave,Not Marked,Attendance Rate'];
    currentSummary.forEach(x=>lines.push([x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'].map(csvCell).join(',')));
    lines.push('','STUDENT-WISE ATTENDANCE DETAILS','Date,Student Name,Class,Section,Roll Number,Status');
-   currentDetails.forEach(x=>lines.push([x.date,x.name,x.class,x.section,x.roll,x.status].map(csvCell).join(',')));
+   currentExportDetails.forEach(x=>lines.push([x.date,x.name,x.class,x.section,x.roll,x.status].map(csvCell).join(',')));
    return '\uFEFF'+lines.join('\r\n');
   }
   $('#runAttendanceReport').onclick=async()=>{
@@ -681,13 +681,13 @@ async function renderDriverGps(panel){
     const summarize=(start,end)=>{const out=[];for(let d=start;d<=end;d=shiftDate(d,1)){let present=0,late=0,absent=0,leave=0,marked=0;roster.forEach(st=>{const status=byStudentDate.get(d+'|'+st.id);if(!status)return;marked++;if(status==='present')present++;else if(status==='late')late++;else if(status==='absent')absent++;else if(status==='leave')leave++;});const unmarked=Math.max(0,roster.length-marked),eligible=Math.max(0,roster.length-leave),rate=eligible?Math.round(((present+late)/eligible)*1000)/10:0;out.push({date:d,total:roster.length,present,late,absent,leave,marked,unmarked,rate});}return out;};
     currentSummary=summarize(from,to);
     const previousMap=new Map(previous.map(r=>[r.attendance_date+'|'+r.student_id,String(r.status||'').toLowerCase()]));
-    const previousRates=[];for(let d=shiftDate(from,-days);d<from;d=shiftDate(d,1)){let p=0,l=0,v=0;roster.forEach(st=>{const s=previousMap.get(d+'|'+st.id);if(s==='present')p++;if(s==='late')l++;if(s==='leave')v++;});const eligible=Math.max(0,roster.length-v);if(eligible)previousRates.push((p+l)/eligible*100);}
+    const previousRates=[];for(let d=shiftDate(from,-days);d<from;d=shiftDate(d,1)){let p=0,l=0,v=0,markedPrev=0;roster.forEach(st=>{const s=previousMap.get(d+'|'+st.id);if(s){markedPrev++;if(s==='present')p++;if(s==='late')l++;if(s==='leave')v++;}});const eligible=Math.max(0,roster.length-v);if(eligible&&markedPrev)previousRates.push((p+l)/eligible*100);}
     const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
     const currentAvg=avg(currentSummary.filter(x=>x.marked>0).map(x=>x.rate)),previousAvg=avg(previousRates),delta=Math.round((currentAvg-previousAvg)*10)/10;
     const first=currentSummary[0]?.rate||0,last=[...currentSummary].reverse().find(x=>x.marked>0)?.rate||0;
     const selectedDay=$('#reportSelectedDay')?.value||to;activeDay=selectedDay;
     const makeDetails=day=>roster.map(st=>{const status=byStudentDate.get(day+'|'+st.id)||'not marked';return {date:day,name:st.student_name,class:st.class_name,section:st.section||'',roll:st.roll_number||'',status};});
-    currentDetails=makeDetails(to);
+    currentExportDetails=currentSummary.flatMap(x=>makeDetails(x.date));currentDetails=makeDetails(to);
     const totals=currentSummary.reduce((o,x)=>{for(const k of ['present','late','absent','leave','unmarked','marked'])o[k]+=x[k];return o;},{present:0,late:0,absent:0,leave:0,unmarked:0,marked:0});
     const rateLabel=currentAvg.toFixed(1)+'%';
     const direction=delta>0.05?'↑ Improving':delta< -0.05?'↓ Declining':'→ Stable';
@@ -703,7 +703,7 @@ async function renderDriverGps(panel){
     const renderDetails=()=>{const day=$('#reportSelectedDay').value;activeDay=day;currentDetails=makeDetails(day);const term=$('#reportSearch').value.trim().toLowerCase();const filtered=currentDetails.filter(x=>!term||[x.name,x.class,x.section,x.roll,x.status].join(' ').toLowerCase().includes(term));const countStatus=s=>currentDetails.filter(x=>x.status===s).length;$('#attendanceStudentList').innerHTML='<p class="muted small">'+currentDetails.length+' active students · Present '+countStatus('present')+' · Late '+countStatus('late')+' · Absent '+countStatus('absent')+' · Leave '+countStatus('leave')+' · Not marked '+countStatus('not marked')+'</p>'+(filtered.length?'<div class="table-wrap"><table><thead><tr><th>Roll</th><th>Student name</th><th>Class</th><th>Section</th><th>Status</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+esc(x.roll)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.class)+'</td><td>'+esc(x.section||'—')+'</td><td>'+esc(x.status==='not marked'?'Not marked':x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="empty">No matching students.</p>');};
     $('#reportSelectedDay').onchange=renderDetails;$('#reportSearch').oninput=renderDetails;renderDetails();
     $('#downloadAttendanceReport').disabled=false;$('#printAttendanceReport').disabled=false;
-   }catch(err){currentSummary=[];currentDetails=[];box.innerHTML='<p class="message error">'+esc(err.message||String(err))+'</p>';appMessage(err.message||String(err),'error');}
+   }catch(err){currentSummary=[];currentDetails=[];currentExportDetails=[];box.innerHTML='<p class="message error">'+esc(err.message||String(err))+'</p>';appMessage(err.message||String(err),'error');}
    finally{run.disabled=false;}
   };
   $('#downloadAttendanceReport').onclick=()=>{
