@@ -293,6 +293,51 @@ async function renderPaymentSettings(panel){
 
 
 
+ async function renderSchoolMarksManager(panel){
+  const isTeacher=profile.role==='teacher',schoolId=profile.school_id;
+  let assigned=[];
+  if(isTeacher){
+   const tr=await client.from('teachers').select('id').eq('profile_id',user.id).maybeSingle();
+   if(tr.error)throw tr.error;if(!tr.data)throw new Error('Your teacher profile could not be found. Contact your School Admin.');
+   const ar=await client.from('teacher_class_assignments').select('class_name').eq('teacher_id',tr.data.id);
+   if(ar.error)throw ar.error;assigned=[...new Set((ar.data||[]).map(x=>x.class_name))].sort();
+  }
+  const sr=await client.from('students').select('id,student_name,class_name,section,roll_number').eq('school_id',schoolId).eq('student_status','active').order('class_name').order('section').order('roll_number').limit(2000);
+  if(sr.error)throw sr.error;
+  const allStudents=sr.data||[];
+  const classes=[...new Set(allStudents.map(x=>x.class_name).filter(Boolean))].filter(x=>!isTeacher||assigned.includes(x)).sort();
+  const canManage=profile.role==='school_admin';
+  panel.innerHTML='<div class="panel-head"><div><h2>Marks & Examination</h2><p class="muted">Create an exam entry, record subject-wise marks for a whole class, and review student performance.</p></div></div><section class="card"><h3>1. Exam details</h3><div class="form-grid"><label>Class<select id="marksClass" required><option value="">Select class</option>'+classes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><label>Section<select id="marksSection"><option value="">All sections</option></select></label><label>Exam name<input id="marksExam" maxlength="120" placeholder="Unit Test 1 / Half-Yearly" required></label><label>Subject<input id="marksSubject" maxlength="120" placeholder="Mathematics" required></label><label>Maximum marks<input id="marksMaximum" type="number" min="0.01" step="0.01" value="100" required></label><div class="wide"><button class="primary" id="loadMarksRoster" type="button">Load student marks sheet</button></div></div></section><div id="marksEntryRoster"><p class="empty">Choose the class, exam and subject, then load the marks sheet.</p></div><section class="card"><h3>2. Class result overview</h3><p class="muted small">Load the marks sheet to view saved scores, percentages and grades for that exam and subject.</p><div id="marksClassSummary"><p class="empty">No result loaded.</p></div></section>';
+  const cls=$('#marksClass'),sec=$('#marksSection'),rosterBox=$('#marksEntryRoster');
+  cls.onchange=()=>{const sections=[...new Set(allStudents.filter(x=>x.class_name===cls.value).map(x=>(x.section||'').trim()).filter(Boolean))].sort();sec.innerHTML='<option value="">All sections</option>'+sections.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');};
+  $('#loadMarksRoster').onclick=async()=>{
+   const className=cls.value,section=sec.value,exam=$('#marksExam').value.trim(),subject=$('#marksSubject').value.trim(),maximum=Number($('#marksMaximum').value);
+   if(!className||!exam||!subject||!Number.isFinite(maximum)||maximum<=0){appMessage('Select a class and enter the exam, subject and valid maximum marks.','error');return;}
+   const students=allStudents.filter(x=>x.class_name===className&&(!section||(x.section||'')===section));
+   if(!students.length){rosterBox.innerHTML='<p class="empty">No active students were found in this class and section.</p>';return;}
+   rosterBox.innerHTML='<p class="loading">Loading saved marks…</p>';
+   try{
+    const ids=students.map(x=>x.id);
+    const mr=await client.from('marks').select('id,student_id,marks_obtained,maximum_marks').eq('school_id',schoolId).eq('exam_name',exam).eq('subject',subject).in('student_id',ids);
+    if(mr.error)throw mr.error;
+    const saved=new Map((mr.data||[]).map(x=>[x.student_id,x]));
+    const grade=p=>p>=90?'A+':p>=80?'A':p>=70?'B':p>=60?'C':p>=50?'D':p>=33?'E':'F';
+    rosterBox.innerHTML='<div class="panel-head"><h3>'+esc(className)+(section?' · Section '+esc(section):' · All sections')+' · '+students.length+' students</h3><span class="muted">'+esc(exam)+' · '+esc(subject)+'</span></div><div class="table-wrap"><table><thead><tr><th>Roll</th><th>Student</th><th>Marks / '+esc(maximum)+'</th><th>Percentage</th><th>Grade</th></tr></thead><tbody>'+students.map(st=>{const old=saved.get(st.id),v=old?Number(old.marks_obtained):'';const pct=old?Number(old.marks_obtained)/Number(old.maximum_marks)*100:null;return '<tr><td>'+esc(st.roll_number||'—')+'</td><td>'+esc(st.student_name)+'</td><td><input class="marksScore" data-student="'+esc(st.id)+'" data-record="'+esc(old?.id||'')+'" type="number" min="0" max="'+maximum+'" step="0.01" value="'+(v===''?'':esc(v))+'" style="max-width:110px" aria-label="Marks for '+esc(st.student_name)+'"></td><td class="marksPercent">'+(pct===null?'—':pct.toFixed(1)+'%')+'</td><td class="marksGrade">'+(pct===null?'—':grade(pct))+'</td></tr>';}).join('')+'</tbody></table></div><div class="actions"><button class="primary" id="saveClassMarks" type="button">Save marks for '+students.length+' students</button></div><p class="muted small">Leave a score blank if the student was absent or the result is not ready. Scores cannot exceed maximum marks.</p>';
+    const scores=[...rosterBox.querySelectorAll('.marksScore')];
+    scores.forEach(input=>input.oninput=()=>{const tr=input.closest('tr'),v=input.value===''?null:Number(input.value),pct=v===null?null:v/maximum*100;tr.querySelector('.marksPercent').textContent=pct===null?'—':pct.toFixed(1)+'%';tr.querySelector('.marksGrade').textContent=pct===null?'—':grade(pct);});
+    $('#saveClassMarks').onclick=async()=>{const btn=$('#saveClassMarks');btn.disabled=true;try{
+      const entries=scores.filter(x=>x.value.trim()!=='');
+      for(const input of entries){const value=Number(input.value);if(!Number.isFinite(value)||value<0||value>maximum)throw new Error('Every entered mark must be between 0 and '+maximum+'.');}
+      for(const input of entries){const row={school_id:schoolId,student_id:input.dataset.student,subject,exam_name:exam,marks_obtained:Number(input.value),maximum_marks:maximum};const result=input.dataset.record?await client.from('marks').update(row).eq('id',input.dataset.record).eq('school_id',schoolId):await client.from('marks').insert(row);if(result.error)throw result.error;}
+      appMessage('Marks saved successfully for '+entries.length+' students.','success');
+      await $('#loadMarksRoster').click();
+    }catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}};
+    const scored=scores.filter(x=>x.value.trim()!=='').map(x=>Number(x.value));
+    const total=scored.reduce((a,b)=>a+b,0),avg=scored.length?total/scored.length:0;
+    $('#marksClassSummary').innerHTML='<div class="grid-two"><div class="card"><span class="muted">Students with marks</span><h2>'+scored.length+' / '+students.length+'</h2></div><div class="card"><span class="muted">Class average</span><h2>'+(scored.length?(avg/maximum*100).toFixed(1)+'%':'—')+'</h2></div><div class="card"><span class="muted">Highest score</span><h2>'+(scored.length?Math.max(...scored)+' / '+maximum:'—')+'</h2></div><div class="card"><span class="muted">Lowest score</span><h2>'+(scored.length?Math.min(...scored)+' / '+maximum:'—')+'</h2></div></div>';
+   }catch(err){rosterBox.innerHTML='<p class="message error">'+esc(friendlyError(err))+'</p>';}
+  };
+ }
  async function renderAcademicResults(panel){
   const {data:units,error:unitError}=await client.from('institution_academic_units').select('id,name,unit_type').eq('school_id',profile.school_id).eq('status','active').order('name');if(unitError)throw unitError;
   const {data:marks,error:marksError}=await client.from('marks').select('id,student_id,academic_unit_id,subject,exam_name,marks_obtained,maximum_marks,created_at').eq('school_id',profile.school_id).order('created_at',{ascending:false}).limit(300);if(marksError)throw marksError;
@@ -580,6 +625,7 @@ async function renderDriverGps(panel){
   if(active==='Courses & Batches'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'){await renderAcademicUnits(panel,'coaching');return}
   if(active==='Departments & Programs'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='college'){await renderAcademicUnits(panel,'college');return}
   if(active==='Marks'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicResults(panel);return}
+  if(active==='Marks'&&['school_admin','teacher'].includes(profile.role)){await renderSchoolMarksManager(panel);return}
   if(active==='Timetable'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicTimetable(panel);return}
   if(active==='Overview'){await renderPremiumOverview(panel);return}
   if(active==='Subscription Management'&&profile.role==='super_admin'){
