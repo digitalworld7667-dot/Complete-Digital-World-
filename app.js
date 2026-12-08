@@ -633,8 +633,62 @@ async function renderDriverGps(panel){
  function bindPanel(tab){const sf=$('#createSchool');if(sf)sf.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(sf));d.approval_status='approved';const {error}=await client.from('schools').insert(d);if(error)appMessage(error.message,'error');else{appMessage('School created in Supabase.','success');renderPanel()}};const f=$('#createRecord');if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.school_id=d.school_id||profile.school_id;if(tab==='Attendance'){d.attendance_date=new Date().toISOString().slice(0,10);d.marked_by=user.id;}if(tab==='Fees'||tab==='Notices')d.created_by=user.id;if(tab==='Homework')d.assigned_by=user.id;if(tab==='Buses')d.driver_profile_id=d.driver_profile_id||null;if(tab==='School Events')d.created_by=user.id;if(tab==='Fee Payments'){d.received_by=user.id;d.payment_date=new Date(d.payment_date).toISOString();d.amount_paid=Number(d.amount_paid)}if(tab==='Homework Submissions'){d.submitted_at=new Date().toISOString();d.status='submitted'}if(tab==='Bus Logs'){d.recorded_by=user.id;d.event_time=new Date(d.event_time).toISOString()}if(tab==='Teacher Attendance'){const t=await client.from('teachers').select('id').eq('profile_id',user.id).single();if(t.error)throw t.error;d.teacher_id=t.data.id;d.check_in_time=new Date().toISOString()}for(const k of ['amount','marks_obtained','maximum_marks','weekday','period_number'])if(d[k]!==undefined)d[k]=Number(d[k]);const {error}=await client.from(tableMap[tab][0]).insert(d);if(error)appMessage(error.message,'error');else{appMessage('Record successfully saved in Supabase.','success');renderPanel()}};
  }
 
+
+ async function renderAttendanceReports(panel){
+  const isSuper=profile.role==='super_admin', isTeacher=profile.role==='teacher';
+  let schools=[];
+  if(isSuper){const sr=await client.from('schools').select('id,name').order('name');if(sr.error)throw sr.error;schools=sr.data||[];}
+  const today=(()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)})();
+  const monthStart=today.slice(0,8)+'01';
+  const schoolField=isSuper?'<label>School<select id="reportSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
+  panel.innerHTML='<div class="panel-head"><div><h2>Attendance reports</h2><p class="muted">Student aur teacher ki purani attendance date-wise dekhein, search karein aur CSV mein download karein.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="form-grid">'+schoolField+'<label>Report type<select id="reportType"><option value="students">Student attendance</option><option value="teachers">Teacher attendance</option></select></label><label>From date<input id="reportFrom" type="date" value="'+monthStart+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><label class="wide">Search name / roll number / class<input id="reportSearch" type="search" placeholder="Student ya teacher ka naam, roll number..."></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Search report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download CSV</button></div></div><div id="attendanceReportResult"><p class="empty">Date range select karke Search report dabayein.</p></div>';
+  $('#reportBack').onclick=()=>renderAttendanceModes(panel);
+  let currentRows=[];
+  const getSchool=()=>isSuper?$('#reportSchool').value:profile.school_id;
+  const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  $('#runAttendanceReport').onclick=async()=>{
+   const box=$('#attendanceReportResult'),schoolId=getSchool(),from=$('#reportFrom').value,to=$('#reportTo').value,type=$('#reportType').value,search=$('#reportSearch').value.trim().toLowerCase();
+   if(!schoolId||!from||!to||from>to){appMessage('School aur valid date range select karein.','error');return;}
+   const run=$('#runAttendanceReport'),download=$('#downloadAttendanceReport');run.disabled=true;box.innerHTML='<div class="loading">Supabase se attendance report load ho rahi hai…</div>';
+   try{
+    let rows=[];
+    if(type==='students'){
+     let q=client.from('attendance').select('id,student_id,attendance_date,status,school_id').eq('school_id',schoolId).gte('attendance_date',from).lte('attendance_date',to).order('attendance_date',{ascending:false}).limit(5000);
+     const ar=await q;if(ar.error)throw ar.error;
+     const ids=[...new Set((ar.data||[]).map(x=>x.student_id))];
+     let people=[];if(ids.length){const sr=await client.from('students').select('id,student_name,class_name,section,roll_number,admission_number').eq('school_id',schoolId).in('id',ids);if(sr.error)throw sr.error;people=sr.data||[];}
+     const map=new Map(people.map(x=>[x.id,x]));
+     rows=(ar.data||[]).map(x=>{const st=map.get(x.student_id)||{};return {date:x.attendance_date,name:st.student_name||'Student record unavailable',class:st.class_name||'',section:st.section||'',roll:st.roll_number||'',status:x.status,personId:x.student_id}}).filter(x=>!search||[x.name,x.class,x.section,x.roll].join(' ').toLowerCase().includes(search));
+    }else{
+     let q=client.from('teacher_attendance').select('id,teacher_id,attendance_date,check_in_time,method,status').eq('school_id',schoolId).gte('attendance_date',from).lte('attendance_date',to).order('attendance_date',{ascending:false}).limit(5000);
+     if(isTeacher){const tr=await client.from('teachers').select('id').eq('profile_id',user.id).maybeSingle();if(tr.error)throw tr.error;if(!tr.data)throw new Error('Teacher profile mapping nahi mila.');q=q.eq('teacher_id',tr.data.id);}
+     const ar=await q;if(ar.error)throw ar.error;
+     const ids=[...new Set((ar.data||[]).map(x=>x.teacher_id))];let people=[];if(ids.length){const tr=await client.from('teachers').select('id,teacher_name,subject').eq('school_id',schoolId).in('id',ids);if(tr.error)throw tr.error;people=tr.data||[];}
+     const map=new Map(people.map(x=>[x.id,x]));
+     rows=(ar.data||[]).map(x=>{const t=map.get(x.teacher_id)||{};return {date:x.attendance_date,name:t.teacher_name||'Teacher record unavailable',subject:t.subject||'',checkIn:x.check_in_time?new Date(x.check_in_time).toLocaleTimeString():'—',method:x.method||'—',status:x.status||'present',personId:x.teacher_id}}).filter(x=>!search||[x.name,x.subject].join(' ').toLowerCase().includes(search));
+    }
+    currentRows=rows;download.disabled=!rows.length;
+    const count=status=>rows.filter(x=>String(x.status).toLowerCase()===status).length;
+    const present=count('present')+count('late'),absent=count('absent'),leave=count('leave'),total=rows.length,pct=total?Math.round(present/total*100):0;
+    const summary='<div class="grid"><div class="stat"><b>'+total+'</b><span>Total records</span></div><div class="stat"><b>'+present+'</b><span>Present / Late</span></div><div class="stat"><b>'+absent+'</b><span>Absent</span></div><div class="stat"><b>'+leave+'</b><span>Leave</span></div><div class="stat"><b>'+pct+'%</b><span>Attendance rate</span></div></div>';
+    const headers=type==='students'?'<th>Date</th><th>Student</th><th>Class</th><th>Section</th><th>Roll</th><th>Status</th>':'<th>Date</th><th>Teacher</th><th>Subject</th><th>Check-in</th><th>Method</th><th>Status</th>';
+    const body=rows.map(x=>type==='students'?'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.class)+'</td><td>'+esc(x.section||'—')+'</td><td>'+esc(x.roll||'—')+'</td><td>'+esc(x.status)+'</td></tr>':'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.subject||'—')+'</td><td>'+esc(x.checkIn)+'</td><td>'+esc(x.method)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
+    box.innerHTML=summary+(rows.length?'<div class="table-wrap"><table><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="muted small">Showing '+rows.length+' records. Maximum 5,000 rows per search. Search filter is applied to the loaded date range.</p>':'<p class="empty">Is date range mein matching attendance record nahi mila.</p>');
+   }catch(err){currentRows=[];download.disabled=true;box.innerHTML='<p class="message error">'+esc(err.message||String(err))+'</p>';appMessage(err.message||String(err),'error');}
+   finally{run.disabled=false;}
+  };
+  $('#downloadAttendanceReport').onclick=()=>{
+   if(!currentRows.length)return;const type=$('#reportType').value;
+   const cols=type==='students'?['date','name','class','section','roll','status']:['date','name','subject','checkIn','method','status'];
+   const csv=[cols.join(','),...currentRows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\r\n');
+   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='attendance-'+type+'-'+$('#reportFrom').value+'-to-'+$('#reportTo').value+'.csv';a.click();URL.revokeObjectURL(url);
+  };
+  if(isTeacher){$('#reportType').value='students';$('#reportType').addEventListener('change',()=>{if($('#reportType').value==='teachers')appMessage('Teacher attendance mein sirf aapka apna check-in record dikhega.','');});}
+ }
  async function renderAttendanceModes(panel){
-  panel.innerHTML=`<div class="panel-head"><div><h2>Attendance system</h2><p class="muted">Simple, QR scan ya machine-based attendance choose karein.</p></div><span class="muted">School-wise records</span></div><div class="grid-two"><section class="card"><h3>Simple attendance</h3><p>Teacher ya School Admin class-wise students ko Present, Absent, Late ya Leave mark kare.</p><button class="primary" id="openSimpleAttendance">Use simple system</button></section><section class="card"><h3>QR attendance</h3><p>Student ka unique QR card banayein aur classroom mein mobile camera se scan karke attendance mark karein.</p><button class="primary" id="openQrAttendance">Open QR attendance</button></section><section class="card"><h3>Machine attendance</h3><p>Biometric / fingerprint / face / RFID machine se nikali hui CSV report import karein.</p><button class="primary" id="openMachineAttendance">Use machine system</button></section></div><p class="muted small">QR scan ke liye camera permission aur HTTPS website zaroori hai. Same date par duplicate scan attendance ko dobara create nahi karega.</p>`;
+  panel.innerHTML=`<div class="panel-head"><div><h2>Attendance system</h2><p class="muted">Simple, QR scan ya machine-based attendance choose karein.</p></div><span class="muted">School-wise records</span></div><div class="grid-two"><section class="card"><h3>Attendance reports</h3><p>Student aur teacher ki purani attendance, date range, totals aur CSV download.</p><button class="primary" id="openAttendanceReports">View attendance reports</button></section><section class="card"><h3>Simple attendance</h3><p>Teacher ya School Admin class-wise students ko Present, Absent, Late ya Leave mark kare.</p><button class="primary" id="openSimpleAttendance">Use simple system</button></section><section class="card"><h3>QR attendance</h3><p>Student ka unique QR card banayein aur classroom mein mobile camera se scan karke attendance mark karein.</p><button class="primary" id="openQrAttendance">Open QR attendance</button></section><section class="card"><h3>Machine attendance</h3><p>Biometric / fingerprint / face / RFID machine se nikali hui CSV report import karein.</p><button class="primary" id="openMachineAttendance">Use machine system</button></section></div><p class="muted small">QR scan ke liye camera permission aur HTTPS website zaroori hai. Same date par duplicate scan attendance ko dobara create nahi karega.</p>`;
+  $('#openAttendanceReports').onclick=()=>renderAttendanceReports(panel);
   $('#openSimpleAttendance').onclick=()=>renderManualAttendance(panel);
   $('#openMachineAttendance').onclick=()=>renderMachineAttendance(panel);
   $('#openQrAttendance').onclick=()=>renderQrAttendance(panel);
