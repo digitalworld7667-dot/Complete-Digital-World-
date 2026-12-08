@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   const password = String(body.password || '');
   const captchaToken = String(body.captchaToken || '');
   if (!identifier || identifier.length > 320 || !password || password.length > 1024) {
-    return json({ error: 'Login ID/email aur password enter karein.' }, 400);
+    return json({ error: 'Enter your Login ID or email address and password.' }, 400);
   }
   if (!captchaToken) return json({ error: 'Please complete CAPTCHA verification.' }, 400);
 
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       } else {
         if (profile.account_status !== 'active') return json({ error: 'This account is not active. Please contact your school administrator.' }, 403);
         const { data: authData, error: authLookupError } = await admin.auth.admin.getUserById(profile.id);
-        if (authLookupError || !authData.user?.email) return json({ error: 'Login ID ya password galat hai.' }, 401);
+        if (authLookupError || !authData.user?.email) return json({ error: 'The Login ID or password is incorrect.' }, 401);
         email = authData.user.email.toLowerCase();
         identityForLockout = email;
       }
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         return json({ error: 'Too many failed login attempts. This account is locked for 24 hours. Contact your Super Admin if you need help.' }, 429);
       }
     }
-    return json({ error: 'Login ID ya password galat hai.' }, 401);
+    return json({ error: 'The Login ID or password is incorrect.' }, 401);
   }
 
   const { error: clearError } = await admin.rpc('clear_login_failures', { p_identity_hash: identityHash });

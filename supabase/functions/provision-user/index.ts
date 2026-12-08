@@ -40,9 +40,9 @@ Deno.serve(async (req) => {
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>320||!fullName||fullName.length>120) return reply({error:'A valid unique email and full name are required for every account.'},400);
   if(role==='student'&&(!String(body.class_name||'').trim()||!String(body.roll_number||'').trim())) return reply({error:'Student class and roll number are required.'},400);
   const teacherClasses=role==='teacher'?[...new Set(String(body.class_names||'').split(',').map((x:string)=>x.trim()).filter(Boolean))]:[];
-  if(role==='teacher'&&!teacherClasses.length) return reply({error:'Teacher ke liye kam se kam ek assigned class enter karein (comma separated).'},400);
+  if(role==='teacher'&&!teacherClasses.length) return reply({error:'Enter at least one assigned class for the teacher. Separate multiple classes with commas.'},400);
   const teacherJoiningDate=String(body.joining_date||'').trim(),teacherMonthlySalary=Number(body.monthly_salary);
-  if(role==='teacher'&&(!/^\d{4}-\d{2}-\d{2}$/.test(teacherJoiningDate)||!Number.isFinite(teacherMonthlySalary)||teacherMonthlySalary<=0)) return reply({error:'Teacher joining date aur valid monthly salary required hai.'},400);
+  if(role==='teacher'&&(!/^\d{4}-\d{2}-\d{2}$/.test(teacherJoiningDate)||!Number.isFinite(teacherMonthlySalary)||teacherMonthlySalary<=0)) return reply({error:'A valid joining date and monthly salary are required for the teacher.'},400);
   if(role==='parent'){
     const studentId=String(body.student_id||'');
     if(!studentId)return reply({error:'Parent must be linked to a student record.'},400);
