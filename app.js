@@ -683,15 +683,15 @@ async function renderDriverGps(panel){
     const previousMap=new Map(previous.map(r=>[r.attendance_date+'|'+r.student_id,String(r.status||'').toLowerCase()]));
     const previousRates=[];for(let d=shiftDate(from,-days);d<from;d=shiftDate(d,1)){let p=0,l=0,v=0,markedPrev=0;roster.forEach(st=>{const s=previousMap.get(d+'|'+st.id);if(s){markedPrev++;if(s==='present')p++;if(s==='late')l++;if(s==='leave')v++;}});const eligible=Math.max(0,roster.length-v);if(eligible&&markedPrev)previousRates.push((p+l)/eligible*100);}
     const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
-    const currentAvg=avg(currentSummary.filter(x=>x.marked>0).map(x=>x.rate)),previousAvg=avg(previousRates),delta=Math.round((currentAvg-previousAvg)*10)/10;
+    const currentAvg=avg(currentSummary.filter(x=>x.marked>0).map(x=>x.rate)),hasPrevious=previousRates.length>0,previousAvg=avg(previousRates),delta=hasPrevious?Math.round((currentAvg-previousAvg)*10)/10:0;
     const first=currentSummary[0]?.rate||0,last=[...currentSummary].reverse().find(x=>x.marked>0)?.rate||0;
     const selectedDay=$('#reportSelectedDay')?.value||to;activeDay=selectedDay;
     const makeDetails=day=>roster.map(st=>{const status=byStudentDate.get(day+'|'+st.id)||'not marked';return {date:day,name:st.student_name,class:st.class_name,section:st.section||'',roll:st.roll_number||'',status};});
     currentExportDetails=currentSummary.flatMap(x=>makeDetails(x.date));currentDetails=makeDetails(to);
     const totals=currentSummary.reduce((o,x)=>{for(const k of ['present','late','absent','leave','unmarked','marked'])o[k]+=x[k];return o;},{present:0,late:0,absent:0,leave:0,unmarked:0,marked:0});
     const rateLabel=currentAvg.toFixed(1)+'%';
-    const direction=delta>0.05?'↑ Improving':delta< -0.05?'↓ Declining':'→ Stable';
-    const trendColor=delta>0.05?'#2fbf71':delta< -0.05?'#e06b6b':'#c7a85a';
+    const direction=!hasPrevious?'No previous data':delta>0.05?'↑ Improving':delta< -0.05?'↓ Declining':'→ Stable';
+    const trendColor=!hasPrevious?'#c7a85a':delta>0.05?'#2fbf71':delta< -0.05?'#e06b6b':'#c7a85a';
     const maxRate=Math.max(10,...currentSummary.map(x=>x.rate));
     const bars=currentSummary.map(x=>'<div title="'+esc(x.date+': '+x.rate+'%')+'" style="flex:1;min-width:5px;display:flex;flex-direction:column;justify-content:flex-end;height:130px"><div style="height:'+Math.max(2,(x.rate/maxRate)*100)+'px;background:'+(x.rate>=75?'#2caa72':x.rate>=50?'#c7a85a':'#d96b6b')+';border-radius:4px 4px 0 0"></div></div>').join('');
     const dateOptions=currentSummary.slice().reverse().map(x=>'<option value="'+x.date+'" '+(x.date===to?'selected':'')+'>'+x.date+'</option>').join('');
