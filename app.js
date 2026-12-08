@@ -603,6 +603,7 @@ async function renderDriverGps(panel){
   if(active==='Child'){if(!studentLink)throw new Error('Parent account is not linked to a student. Ask School Admin to link the correct student.');const {data,error}=await client.from('students').select('student_name,class_name,roll_number').eq('id',studentLink).single();if(error)throw error;panel.innerHTML=`<h2>Child details</h2><div class="grid"><div class="stat"><b>${esc(data.student_name)}</b><span>Student name</span></div><div class="stat"><b>${esc(data.class_name)}</b><span>Class</span></div><div class="stat"><b>${esc(data.roll_number)}</b><span>Roll number</span></div></div>`;return}
   if(active==='My Bus'){await renderDriverGps(panel);return}
   if(active==='GPS Tracking'){await renderGpsViewer(panel);return}
+  if(active==='Teacher Attendance'&&['super_admin','school_admin'].includes(profile.role)){await renderTeacherAttendanceManager(panel);return}
   const listTab=active.replace(/^My /,'');const tab=tableMap[listTab]?listTab:active;if(tab==='Accounts'){await renderAccounts(panel);return}if(tab==='Attendance'&&['super_admin','school_admin','teacher'].includes(profile.role)){await renderAttendanceModes(panel);return}if(tableMap[tab]){panel.innerHTML=await renderList(tab);if(tab==='Students'&&['super_admin','school_admin'].includes(profile.role)){const search=$('#allStudentsSearch');const studentRows=[...panel.querySelectorAll('[data-student-row]')];search?.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();studentRows.forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);});});studentRows.forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('select,button,input'))return;renderStudentProfile(panel,row.dataset.studentRow).catch(err=>appMessage(err.message||String(err),'error'));}));}if(tab==='Teachers'&&['super_admin','school_admin'].includes(profile.role)){const search=$('#allTeachersSearch');const teacherRows=[...panel.querySelectorAll('[data-teacher-row]')];search?.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();teacherRows.forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);});});teacherRows.forEach(row=>row.addEventListener('click',()=>renderTeacherProfile(panel,row.dataset.teacherRow).catch(err=>appMessage(err.message||String(err),'error'))));}panel.querySelectorAll('[data-student-billing-status]').forEach(control=>control.onchange=async()=>{const next=control.value;control.disabled=true;try{const {error}=await client.rpc('set_student_billing_status',{p_student_id:control.dataset.studentBillingStatus,p_status:next});if(error)throw error;appMessage('Student status updated. Subscription count and monthly amount recalculated automatically.','success');renderPanel()}catch(err){appMessage(err.message||String(err),'error');renderPanel()}});panel.querySelectorAll('[data-review-submission]').forEach(btn=>btn.onclick=async()=>{const marks=prompt('Marks (leave blank if not graded):',btn.dataset.currentMarks);if(marks===null)return;const feedback=prompt('Teacher feedback:',btn.dataset.currentFeedback);if(feedback===null)return;const update={status:'reviewed',reviewed_by:user.id,teacher_feedback:feedback};if(marks.trim()!==''){const n=Number(marks);if(!Number.isFinite(n)||n<0){appMessage('Marks must be a non-negative number.','error');return}update.marks=n}const {error}=await client.from('homework_submissions').update(update).eq('id',btn.dataset.reviewSubmission);if(error)appMessage(error.message,'error');else{appMessage('Submission reviewed and saved.','success');renderPanel()}});const exportBtn=$('#exportCurrent');if(exportBtn)exportBtn.onclick=async()=>{try{const rows=await queryTable(tab);const heads=headings[tab]||Object.keys(rows[0]||{});const vals=rows.map(r=>cells(tab,r));const csv=[heads,...vals].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cdw-'+tab.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.csv';a.click();URL.revokeObjectURL(url)}catch(err){appMessage(err.message||String(err),'error')}};if((['Attendance','Marks','Homework'].includes(tab)&&['super_admin','school_admin','teacher'].includes(profile.role))||(tab==='Notices'&&['super_admin','school_admin'].includes(profile.role))||(tab==='Fees'&&['super_admin','school_admin'].includes(profile.role))||(tab==='Buses'&&['super_admin','school_admin'].includes(profile.role))||(tab==='Schools'&&profile.role==='super_admin')||(tab==='Timetable'&&['super_admin','school_admin'].includes(profile.role))||(tab==='School Events'&&['super_admin','school_admin'].includes(profile.role))||(tab==='Fee Payments'&&['super_admin','school_admin'].includes(profile.role))||(tab==='Homework Submissions'&&profile.role==='student')||(tab==='Bus Logs'&&profile.role==='bus_driver')||(tab==='Teacher Attendance'&&profile.role==='teacher'))panel.innerHTML+=formFor(tab);bindPanel(tab);return}
   if(active==='School Requests'){
    const {data,error}=await client.from('school_requests').select('id,school_name,institution_type,school_code,school_type,contact_person,contact_email,phone,alternate_phone,city,state,district,pincode,address,board,boards_supported,programs_offered,affiliation_number,classes_offered,instruction_medium,academic_session,estimated_students,estimated_teachers,branches_count,website,logo_url,document_urls,message,status,created_at').order('created_at',{ascending:false}).limit(200);if(error)throw error;
@@ -634,6 +635,51 @@ async function renderDriverGps(panel){
  }
 
 
+ async function renderTeacherAttendanceManager(panel){
+  const isSuper=profile.role==='super_admin';
+  let schools=[];
+  if(isSuper){const sr=await client.from('schools').select('id,name').order('name');if(sr.error)throw sr.error;schools=sr.data||[];}
+  const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
+  const schoolField=isSuper?'<label>School<select id="teacherAttSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
+  panel.innerHTML='<div class="panel-head"><div><h2>Teacher Attendance</h2><p class="muted">School ke sabhi teachers yahan dikhenge. Kisi teacher ko search karna zaroori nahi.</p></div></div><section class="card"><div class="form-grid">'+schoolField+'<label>Attendance date<input id="teacherAttDate" type="date" value="'+today()+'"></label><div class="wide actions"><button class="primary" id="loadTeacherRoster" type="button">Load teachers</button><button class="outline" id="saveAllTeacherAttendance" type="button" disabled>Save all attendance</button></div></div></section><div id="teacherAttendanceRoster"><p class="empty">Select date and load teachers.</p></div>';
+  const schoolId=()=>isSuper?$('#teacherAttSchool').value:profile.school_id;
+  let roster=[];
+  async function load(){
+   const sid=schoolId(),date=$('#teacherAttDate').value,box=$('#teacherAttendanceRoster');
+   if(!sid){appMessage('School select karein.','error');return;}
+   if(!date){appMessage('Attendance date select karein.','error');return;}
+   box.innerHTML='<p class="loading">Teachers aur attendance load ho rahe hain…</p>';
+   try{
+    const tr=await client.from('teachers').select('id,teacher_name,subject,profile_id').eq('school_id',sid).order('teacher_name');
+    if(tr.error)throw tr.error;roster=tr.data||[];
+    const ar=await client.from('teacher_attendance').select('teacher_id,status,method,check_in_time').eq('school_id',sid).eq('attendance_date',date);
+    if(ar.error)throw ar.error;
+    const existing=new Map((ar.data||[]).map(x=>[x.teacher_id,x]));
+    if(!roster.length){box.innerHTML='<p class="empty">Is institution mein abhi koi teacher record nahi mila. Teachers section mein teacher add karein.</p>';$('#saveAllTeacherAttendance').disabled=true;return;}
+    box.innerHTML='<div class="panel-head"><h3>'+roster.length+' teachers</h3><span class="muted">'+esc(date)+'</span></div><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Subject</th><th>Status</th><th>Method</th></tr></thead><tbody>'+roster.map(t=>{const a=existing.get(t.id);return '<tr><td>'+esc(t.teacher_name)+'</td><td>'+esc(t.subject||'—')+'</td><td><select class="teacherAttStatus" data-teacher="'+esc(t.id)+'"><option value="present" '+((a?.status||'present')==='present'?'selected':'')+'>Present</option><option value="absent" '+(a?.status==='absent'?'selected':'')+'>Absent</option><option value="late" '+(a?.status==='late'?'selected':'')+'>Late</option><option value="leave" '+(a?.status==='leave'?'selected':'')+'>Leave</option></select></td><td><span class="muted">'+esc(a?.method||'manual')+'</span></td></tr>';}).join('')+'</tbody></table></div><p class="muted small">Pehle se saved attendance date ke hisaab se load hoti hai. Dobara save karne par usi din ka record update hoga, duplicate nahi banega.</p>';
+    $('#saveAllTeacherAttendance').disabled=false;
+   }catch(e){box.innerHTML='<p class="message error">'+esc(e.message||String(e))+'</p>';$('#saveAllTeacherAttendance').disabled=true;}
+  }
+  $('#loadTeacherRoster').onclick=load;
+  if(isSuper)$('#teacherAttSchool').onchange=()=>{$('#teacherAttendanceRoster').innerHTML='<p class="empty">Load teachers to view the selected school.</p>';$('#saveAllTeacherAttendance').disabled=true;};
+  $('#teacherAttDate').onchange=load;
+  $('#saveAllTeacherAttendance').onclick=async()=>{
+   const sid=schoolId(),date=$('#teacherAttDate').value,btn=$('#saveAllTeacherAttendance');
+   if(!sid||!date||!roster.length)return;
+   btn.disabled=true;
+   try{
+    const statuses=[...panel.querySelectorAll('.teacherAttStatus')];
+    const now=new Date().toISOString();
+    const rows=statuses.map(el=>({school_id:sid,teacher_id:el.dataset.teacher,attendance_date:date,status:el.value,method:'manual',check_in_time:now}));
+    const saved=await client.from('teacher_attendance').upsert(rows,{onConflict:'teacher_id,attendance_date'});
+    if(saved.error)throw saved.error;
+    appMessage('All '+rows.length+' teacher attendance records Supabase mein save ho gaye.','success');
+    await load();
+   }catch(e){appMessage(e.message||String(e),'error');}
+   finally{btn.disabled=false;}
+  };
+  if(!isSuper)await load();
+ }
  async function renderAttendanceReports(panel){
   const isSuper=profile.role==='super_admin';
   let schools=[];
