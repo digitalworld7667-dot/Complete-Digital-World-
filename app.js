@@ -635,62 +635,90 @@ async function renderDriverGps(panel){
 
 
  async function renderAttendanceReports(panel){
-  const isSuper=profile.role==='super_admin', isTeacher=profile.role==='teacher';
+  const isSuper=profile.role==='super_admin';
   let schools=[];
   if(isSuper){const sr=await client.from('schools').select('id,name').order('name');if(sr.error)throw sr.error;schools=sr.data||[];}
-  const today=(()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)})();
-  const monthStart=today.slice(0,8)+'01';
+  const isoToday=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+  const shiftDate=(value,days)=>{const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)};
+  const today=isoToday();
   const schoolField=isSuper?'<label>School<select id="reportSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
-  panel.innerHTML='<div class="panel-head"><div><h2>Attendance reports</h2><p class="muted">Student aur teacher ki purani attendance date-wise dekhein, search karein aur CSV mein download karein.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="form-grid">'+schoolField+'<label>Report type<select id="reportType"><option value="students">Student attendance</option><option value="teachers">Teacher attendance</option></select></label><label>From date<input id="reportFrom" type="date" value="'+monthStart+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><label class="wide">Search name / roll number / class<input id="reportSearch" type="search" placeholder="Student ya teacher ka naam, roll number..."></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Search report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download Excel-compatible CSV</button><button class="outline" id="printAttendanceReport" type="button" disabled>Print / Save PDF</button></div></div><div id="attendanceReportResult"><p class="empty">Date range select karke Search report dabayein.</p></div>';
+  panel.innerHTML='<div class="panel-head"><div><h2>School attendance & performance</h2><p class="muted">Poore school ki daily attendance, missing entries aur performance trend — bina har student ko search kiye.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="card"><div class="form-grid">'+schoolField+'<label>Quick period<select id="reportPreset"><option value="today">Today</option><option value="10">Last 10 days</option><option value="12">Last 12 days</option><option value="30">Last 30 days</option><option value="custom">Custom date range</option></select></label><label>From date<input id="reportFrom" type="date" value="'+today+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Load full school report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download CSV / Excel</button><button class="outline" id="printAttendanceReport" type="button" disabled>Print / Save PDF</button></div></div></div><div id="attendanceReportResult"><p class="empty">Aaj ki poori school attendance dekhne ke liye Load full school report dabayein.</p></div>';
   $('#reportBack').onclick=()=>renderAttendanceModes(panel);
-  let currentRows=[];
   const getSchool=()=>isSuper?$('#reportSchool').value:profile.school_id;
+  let currentSummary=[],currentDetails=[],currentSchoolName='School',activeDay=today;
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const setPreset=value=>{const end=isoToday(),days=value==='today'?1:Number(value);if(value==='custom')return;$('#reportTo').value=end;$('#reportFrom').value=shiftDate(end,-(days-1));};
+  $('#reportPreset').onchange=()=>{const v=$('#reportPreset').value;if(v!=='custom'){setPreset(v);$('#runAttendanceReport').click();}};
+  $('#reportFrom').onchange=()=>$('#reportPreset').value='custom';
+  $('#reportTo').onchange=()=>$('#reportPreset').value='custom';
+  async function fetchAll(query,label){
+   let all=[],start=0,step=1000;
+   while(true){const r=await query.range(start,start+step-1);if(r.error)throw r.error;const batch=r.data||[];all=all.concat(batch);if(batch.length<step)break;start+=step;if(all.length>=30000)throw new Error(label+' mein 30,000 se zyada rows hain. Date range chhota karke dobara dekhein.');}
+   return all;
+  }
+  function buildCsv(){
+   const lines=['DAILY SCHOOL ATTENDANCE SUMMARY','Date,Total Active Students,Present,Late,Absent,Leave,Not Marked,Attendance Rate'];
+   currentSummary.forEach(x=>lines.push([x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'].map(csvCell).join(',')));
+   lines.push('','STUDENT-WISE ATTENDANCE DETAILS','Date,Student Name,Class,Section,Roll Number,Status');
+   currentDetails.forEach(x=>lines.push([x.date,x.name,x.class,x.section,x.roll,x.status].map(csvCell).join(',')));
+   return '\uFEFF'+lines.join('\r\n');
+  }
   $('#runAttendanceReport').onclick=async()=>{
-   const box=$('#attendanceReportResult'),schoolId=getSchool(),from=$('#reportFrom').value,to=$('#reportTo').value,type=$('#reportType').value,search=$('#reportSearch').value.trim().toLowerCase();
-   if(!schoolId||!from||!to||from>to){appMessage('School aur valid date range select karein.','error');return;}
-   const run=$('#runAttendanceReport'),download=$('#downloadAttendanceReport');run.disabled=true;box.innerHTML='<div class="loading">Supabase se attendance report load ho rahi hai…</div>';
+   const box=$('#attendanceReportResult'),schoolId=getSchool(),from=$('#reportFrom').value,to=$('#reportTo').value,run=$('#runAttendanceReport');
+   if(!schoolId||!from||!to||from>to){appMessage('School aur sahi date range select karein.','error');return;}
+   const days=Math.round((new Date(to+'T12:00:00')-new Date(from+'T12:00:00'))/86400000)+1;
+   if(days>31){appMessage('Ek report mein maximum 31 din select karein.','error');return;}
+   run.disabled=true;$('#downloadAttendanceReport').disabled=true;$('#printAttendanceReport').disabled=true;
+   box.innerHTML='<div class="loading">Poore school ke students aur attendance Supabase se load ho rahe hain…</div>';
    try{
-    let rows=[];
-    if(type==='students'){
-     let q=client.from('attendance').select('id,student_id,attendance_date,status,school_id').eq('school_id',schoolId).gte('attendance_date',from).lte('attendance_date',to).order('attendance_date',{ascending:false}).limit(5000);
-     const ar=await q;if(ar.error)throw ar.error;
-     const ids=[...new Set((ar.data||[]).map(x=>x.student_id))];
-     let people=[];if(ids.length){const sr=await client.from('students').select('id,student_name,class_name,section,roll_number,admission_number').eq('school_id',schoolId).in('id',ids);if(sr.error)throw sr.error;people=sr.data||[];}
-     const map=new Map(people.map(x=>[x.id,x]));
-     rows=(ar.data||[]).map(x=>{const st=map.get(x.student_id)||{};return {date:x.attendance_date,name:st.student_name||'Student record unavailable',class:st.class_name||'',section:st.section||'',roll:st.roll_number||'',status:x.status,personId:x.student_id}}).filter(x=>!search||[x.name,x.class,x.section,x.roll].join(' ').toLowerCase().includes(search));
-    }else{
-     let q=client.from('teacher_attendance').select('id,teacher_id,attendance_date,check_in_time,method,status').eq('school_id',schoolId).gte('attendance_date',from).lte('attendance_date',to).order('attendance_date',{ascending:false}).limit(5000);
-     if(isTeacher){const tr=await client.from('teachers').select('id').eq('profile_id',user.id).maybeSingle();if(tr.error)throw tr.error;if(!tr.data)throw new Error('Teacher profile mapping nahi mila.');q=q.eq('teacher_id',tr.data.id);}
-     const ar=await q;if(ar.error)throw ar.error;
-     const ids=[...new Set((ar.data||[]).map(x=>x.teacher_id))];let people=[];if(ids.length){const tr=await client.from('teachers').select('id,teacher_name,subject').eq('school_id',schoolId).in('id',ids);if(tr.error)throw tr.error;people=tr.data||[];}
-     const map=new Map(people.map(x=>[x.id,x]));
-     rows=(ar.data||[]).map(x=>{const t=map.get(x.teacher_id)||{};return {date:x.attendance_date,name:t.teacher_name||'Teacher record unavailable',subject:t.subject||'',checkIn:x.check_in_time?new Date(x.check_in_time).toLocaleTimeString():'—',method:x.method||'—',status:x.status||'present',personId:x.teacher_id}}).filter(x=>!search||[x.name,x.subject].join(' ').toLowerCase().includes(search));
-    }
-    currentRows=rows;download.disabled=!rows.length;$('#printAttendanceReport').disabled=!rows.length;
-    const count=status=>rows.filter(x=>String(x.status).toLowerCase()===status).length;
-    const present=count('present')+count('late'),absent=count('absent'),leave=count('leave'),total=rows.length,pct=total?Math.round(present/total*100):0;
-    const summary='<div class="grid"><div class="stat"><b>'+total+'</b><span>Total records</span></div><div class="stat"><b>'+present+'</b><span>Present / Late</span></div><div class="stat"><b>'+absent+'</b><span>Absent</span></div><div class="stat"><b>'+leave+'</b><span>Leave</span></div><div class="stat"><b>'+pct+'%</b><span>Attendance rate</span></div></div>';
-    const headers=type==='students'?'<th>Date</th><th>Student</th><th>Class</th><th>Section</th><th>Roll</th><th>Status</th>':'<th>Date</th><th>Teacher</th><th>Subject</th><th>Check-in</th><th>Method</th><th>Status</th>';
-    const body=rows.map(x=>type==='students'?'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.class)+'</td><td>'+esc(x.section||'—')+'</td><td>'+esc(x.roll||'—')+'</td><td>'+esc(x.status)+'</td></tr>':'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.subject||'—')+'</td><td>'+esc(x.checkIn)+'</td><td>'+esc(x.method)+'</td><td>'+esc(x.status)+'</td></tr>').join('');
-    box.innerHTML=summary+(rows.length?'<div class="table-wrap"><table><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="muted small">Showing '+rows.length+' records. Maximum 5,000 rows per search. Search filter is applied to the loaded date range.</p>':'<p class="empty">Is date range mein matching attendance record nahi mila.</p>');
-   }catch(err){currentRows=[];download.disabled=true;$('#printAttendanceReport').disabled=true;box.innerHTML='<p class="message error">'+esc(err.message||String(err))+'</p>';appMessage(err.message||String(err),'error');}
+    const schoolName=isSuper?(schools.find(x=>x.id===schoolId)?.name||'School'):(institutionInfo?.name||'School');currentSchoolName=schoolName;
+    const roster=await fetchAll(client.from('students').select('id,student_name,class_name,section,roll_number,admission_number').eq('school_id',schoolId).eq('student_status','active').order('class_name').order('roll_number'),'Student list');
+    const ids=new Set(roster.map(x=>x.id));
+    const readAttendance=async(startDate,endDate)=>fetchAll(client.from('attendance').select('id,student_id,attendance_date,status').eq('school_id',schoolId).gte('attendance_date',startDate).lte('attendance_date',endDate).order('attendance_date',{ascending:false}),'Attendance report');
+    const [records,previous]=await Promise.all([readAttendance(from,to),readAttendance(shiftDate(from,-days),shiftDate(from,-1))]);
+    const byStudentDate=new Map();
+    records.forEach(r=>{if(ids.has(r.student_id))byStudentDate.set(r.attendance_date+'|'+r.student_id,String(r.status||'').toLowerCase());});
+    const summarize=(start,end)=>{const out=[];for(let d=start;d<=end;d=shiftDate(d,1)){let present=0,late=0,absent=0,leave=0,marked=0;roster.forEach(st=>{const status=byStudentDate.get(d+'|'+st.id);if(!status)return;marked++;if(status==='present')present++;else if(status==='late')late++;else if(status==='absent')absent++;else if(status==='leave')leave++;});const unmarked=Math.max(0,roster.length-marked),eligible=Math.max(0,roster.length-leave),rate=eligible?Math.round(((present+late)/eligible)*1000)/10:0;out.push({date:d,total:roster.length,present,late,absent,leave,marked,unmarked,rate});}return out;};
+    currentSummary=summarize(from,to);
+    const previousMap=new Map(previous.map(r=>[r.attendance_date+'|'+r.student_id,String(r.status||'').toLowerCase()]));
+    const previousRates=[];for(let d=shiftDate(from,-days);d<from;d=shiftDate(d,1)){let p=0,l=0,v=0;roster.forEach(st=>{const s=previousMap.get(d+'|'+st.id);if(s==='present')p++;if(s==='late')l++;if(s==='leave')v++;});const eligible=Math.max(0,roster.length-v);if(eligible)previousRates.push((p+l)/eligible*100);}
+    const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+    const currentAvg=avg(currentSummary.filter(x=>x.marked>0).map(x=>x.rate)),previousAvg=avg(previousRates),delta=Math.round((currentAvg-previousAvg)*10)/10;
+    const first=currentSummary[0]?.rate||0,last=[...currentSummary].reverse().find(x=>x.marked>0)?.rate||0;
+    const selectedDay=$('#reportSelectedDay')?.value||to;activeDay=selectedDay;
+    const makeDetails=day=>roster.map(st=>{const status=byStudentDate.get(day+'|'+st.id)||'not marked';return {date:day,name:st.student_name,class:st.class_name,section:st.section||'',roll:st.roll_number||'',status};});
+    currentDetails=makeDetails(to);
+    const totals=currentSummary.reduce((o,x)=>{for(const k of ['present','late','absent','leave','unmarked','marked'])o[k]+=x[k];return o;},{present:0,late:0,absent:0,leave:0,unmarked:0,marked:0});
+    const rateLabel=currentAvg.toFixed(1)+'%';
+    const direction=delta>0.05?'↑ Improving':delta< -0.05?'↓ Declining':'→ Stable';
+    const trendColor=delta>0.05?'#2fbf71':delta< -0.05?'#e06b6b':'#c7a85a';
+    const maxRate=Math.max(10,...currentSummary.map(x=>x.rate));
+    const bars=currentSummary.map(x=>'<div title="'+esc(x.date+': '+x.rate+'%')+'" style="flex:1;min-width:5px;display:flex;flex-direction:column;justify-content:flex-end;height:130px"><div style="height:'+Math.max(2,(x.rate/maxRate)*100)+'px;background:'+(x.rate>=75?'#2caa72':x.rate>=50?'#c7a85a':'#d96b6b')+';border-radius:4px 4px 0 0"></div></div>').join('');
+    const dateOptions=currentSummary.slice().reverse().map(x=>'<option value="'+x.date+'" '+(x.date===to?'selected':'')+'>'+x.date+'</option>').join('');
+    const summaryTable='<div class="table-wrap"><table><thead><tr><th>Date</th><th>Total students</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Not marked</th><th>Attendance %</th></tr></thead><tbody>'+currentSummary.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+x.total+'</td><td>'+x.present+'</td><td>'+x.late+'</td><td>'+x.absent+'</td><td>'+x.leave+'</td><td>'+x.unmarked+'</td><td><b>'+x.rate.toFixed(1)+'%</b></td></tr>').join('')+'</tbody></table></div>';
+    box.innerHTML='<div class="grid"><div class="stat"><b>'+roster.length+'</b><span>Total active students</span></div><div class="stat"><b>'+totals.present+'</b><span>Present records in period</span></div><div class="stat"><b>'+totals.absent+'</b><span>Absent records in period</span></div><div class="stat"><b>'+totals.unmarked+'</b><span>Not marked records</span></div><div class="stat"><b>'+rateLabel+'</b><span>Average attendance rate</span></div><div class="stat"><b style="color:'+trendColor+'">'+(delta>0?'+':'')+delta.toFixed(1)+' pp</b><span>Compared with previous '+days+' days · '+direction+'</span></div></div>'+
+    '<section class="card"><div class="panel-head"><div><h3>School attendance performance trend</h3><p class="muted small">Daily attendance percentage · '+esc(from)+' to '+esc(to)+'</p></div><b style="color:'+trendColor+'">'+direction+'</b></div><div style="display:flex;align-items:flex-end;gap:4px;height:140px;padding:8px 2px;border-bottom:1px solid var(--border)">'+bars+'</div><div class="row" style="justify-content:space-between"><small class="muted">'+esc(from)+'</small><small class="muted">'+esc(to)+'</small></div><p class="muted small">Previous period average: '+previousAvg.toFixed(1)+'% · Current period average: '+currentAvg.toFixed(1)+'% · First day: '+first.toFixed(1)+'% · Latest marked day: '+last.toFixed(1)+'%. Leave ko attendance-rate denominator se exclude kiya gaya hai.</p></section>'+
+    '<section class="card"><h3>Daily school summary</h3><p class="muted small">Har din poore active student roster ke against total. "Not marked" ka matlab us date par attendance record save nahi hua.</p>'+summaryTable+'</section>'+
+    '<section class="card"><div class="panel-head"><div><h3>Student-wise attendance</h3><p class="muted small">Selected date par sabhi active students — bina naam search kiye.</p></div><label style="min-width:180px">View date<select id="reportSelectedDay">'+dateOptions+'</select></label></div><label>Optional: student list filter<input id="reportSearch" type="search" placeholder="Naam, class ya roll number"></label><div id="attendanceStudentList"></div></section>';
+    const renderDetails=()=>{const day=$('#reportSelectedDay').value;activeDay=day;currentDetails=makeDetails(day);const term=$('#reportSearch').value.trim().toLowerCase();const filtered=currentDetails.filter(x=>!term||[x.name,x.class,x.section,x.roll,x.status].join(' ').toLowerCase().includes(term));const countStatus=s=>currentDetails.filter(x=>x.status===s).length;$('#attendanceStudentList').innerHTML='<p class="muted small">'+currentDetails.length+' active students · Present '+countStatus('present')+' · Late '+countStatus('late')+' · Absent '+countStatus('absent')+' · Leave '+countStatus('leave')+' · Not marked '+countStatus('not marked')+'</p>'+(filtered.length?'<div class="table-wrap"><table><thead><tr><th>Roll</th><th>Student name</th><th>Class</th><th>Section</th><th>Status</th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+esc(x.roll)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.class)+'</td><td>'+esc(x.section||'—')+'</td><td>'+esc(x.status==='not marked'?'Not marked':x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="empty">No matching students.</p>');};
+    $('#reportSelectedDay').onchange=renderDetails;$('#reportSearch').oninput=renderDetails;renderDetails();
+    $('#downloadAttendanceReport').disabled=false;$('#printAttendanceReport').disabled=false;
+   }catch(err){currentSummary=[];currentDetails=[];box.innerHTML='<p class="message error">'+esc(err.message||String(err))+'</p>';appMessage(err.message||String(err),'error');}
    finally{run.disabled=false;}
   };
   $('#downloadAttendanceReport').onclick=()=>{
-   if(!currentRows.length)return;const type=$('#reportType').value;
-   const cols=type==='students'?['date','name','class','section','roll','status']:['date','name','subject','checkIn','method','status'];
-   const csv=[cols.join(','),...currentRows.map(r=>cols.map(k=>csvCell(r[k])).join(','))].join('\r\n');
-   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='attendance-'+type+'-'+$('#reportFrom').value+'-to-'+$('#reportTo').value+'.csv';a.click();URL.revokeObjectURL(url);
+   if(!currentSummary.length){appMessage('Pehle report load karein.','error');return;}
+   try{const blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='school-attendance-'+$('#reportFrom').value+'-to-'+$('#reportTo').value+'.csv';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);appMessage('Attendance CSV download start ho gaya.','success');}
+   catch(e){appMessage('Download failed: '+(e.message||String(e)),'error');}
   };
   $('#printAttendanceReport').onclick=()=>{
-   if(!currentRows.length)return;const type=$('#reportType').value,from=$('#reportFrom').value,to=$('#reportTo').value;
-   const cols=type==='students'?[['date','Date'],['name','Student'],['class','Class'],['section','Section'],['roll','Roll'],['status','Status']]:[['date','Date'],['name','Teacher'],['subject','Subject'],['checkIn','Check-in'],['method','Method'],['status','Status']];
-   const html='<html><head><title>Attendance report</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{margin:0 0 8px}p{color:#555}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #bbb;padding:8px;text-align:left;font-size:12px}th{background:#eee}@media print{button{display:none}}</style></head><body><h1>MS Digital Tech · Attendance Report</h1><p>'+esc(type==='students'?'Student attendance':'Teacher attendance')+' · '+esc(from)+' to '+esc(to)+' · '+currentRows.length+' records</p><table><thead><tr>'+cols.map(x=>'<th>'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+currentRows.map(r=>'<tr>'+cols.map(x=>'<td>'+esc(r[x[0]]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>';
-   const w=window.open('','_blank');if(!w){appMessage('Print ke liye browser pop-ups allow karein.','error');return;}w.document.open();w.document.write(html);w.document.close();
+   if(!currentSummary.length){appMessage('Pehle report load karein.','error');return;}
+   const rows=currentSummary.slice().reverse(),details=currentDetails,summaryHtml=rows.map(x=>'<tr>'+[x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate.toFixed(1)+'%'].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''),detailHtml=details.map(x=>'<tr>'+[x.date,x.name,x.class,x.section,x.roll,x.status].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+   const html='<html><head><title>School attendance report</title><style>body{font-family:Arial,sans-serif;padding:22px;color:#111}h1,h2{margin:8px 0}p{color:#555}table{width:100%;border-collapse:collapse;margin:14px 0 24px}th,td{border:1px solid #bbb;padding:6px;text-align:left;font-size:11px}th{background:#eee}h2{page-break-after:avoid}@media print{body{padding:8px}}</style></head><body><h1>'+esc(currentSchoolName)+' · Attendance Report</h1><p>'+esc($('#reportFrom').value)+' to '+esc($('#reportTo').value)+'</p><h2>Daily summary</h2><table><thead><tr><th>Date</th><th>Total</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Not marked</th><th>Rate</th></tr></thead><tbody>'+summaryHtml+'</tbody></table><h2>Student details · '+esc(activeDay)+'</h2><table><thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Section</th><th>Roll</th><th>Status</th></tr></thead><tbody>'+detailHtml+'</tbody></table><script>window.onload=()=>window.print()<\\/script></body></html>';
+   const w=window.open('','_blank');if(!w){appMessage('Print / PDF ke liye browser pop-ups allow karein.','error');return;}w.document.open();w.document.write(html);w.document.close();
   };
-  if(isTeacher){$('#reportType').value='students';$('#reportType').addEventListener('change',()=>{if($('#reportType').value==='teachers')appMessage('Teacher attendance mein sirf aapka apna check-in record dikhega.','');});}
+  if(isSuper&&schools.length===1){$('#reportSchool').value=schools[0].id;}
+  if(!isSuper){$('#runAttendanceReport').click();}
  }
  async function renderAttendanceModes(panel){
   panel.innerHTML=`<div class="panel-head"><div><h2>Attendance system</h2><p class="muted">Simple, QR scan ya machine-based attendance choose karein.</p></div><span class="muted">School-wise records</span></div><div class="grid-two"><section class="card"><h3>Attendance reports</h3><p>Student aur teacher ki purani attendance, date range, totals aur CSV download.</p><button class="primary" id="openAttendanceReports">View attendance reports</button></section><section class="card"><h3>Simple attendance</h3><p>Teacher ya School Admin class-wise students ko Present, Absent, Late ya Leave mark kare.</p><button class="primary" id="openSimpleAttendance">Use simple system</button></section><section class="card"><h3>QR attendance</h3><p>Student ka unique QR card banayein aur classroom mein mobile camera se scan karke attendance mark karein.</p><button class="primary" id="openQrAttendance">Open QR attendance</button></section><section class="card"><h3>Machine attendance</h3><p>Biometric / fingerprint / face / RFID machine se nikali hui CSV report import karein.</p><button class="primary" id="openMachineAttendance">Use machine system</button></section></div><p class="muted small">QR scan ke liye camera permission aur HTTPS website zaroori hai. Same date par duplicate scan attendance ko dobara create nahi karega.</p>`;
