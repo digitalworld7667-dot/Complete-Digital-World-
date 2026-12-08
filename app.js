@@ -721,13 +721,34 @@ async function renderDriverGps(panel){
   if(!isSuper){$('#runAttendanceReport').click();}
  }
  async function renderAttendanceModes(panel){
-  panel.innerHTML=`<div class="panel-head"><div><h2>Attendance system</h2><p class="muted">Simple, QR scan ya machine-based attendance choose karein.</p></div><span class="muted">School-wise records</span></div><div class="grid-two"><section class="card"><h3>Attendance reports</h3><p>Student aur teacher ki purani attendance, date range, totals aur CSV download.</p><button class="primary" id="openAttendanceReports">View attendance reports</button></section><section class="card"><h3>Simple attendance</h3><p>Teacher ya School Admin class-wise students ko Present, Absent, Late ya Leave mark kare.</p><button class="primary" id="openSimpleAttendance">Use simple system</button></section><section class="card"><h3>QR attendance</h3><p>Student ka unique QR card banayein aur classroom mein mobile camera se scan karke attendance mark karein.</p><button class="primary" id="openQrAttendance">Open QR attendance</button></section><section class="card"><h3>Machine attendance</h3><p>Biometric / fingerprint / face / RFID machine se nikali hui CSV report import karein.</p><button class="primary" id="openMachineAttendance">Use machine system</button></section></div><p class="muted small">QR scan ke liye camera permission aur HTTPS website zaroori hai. Same date par duplicate scan attendance ko dobara create nahi karega.</p>`;
-  $('#openAttendanceReports').onclick=()=>renderAttendanceReports(panel);
-  $('#openSimpleAttendance').onclick=()=>renderManualAttendance(panel);
-  $('#openMachineAttendance').onclick=()=>renderMachineAttendance(panel);
-  $('#openQrAttendance').onclick=()=>renderQrAttendance(panel);
- }
- async function renderQrAttendance(panel){
+  const isSuper=profile.role==='super_admin',isSchoolAdmin=profile.role==='school_admin';
+  let schools=[],schoolId=isSuper?'':profile.school_id;
+  if(isSuper){const r=await client.from('schools').select('id,name').order('name');if(r.error)throw r.error;schools=r.data||[];}
+  const modes={simple:{name:'Simple attendance',desc:'Teacher ya School Admin roz students ki attendance manually mark kare.'},qr:{name:'QR attendance',desc:'School ka QR setup ek baar karein; students roz scan karenge.'},machine:{name:'Machine attendance',desc:'Fingerprint / face / RFID machine ke records import karein.'}};
+  let savedSettings={},savedMode='',selectedMode='simple';
+  panel.innerHTML='<div class="loading">Loading permanent attendance settings…</div>';
+  const schoolField=isSuper?'<label>School<select id="attendanceModeSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
+  async function loadSettings(){
+   if(!schoolId){panel.innerHTML='<div class="card">'+schoolField+'<p class="muted">Permanent mode dekhne ke liye school select karein.</p></div>';if(isSuper)$('#attendanceModeSchool').onchange=async()=>{schoolId=$('#attendanceModeSchool').value;await loadSettings();};return;}
+   const r=await client.from('school_settings').select('settings').eq('school_id',schoolId).maybeSingle();if(r.error)throw r.error;
+   savedSettings=r.data?.settings&&typeof r.data.settings==='object'?r.data.settings:{};
+   savedMode=['simple','qr','machine'].includes(savedSettings.attendance_mode)?savedSettings.attendance_mode:'';
+   selectedMode=savedMode||'simple';renderSettings();
+  }
+  function renderSettings(){
+   const current=savedMode?modes[savedMode].name:'Not configured yet';
+   const schoolName=isSuper?(schools.find(x=>x.id===schoolId)?.name||'Selected school'):(institutionInfo?.name||'Your school');
+   panel.innerHTML='<div class="panel-head"><div><h2>Permanent attendance mode</h2><p class="muted">School ke liye ek baar default system set karein. Roz mode select karne ki zaroorat nahi hogi.</p></div><span class="muted">School-wise setting</span></div><div class="card">'+schoolField+'<p class="muted small">Institution: '+esc(schoolName)+'</p><div class="stat"><b>'+esc(current)+'</b><span>Current default attendance mode</span></div><div class="form-grid"><label class="wide">Choose default attendance system<select id="attendanceModeSelect">'+Object.entries(modes).map(([k,v])=>'<option value="'+k+'" '+(selectedMode===k?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label><p class="wide muted small" id="attendanceModeDescription">'+esc(modes[selectedMode].desc)+'</p><div class="wide actions"><button class="primary" id="saveAttendanceMode" type="button">Save permanent mode</button><button class="outline" id="openConfiguredAttendance" type="button" '+(savedMode?'':'disabled')+'>Open today’s attendance</button></div></div></div><div class="card"><h3>How the selected system works</h3><p class="muted">Simple: staff mark attendance from the dashboard. QR: keep the scanner device/page ready at the school entrance and students scan their assigned QR. Machine: current system imports the machine’s exported CSV; direct live device connection is not yet configured, so a daily export/import may still be needed.</p><p class="muted small">School Admin can change the permanent mode whenever the school changes its attendance process. Existing attendance history stays saved.</p></div><div class="actions"><button class="outline" id="openAttendanceReports">View attendance reports</button></div>';
+   if(isSuper){$('#attendanceModeSchool').value=schoolId;$('#attendanceModeSchool').onchange=async()=>{schoolId=$('#attendanceModeSchool').value;await loadSettings();};}
+   $('#attendanceModeSelect').onchange=()=>{$('#attendanceModeDescription').textContent=modes[$('#attendanceModeSelect').value].desc;selectedMode=$('#attendanceModeSelect').value;};
+   $('#saveAttendanceMode').onclick=async()=>{const mode=$('#attendanceModeSelect').value;if(!schoolId){appMessage('School select karein.','error');return;}const btn=$('#saveAttendanceMode');btn.disabled=true;try{const next={...savedSettings,attendance_mode:mode};const r=await client.from('school_settings').upsert({school_id:schoolId,settings:next,updated_by:user.id},{onConflict:'school_id'});if(r.error)throw r.error;savedSettings=next;savedMode=mode;selectedMode=mode;appMessage('Permanent attendance mode saved: '+modes[mode].name,'success');renderSettings();}catch(e){appMessage(e.message||String(e),'error');btn.disabled=false;}};
+   $('#openConfiguredAttendance').onclick=()=>{if(!savedMode)return;if(savedMode==='simple')renderManualAttendance(panel);else if(savedMode==='qr')renderQrAttendance(panel);else renderMachineAttendance(panel);};
+   $('#openAttendanceReports').onclick=()=>renderAttendanceReports(panel);
+  }
+  if(!isSuper&&!isSchoolAdmin){panel.innerHTML='<div class="panel-head"><div><h2>Attendance</h2><p class="muted">School Admin se permanent attendance mode configure karwane ke baad yahan se kaam karein.</p></div></div><button class="outline" id="teacherAttendanceReports">View attendance reports</button>';$('#teacherAttendanceReports').onclick=()=>renderAttendanceReports(panel);return;}
+  await loadSettings();
+}
+async function renderQrAttendance(panel){
   const isSuper=profile.role==='super_admin', isTeacher=profile.role==='teacher';
   let schools=[],teacherId=null,assignedClasses=[];
   if(isSuper){const r=await client.from('schools').select('id,name').order('name');if(r.error)throw r.error;schools=r.data||[];}
