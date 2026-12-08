@@ -641,8 +641,9 @@ async function renderDriverGps(panel){
   let schools=[];
   if(isSuper){const sr=await client.from('schools').select('id,name').order('name');if(sr.error)throw sr.error;schools=sr.data||[];}
   const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
+  const monthNow=()=>today().slice(0,7);
   const schoolField=isSuper?'<label>School<select id="teacherAttSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
-  panel.innerHTML='<div class="panel-head"><div><h2>Teacher Attendance</h2><p class="muted">All teachers at this school will appear here. You do not need to search for individual teachers.</p></div></div><section class="card"><div class="form-grid">'+schoolField+'<label>Attendance date<input id="teacherAttDate" type="date" value="'+today()+'"></label><div class="wide actions"><button class="primary" id="loadTeacherRoster" type="button">Load teachers</button><button class="outline" id="saveAllTeacherAttendance" type="button" disabled>Save all attendance</button></div></div></section><div id="teacherAttendanceRoster"><p class="empty">Select date and load teachers.</p></div>';
+  panel.innerHTML='<div class="panel-head"><div><h2>Teacher Attendance</h2><p class="muted">Mark daily attendance and review each teacher’s monthly attendance history.</p></div></div><section class="card"><h3>Daily attendance</h3><div class="form-grid">'+schoolField+'<label>Attendance date<input id="teacherAttDate" type="date" value="'+today()+'"></label><div class="wide actions"><button class="primary" id="loadTeacherRoster" type="button">Load teachers</button><button class="outline" id="saveAllTeacherAttendance" type="button" disabled>Save all attendance</button></div></div></section><div id="teacherAttendanceRoster"><p class="empty">Select date and load teachers.</p></div><section class="card"><h3>Monthly attendance report</h3><div class="form-grid"><label>Choose month<input id="teacherAttMonth" type="month" value="'+monthNow()+'"></label><div class="actions"><button class="primary" id="loadTeacherHistory" type="button">View monthly report</button></div></div><div id="teacherAttendanceHistory"><p class="empty">Choose a month to view present, absent, late and leave days for every teacher.</p></div></section>';
   const schoolId=()=>isSuper?$('#teacherAttSchool').value:profile.school_id;
   let roster=[];
   async function load(){
@@ -657,12 +658,32 @@ async function renderDriverGps(panel){
     if(ar.error)throw ar.error;
     const existing=new Map((ar.data||[]).map(x=>[x.teacher_id,x]));
     if(!roster.length){box.innerHTML='<p class="empty">No teacher records were found for this institution. Add teachers in the Teachers section, then try again.</p>';$('#saveAllTeacherAttendance').disabled=true;return;}
-    box.innerHTML='<div class="panel-head"><h3>'+roster.length+' teachers</h3><span class="muted">'+esc(date)+'</span></div><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Subject</th><th>Status</th><th>Method</th></tr></thead><tbody>'+roster.map(t=>{const a=existing.get(t.id);return '<tr><td>'+esc(t.teacher_name)+'</td><td>'+esc(t.subject||'—')+'</td><td><select class="teacherAttStatus" data-teacher="'+esc(t.id)+'"><option value="present" '+((a?.status||'present')==='present'?'selected':'')+'>Present</option><option value="absent" '+(a?.status==='absent'?'selected':'')+'>Absent</option><option value="late" '+(a?.status==='late'?'selected':'')+'>Late</option><option value="leave" '+(a?.status==='leave'?'selected':'')+'>Leave</option></select></td><td><span class="muted">'+esc(a?.method||'manual')+'</span></td></tr>';}).join('')+'</tbody></table></div><p class="muted small">Previously saved attendance is loaded for the selected date. Saving again updates the existing records and does not create duplicates.</p>';
+    box.innerHTML='<div class="panel-head"><h3>'+roster.length+' teachers</h3><span class="muted">'+esc(date)+'</span></div><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Subject</th><th>Status</th><th>Method</th></tr></thead><tbody>'+roster.map(t=>{const a=existing.get(t.id);return '<tr><td>'+esc(t.teacher_name)+'</td><td>'+esc(t.subject||'—')+'</td><td><select class="teacherAttStatus" data-teacher="'+esc(t.id)+'"><option value="present" '+((a?.status||'present')==='present'?'selected':'')+'>Present</option><option value="absent" '+(a?.status==='absent'?'selected':'')+'>Absent</option><option value="late" '+(a?.status==='late'?'selected':'')+'>Late</option><option value="leave" '+(a?.status==='leave'?'selected':'')+'>Leave</option></select></td><td><span class="muted">'+esc(a?.method||'manual')+'</span></td></tr>';}).join('')+'</tbody></table></div><p class="muted small">Previously saved attendance is loaded for the selected date. Saving again updates existing records.</p>';
     $('#saveAllTeacherAttendance').disabled=false;
    }catch(e){box.innerHTML='<p class="message error">'+esc(friendlyError(e))+'</p>';$('#saveAllTeacherAttendance').disabled=true;}
   }
+  async function loadHistory(){
+   const sid=schoolId(),month=$('#teacherAttMonth').value,box=$('#teacherAttendanceHistory');
+   if(!sid){appMessage('Please select a school.','error');return;}
+   if(!month){appMessage('Please select a month.','error');return;}
+   const from=month+'-01',to=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);
+   box.innerHTML='<p class="loading">Loading monthly teacher attendance…</p>';
+   try{
+    const tr=await client.from('teachers').select('id,teacher_name,subject').eq('school_id',sid).order('teacher_name');
+    if(tr.error)throw tr.error;
+    const ar=await client.from('teacher_attendance').select('teacher_id,status,attendance_date,check_in_time,method').eq('school_id',sid).gte('attendance_date',from).lte('attendance_date',to).order('attendance_date',{ascending:false});
+    if(ar.error)throw ar.error;
+    const rows=ar.data||[],names=new Map((tr.data||[]).map(t=>[t.id,t.teacher_name]));
+    const counts=new Map((tr.data||[]).map(t=>[t.id,{present:0,absent:0,late:0,leave:0,total:0}]));
+    rows.forEach(a=>{const c=counts.get(a.teacher_id);if(c&&Object.prototype.hasOwnProperty.call(c,a.status)){c[a.status]++;c.total++;}});
+    const summary=(tr.data||[]).map(t=>{const c=counts.get(t.id);return '<tr><td>'+esc(t.teacher_name)+'</td><td>'+c.present+'</td><td>'+c.absent+'</td><td>'+c.late+'</td><td>'+c.leave+'</td><td>'+c.total+'</td></tr>';}).join('');
+    const details=rows.map(a=>'<tr><td>'+esc(names.get(a.teacher_id)||'Teacher')+'</td><td>'+esc(a.attendance_date)+'</td><td>'+esc(a.status.charAt(0).toUpperCase()+a.status.slice(1))+'</td><td>'+esc(a.method||'manual')+'</td><td>'+esc(a.check_in_time?new Date(a.check_in_time).toLocaleTimeString():'—')+'</td></tr>').join('');
+    box.innerHTML='<div class="panel-head"><h3>'+esc(month)+' · '+rows.length+' saved entries</h3><span class="muted">Only recorded days are counted</span></div><h4>Teacher-wise monthly summary</h4><div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th><th>Recorded days</th></tr></thead><tbody>'+summary+'</tbody></table></div><h4>Daily attendance history</h4>'+(details?'<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Date</th><th>Status</th><th>Method</th><th>Time</th></tr></thead><tbody>'+details+'</tbody></table></div>':'<p class="empty">No teacher attendance records have been saved for this month.</p>')+'<p class="muted small">Absent and Leave are shown separately. Days without a saved attendance record are not automatically counted as absent.</p>';
+   }catch(e){box.innerHTML='<p class="message error">'+esc(friendlyError(e))+'</p>';}
+  }
   $('#loadTeacherRoster').onclick=load;
-  if(isSuper)$('#teacherAttSchool').onchange=()=>{$('#teacherAttendanceRoster').innerHTML='<p class="empty">Load teachers to view the selected school.</p>';$('#saveAllTeacherAttendance').disabled=true;};
+  $('#loadTeacherHistory').onclick=loadHistory;
+  if(isSuper)$('#teacherAttSchool').onchange=()=>{$('#teacherAttendanceRoster').innerHTML='<p class="empty">Load teachers to view the selected school.</p>';$('#saveAllTeacherAttendance').disabled=true;$('#teacherAttendanceHistory').innerHTML='<p class="empty">Choose a month and load the report.</p>';};
   $('#teacherAttDate').onchange=load;
   $('#saveAllTeacherAttendance').onclick=async()=>{
    const sid=schoolId(),date=$('#teacherAttDate').value,btn=$('#saveAllTeacherAttendance');
@@ -674,12 +695,12 @@ async function renderDriverGps(panel){
     const rows=statuses.map(el=>({school_id:sid,teacher_id:el.dataset.teacher,attendance_date:date,status:el.value,method:'manual',check_in_time:now}));
     const saved=await client.from('teacher_attendance').upsert(rows,{onConflict:'teacher_id,attendance_date'});
     if(saved.error)throw saved.error;
-    appMessage('All '+rows.length+' teacher attendance records have been saved to Supabase.','success');
-    await load();
+    appMessage('All '+rows.length+' teacher attendance records have been saved.','success');
+    await load();await loadHistory();
    }catch(e){appMessage(friendlyError(e),'error');}
    finally{btn.disabled=false;}
   };
-  if(!isSuper)await load();
+  if(!isSuper){await load();await loadHistory();}
  }
  async function renderAttendanceReports(panel){
   const isSuper=profile.role==='super_admin';
