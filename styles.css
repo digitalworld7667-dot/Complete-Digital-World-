@@ -2860,3 +2860,59 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 @media screen and (max-width:760px){
   #appView:has(.role-mobile-dashboard) #mobileNav{display:none!important}
 }
+
+
+/* Distinct visual hierarchy for each role-specific phone dashboard. */
+@media screen and (max-width:760px){
+ #appView:not([hidden]) .role-dash-brand{display:flex;align-items:center;gap:10px;padding:9px 4px 12px;border-bottom:1px solid rgba(221,190,124,.2)}
+ #appView:not([hidden]) .role-dash-brand>b{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#f2d58d,#c99b48);color:#132039;font-size:15px}
+ #appView:not([hidden]) .role-dash-brand>span{display:grid;color:#fff;font-size:13px;font-weight:800}
+ #appView:not([hidden]) .role-dash-brand>span small{margin-top:2px;color:#9daec2;font-size:8px;letter-spacing:1.2px}
+ #appView:not([hidden]) .role-dash-brand>i{margin-left:auto;color:#e3c47e;font-size:22px;font-style:normal}
+ #appView:not([hidden]) .role-student-layout .student-welcome{padding:18px 15px;border-radius:17px;background:linear-gradient(125deg,#163a55,#10233a 65%,#342a19);border:1px solid rgba(90,181,230,.3)}
+ #appView:not([hidden]) .role-student-layout .student-welcome small{color:#78c8f2;font-size:9px;font-weight:850;letter-spacing:1.6px}
+ #appView:not([hidden]) .role-student-layout .student-welcome h2{margin:6px 0;color:#fff;font-size:25px}
+ #appView:not([hidden]) .role-student-layout .student-welcome p{margin:0;color:#b6ccdb;font-size:11px}
+ #appView:not([hidden]) .role-student-layout .student-progress{padding:14px;border-radius:16px;background:#101f33;border:1px solid rgba(91,175,222,.28)}
+ #appView:not([hidden]) .role-student-layout .student-progress>div:first-child{display:grid;gap:4px;margin-bottom:10px}
+ #appView:not([hidden]) .role-student-layout .student-progress>div:first-child small{color:#78c8f2;font-size:8px;letter-spacing:1.4px}
+ #appView:not([hidden]) .role-student-layout .student-progress>div:first-child b{font-size:15px}
+ #appView:not([hidden]) .role-student-layout .student-progress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #appView:not([hidden]) .role-student-layout .role-dash-stat{background:#152b42;border-color:rgba(102,183,226,.22)}
+ #appView:not([hidden]) .role-student-layout .student-study-panel>.role-dash-section{padding:0;border:0;background:transparent}
+ #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action{min-height:48px;background:#13283e;border-color:rgba(91,175,222,.2)}
+ #appView:not([hidden]) .role-parent-layout .parent-welcome{padding:18px 15px;border-radius:17px;background:linear-gradient(120deg,#3a2d19,#17283e 72%);border:1px solid rgba(226,190,115,.4)}
+ #appView:not([hidden]) .role-parent-layout .parent-welcome small{color:#e7c77f;font-size:9px;font-weight:850;letter-spacing:1.6px}
+ #appView:not([hidden]) .role-parent-layout .parent-welcome h2{margin:6px 0;color:#fff;font-size:23px}
+ #appView:not([hidden]) .role-parent-layout .parent-welcome p{margin:0;color:#c2cbd7;font-size:11px}
+ #appView:not([hidden]) .role-parent-layout .parent-child-card{padding:12px;border-radius:17px;background:linear-gradient(145deg,#182d47,#101d30);border:1px solid rgba(229,196,130,.38)}
+ #appView:not([hidden]) .role-parent-layout .parent-child-card .role-dash-section{padding:0;border:0;background:transparent}
+ #appView:not([hidden]) .role-parent-layout .parent-child-card .role-dash-section-head{margin-bottom:7px}
+ #appView:not([hidden]) .role-parent-layout .parent-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #appView:not([hidden]) .role-parent-layout .role-dash-stat{background:linear-gradient(145deg,#1b304a,#172337);border-color:rgba(225,193,125,.25)}
+ #appView:not([hidden]) .role-parent-layout .parent-services>.role-dash-section{padding:0;border:0;background:transparent}
+ #appView:not([hidden]) .role-teacher-layout .teacher-welcome{padding:17px 15px;border-radius:16px;background:linear-gradient(125deg,#1b3c36,#102c30 60%,#17243a);border:1px solid rgba(106,197,156,.35)}
+ #appView:not([hidden]) .role-teacher-layout .teacher-welcome small{color:#8be0b2;font-size:9px;font-weight:850;letter-spacing:1.5px}
+ #appView:not([hidden]) .role-teacher-layout .teacher-welcome h2{margin:6px 0;font-size:23px}
+ #appView:not([hidden]) .role-teacher-layout .teacher-welcome p{margin:0;color:#b4d0c7;font-size:11px}
+ #appView:not([hidden]) .role-teacher-layout .teacher-class-focus>.role-dash-section{padding:12px;background:#142d32;border-color:rgba(106,197,156,.3)}
+ #appView:not([hidden]) .role-teacher-layout .teacher-workload{padding:13px;border-radius:16px;background:#10272d;border:1px solid rgba(106,197,156,.25)}
+ #appView:not([hidden]) .role-teacher-layout .teacher-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #appView:not([hidden]) .role-teacher-layout .role-dash-stat{background:#17363a;border-color:rgba(106,197,156,.22)}
+ #appView:not([hidden]) .role-teacher-layout .teacher-actions>.role-dash-section{padding:0;border:0;background:transparent}
+ #appView:not([hidden]) .role-teacher-layout .teacher-actions .role-dash-action{background:#143039;border-color:rgba(106,197,156,.2)}
+ #appView:not([hidden]) .role-driver-layout .driver-welcome{padding:17px 15px;border-radius:16px;background:linear-gradient(120deg,#3c3018,#172438 72%);border:1px solid rgba(235,190,86,.42)}
+ #appView:not([hidden]) .role-driver-layout .driver-welcome small{color:#f1c65c;font-size:9px;font-weight:850;letter-spacing:1.5px}
+ #appView:not([hidden]) .role-driver-layout .driver-welcome h2{margin:6px 0;font-size:23px}
+ #appView:not([hidden]) .role-driver-layout .driver-welcome p{margin:0;color:#c5cbd3;font-size:11px}
+ #appView:not([hidden]) .role-driver-layout .driver-vehicle-focus>.role-dash-section{padding:15px;border-radius:17px;background:linear-gradient(145deg,#24364b,#101d30);border:1px solid rgba(235,190,86,.42)}
+ #appView:not([hidden]) .role-driver-layout .driver-vehicle-focus .role-dash-avatar{width:52px;height:52px;flex-basis:52px;font-size:27px}
+ #appView:not([hidden]) .role-driver-layout .driver-trip-status{padding:13px;border-radius:16px;background:#2c281b;border:1px solid rgba(235,190,86,.28)}
+ #appView:not([hidden]) .role-driver-layout .driver-trip-status>div:first-child{display:grid;gap:4px;margin-bottom:10px}
+ #appView:not([hidden]) .role-driver-layout .driver-trip-status>div:first-child small{color:#f1c65c;font-size:8px;letter-spacing:1.4px}
+ #appView:not([hidden]) .role-driver-layout .driver-trip-status>div:first-child b{font-size:14px}
+ #appView:not([hidden]) .role-driver-layout .driver-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #appView:not([hidden]) .role-driver-layout .role-dash-stat{background:#242d37;border-color:rgba(235,190,86,.2)}
+ #appView:not([hidden]) .role-driver-layout .driver-controls>.role-dash-section{padding:0;border:0;background:transparent}
+ #appView:not([hidden]) .role-driver-layout .driver-controls .role-dash-action{background:#1b2938;border-color:rgba(235,190,86,.25)}
+}
