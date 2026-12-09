@@ -630,7 +630,40 @@ async function renderPaymentSettings(panel){
    nav=['Overview','My Bus','Bus Logs','Notifications'];
   }
   const greeting=role==='parent'?'PARENT PORTAL':role==='teacher'?'TEACHER PORTAL':role==='student'?'STUDENT PORTAL':'DRIVER PORTAL';
-  panel.innerHTML='<div class="role-mobile-dashboard"><header class="role-dash-hero"><div class="role-dash-hero-top"><span>MS DIGITAL TECH</span><span class="role-dash-status"><i></i> SECURE</span></div><small>'+greeting+'</small><h2>'+title+'</h2><p>'+esc(subtitle)+'</p></header><div class="role-dash-stats">'+stats.join('')+'</div>'+sections.join('')+'<footer class="role-dash-footer">MS DIGITAL TECH · YOUR WORKSPACE</footer><nav class="role-dash-bottom-nav" aria-label="Dashboard navigation">'+nav.map((item,i)=>'<button type="button" data-role-tab="'+esc(item)+'" class="'+(i===0?'active':'')+'"><span>'+(['⌂','▣','▦','★','♙'][i%5])+'</span><small>'+esc(item==='Overview'?'Home':item.replace('My ','').replace('Homework Submissions','Submissions'))+'</small></button>').join('')+'</nav></div>';
+  const navMarkup=nav.map((item,i)=>'<button type="button" data-role-tab="'+esc(item)+'" class="'+(i===0?'active':'')+'"><span>'+(['⌂','▣','▦','★','♙'][i%5])+'</span><small>'+esc(item==='Overview'?'Home':item.replace('My ','').replace('Homework Submissions','Submissions'))+'</small></button>').join('');
+  const header='<div class="role-dash-brand"><b>MS</b><span>MS Digital Tech<small>'+greeting+'</small></span><i>♧</i></div>';
+  let dashboardMarkup='';
+  if(role==='student'){
+   dashboardMarkup='<div class="role-mobile-dashboard role-student-layout">'+header+
+    '<header class="student-welcome"><small>YOUR LEARNING SPACE</small><h2>'+esc('Hello, '+firstName+'!')+'</h2><p>'+esc(subtitle)+'</p></header>'+
+    '<section class="student-progress"><div><small>MY PERFORMANCE</small><b>'+esc(stats[2]?.includes('Average marks')?'Academic progress':'Learning progress')+'</b></div><div class="student-progress-grid">'+stats.join('')+'</div></section>'+
+    '<section class="student-study-panel"><div class="role-dash-section-head"><small>LEARN TODAY</small><h3>My Study Zone</h3></div>'+sections.slice(1).join('')+'</section>'+
+    '<footer class="role-dash-footer">KEEP LEARNING · MS DIGITAL TECH</footer><nav class="role-dash-bottom-nav">'+navMarkup+'</nav></div>';
+  }else if(role==='parent'){
+   dashboardMarkup='<div class="role-mobile-dashboard role-parent-layout">'+header+
+    '<header class="parent-welcome"><small>FAMILY CONNECT</small><h2>'+esc('Welcome, '+firstName)+'</h2><p>Stay close to your child’s school journey.</p></header>'+
+    '<section class="parent-child-card">'+(sections[0]||'')+'</section>'+
+    '<section class="parent-monitoring"><div class="role-dash-section-head"><small>CHILD MONITORING</small><h3>Today at a glance</h3></div><div class="parent-metric-grid">'+stats.join('')+'</div></section>'+
+    '<section class="parent-services"><div class="role-dash-section-head"><small>FAMILY SERVICES</small><h3>Manage your child’s needs</h3></div>'+(sections[1]||'')+(sections.slice(2).join(''))+'</section>'+
+    '<footer class="role-dash-footer">CONNECTED FAMILY · MS DIGITAL TECH</footer><nav class="role-dash-bottom-nav">'+navMarkup+'</nav></div>';
+  }else if(role==='teacher'){
+   dashboardMarkup='<div class="role-mobile-dashboard role-teacher-layout">'+header+
+    '<header class="teacher-welcome"><small>FACULTY WORKSPACE</small><h2>'+esc('Good day, '+firstName)+'</h2><p>'+esc(subtitle)+'</p></header>'+
+    '<section class="teacher-class-focus">'+(sections.find(x=>x.includes('TEACHER OVERVIEW'))||'')+'</section>'+
+    '<section class="teacher-workload"><div class="role-dash-section-head"><small>YOUR TEACHING LOAD</small><h3>Classroom snapshot</h3></div><div class="teacher-stat-grid">'+stats.join('')+'</div></section>'+
+    '<section class="teacher-actions"><div class="role-dash-section-head"><small>TEACHING DESK</small><h3>Quick actions</h3></div>'+(sections.find(x=>x.includes('TEACHING TOOLS'))||'')+'</section>'+
+    '<section class="teacher-schedule">'+(sections.find(x=>x.includes('SCHEDULE'))||'')+'</section>'+
+    '<footer class="role-dash-footer">TEACH • GUIDE • INSPIRE</footer><nav class="role-dash-bottom-nav">'+navMarkup+'</nav></div>';
+  }else if(role==='bus_driver'){
+   dashboardMarkup='<div class="role-mobile-dashboard role-driver-layout">'+header+
+    '<header class="driver-welcome"><small>TRANSPORT OPERATIONS</small><h2>'+esc('Welcome, '+firstName)+'</h2><p>Safe journeys start here.</p></header>'+
+    '<section class="driver-vehicle-focus">'+(sections.find(x=>x.includes('YOUR VEHICLE'))||'')+'</section>'+
+    '<section class="driver-trip-status"><div><small>YOUR SHIFT</small><b>Transport duty overview</b></div><div class="driver-stat-grid">'+stats.join('')+'</div></section>'+
+    '<section class="driver-controls"><div class="role-dash-section-head"><small>ON-ROAD TOOLS</small><h3>Trip management</h3></div>'+(sections.find(x=>x.includes('DRIVER TOOLS'))||'')+'</section>'+
+    '<section class="driver-history">'+(sections.find(x=>x.includes('RECENT ACTIVITY'))||'')+'</section>'+
+    '<footer class="role-dash-footer">DRIVE SAFE · MS DIGITAL TECH</footer><nav class="role-dash-bottom-nav">'+navMarkup+'</nav></div>';
+  }
+  panel.innerHTML=dashboardMarkup;
   panel.querySelectorAll('[data-role-tab]').forEach(button=>button.addEventListener('click',()=>{active=button.dataset.roleTab;renderNav();renderPanel();}));
  }
  async function renderPremiumOverview(panel){
