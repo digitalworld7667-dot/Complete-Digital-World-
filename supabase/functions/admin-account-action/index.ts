@@ -42,9 +42,16 @@ Deno.serve(async (req) => {
     if (actor.role === 'school_admin' && targetProfile.role === 'school_admin' && targetId !== caller.id) return reply({ error: 'You can reset your own password here, but cannot reset another institution administrator account.' }, 403);
     const bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
     const tempPassword = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') + 'Aa7!';
+    const { data: targetAuth, error: targetAuthError } = await admin.auth.admin.getUserById(targetId);
+    const targetEmail = targetAuth?.user?.email?.trim().toLowerCase();
+    if (targetAuthError || !targetEmail) return reply({ error: 'Could not resolve the account email for password reset.' }, 400);
+    const identityDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(targetEmail));
+    const identityHash = Array.from(new Uint8Array(identityDigest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const { error: clearError } = await admin.rpc('clear_login_failures', { p_identity_hash: identityHash });
+    if (clearError) return reply({ error: 'Could not clear the login lockout. Password was not changed.' }, 500);
     const { error: flagError } = await admin.from('profiles').update({ must_change_password: true }).eq('id', targetId);
     if (flagError) return reply({ error: 'Could not require a password change for this account.' }, 500);
-    const { error: passwordError } = await admin.auth.admin.updateUserById(targetId, { password: tempPassword });
+    const { error: passwordError } = await admin.auth.admin.updateUserById(targetId, { password: tempPassword, email_confirm: true });
     if (passwordError) {
       await admin.from('profiles').update({ must_change_password: targetProfile.must_change_password === true }).eq('id', targetId);
       return reply({ error: 'Could not issue a temporary password: ' + passwordError.message }, 400);
@@ -90,14 +97,14 @@ Deno.serve(async (req) => {
     if (targetAuthError || !targetEmail) return reply({ error: 'Could not resolve the account email for password reset.' }, 400);
     const bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
     const tempPassword = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') + 'Aa7!';
-    const identityBytes = new TextEncoder().encode(service + ':' + targetEmail);
+    const identityBytes = new TextEncoder().encode(targetEmail);
     const digest = await crypto.subtle.digest('SHA-256', identityBytes);
     const identityHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
     const { error: clearError } = await admin.rpc('clear_login_failures', { p_identity_hash: identityHash });
     if (clearError) return reply({ error: 'Could not clear the login lockout. Password was not changed.' }, 500);
     const { error: flagError } = await admin.from('profiles').update({ must_change_password: true }).eq('id', targetId);
     if (flagError) return reply({ error: 'Could not require a password change.' }, 500);
-    const { error: passwordError } = await admin.auth.admin.updateUserById(targetId, { password: tempPassword });
+    const { error: passwordError } = await admin.auth.admin.updateUserById(targetId, { password: tempPassword, email_confirm: true });
     if (passwordError) {
       await admin.from('profiles').update({ must_change_password: target.must_change_password === true }).eq('id', targetId);
       return reply({ error: 'Password reset failed: ' + passwordError.message }, 400);
