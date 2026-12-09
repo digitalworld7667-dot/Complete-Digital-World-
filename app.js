@@ -774,7 +774,7 @@ async function renderDriverGps(panel){
   if(active==='Departments & Programs'&&profile.role==='school_admin'&&institutionInfo?.institution_type==='college'){await renderAcademicUnits(panel,'college');return}
   if(['Marks','My Marks'].includes(active)&&['student','parent'].includes(profile.role)){await renderMyMarksReport(panel);return}
   if(active==='Study Materials'&&['school_admin','teacher','student','parent'].includes(profile.role)){await renderStudyMaterials(panel);return}
-  if(['Homework','Homework Submissions'].includes(active)&&['school_admin','teacher','student','parent'].includes(profile.role)){await renderHomeworkWorkspace(panel);return}
+  if(active==='Homework'&&['school_admin','teacher','student','parent'].includes(profile.role)){await renderHomeworkWorkspace(panel);return}
   if(active==='Marks'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicResults(panel);return}
   if(active==='Marks'&&['school_admin','teacher'].includes(profile.role)){await renderSchoolMarksManager(panel);return}
   if(active==='Timetable'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicTimetable(panel);return}
