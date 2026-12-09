@@ -2716,3 +2716,18 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
     border-radius:9px!important;
   }
 }
+
+
+/* Extra-compact phone welcome card; no desktop/laptop changes. */
+@media screen and (max-width:760px){
+  #appView:not([hidden]) .welcome{padding:7px 9px!important;gap:5px 7px!important;margin:0 0 6px!important;border-radius:12px!important}
+  #appView:not([hidden]) .welcome .eyebrow{font-size:8px!important;line-height:1.1!important;letter-spacing:1.2px!important}
+  #appView:not([hidden]) .welcome h1{font-size:18px!important;line-height:1.08!important;margin:1px 0!important;letter-spacing:-.4px!important}
+  #appView:not([hidden]) .welcome #schoolLabel{font-size:9px!important;line-height:1.18!important;margin:2px 0 0!important}
+  #appView:not([hidden]) .welcome #logoutBtn{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;border-radius:8px!important}
+  #appView:not([hidden]) .welcome #logoutBtn::after{font-size:17px!important}
+  #appView:not([hidden]) .welcome .mobile-workspace-area{padding-top:4px!important}
+  #appView:not([hidden]) .mobile-workspace-label{margin:0 0 3px 1px!important;font-size:7px!important;letter-spacing:1.3px!important}
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip{gap:5px!important}
+  #appView:not([hidden]) #mobileNav .mobile-feature-card{min-height:32px!important;padding:5px 8px!important;font-size:10px!important;line-height:1.05!important;border-radius:8px!important}
+}
