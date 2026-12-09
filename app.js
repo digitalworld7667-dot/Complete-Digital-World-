@@ -35,7 +35,7 @@
   school_admin:[
    {title:'School Setup',items:['School Settings']},
    {title:'People & Profiles',items:['Students','Teachers','Parents']},
-   {title:'Academics & Attendance',items:['Attendance','Teacher Attendance','Marks','Homework','Homework Submissions','Timetable']},
+   {title:'Academics & Attendance',items:['Attendance','Teacher Attendance','Marks','Homework','Homework Submissions','Study Materials','Timetable']},
    {title:'Fees & Staff Payments',items:['Fees','Fee Payments','Salary Management','Subscription','Payment Settings']},
    {title:'Transport & Tracking',items:['Buses','Bus Logs','GPS Tracking']},
    {title:'Communication & Support',items:['Notifications','Notices','School Events','Support Tickets']},
