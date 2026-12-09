@@ -58,13 +58,14 @@
   const used=new Set(['Overview']);
   const overview=tabs.includes('Overview')?'<button type="button" data-tab="Overview" class="nav-overview '+(active==='Overview'?'active':'')+'">Overview</button>':'';
   const sections=groups.map(group=>{
-   const items=group.items.filter(item=>tabs.includes(item));
+   const groupItems=profile.role==='school_admin'&&group.title==='Academics & Attendance'?[...new Set([...group.items,'Study Materials'])]:group.items.filter(item=>item!=='Study Materials');
+   const items=groupItems.filter(item=>tabs.includes(item));
    if(!items.length)return '';
    items.forEach(item=>used.add(item));
    const isOpen=items.includes(active);
    return '<details class="nav-group" '+(isOpen?'open':'')+'><summary>'+esc(group.title==='School Setup'?institutionNoun()+' Setup':group.title)+'<span class="nav-group-chevron" aria-hidden="true">⌄</span></summary><div class="nav-group-items">'+items.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(displayTabLabel(item))+'</button>').join('')+'</div></details>';
   }).join('');
-  const remaining=tabs.filter(item=>!used.has(item));
+  const remaining=tabs.filter(item=>!used.has(item)&&!(profile.role==='school_admin'&&item==='Study Materials'));
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+extra;
   const mobileName=$('#mobileAccountName'),mobileRole=$('#mobileAccountRole');if(mobileName)mobileName.textContent=$('#welcomeName')?.textContent||'Account';if(mobileRole)mobileRole.textContent=$('#roleLabel')?.textContent||'Workspace';
