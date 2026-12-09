@@ -358,6 +358,57 @@ async function renderPaymentSettings(panel){
    const setB=new Set(bb),common=aa.filter(word=>setB.has(word)).length;
    return common/(aa.length+bb.length-common);
   }
+  const ocrSimilarityBySubmission=new Map();
+  let ocrWorkerPromise=null,pdfLibraryPromise=null;
+  function loadExternalScript(src,ready){
+   if(ready())return Promise.resolve();
+   return new Promise((resolve,reject)=>{let script=document.querySelector('script[data-msdt-src="'+src+'"]');if(!script){script=document.createElement('script');script.src=src;script.async=true;script.dataset.msdtSrc=src;document.head.appendChild(script);}script.addEventListener('load',()=>ready()?resolve():reject(new Error('Required document reader could not initialise.')),{once:true});script.addEventListener('error',()=>reject(new Error('The document-reading library could not load. Check your internet connection and retry.')),{once:true});});
+  }
+  async function getOcrWorker(){
+   if(!ocrWorkerPromise)ocrWorkerPromise=(async()=>{await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',()=>!!window.Tesseract);return window.Tesseract.createWorker('eng+hin');})();
+   return ocrWorkerPromise;
+  }
+  async function getPdfLibrary(){
+   if(!pdfLibraryPromise)pdfLibraryPromise=(async()=>{await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib);window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib;})();
+   return pdfLibraryPromise;
+  }
+  async function readAttachmentText(item,worker){
+   if(!item.attachment_url?.startsWith('storage:'))return '';
+   const path=item.attachment_url.slice(8),signed=await client.storage.from('homework-submission-files').createSignedUrl(path,120);
+   if(signed.error)throw signed.error;
+   const response=await fetch(signed.data.signedUrl);if(!response.ok)throw new Error('An attachment could not be downloaded for text scanning.');
+   const blob=await response.blob(),isPdf=/\.pdf$/i.test(path)||blob.type==='application/pdf';
+   if(!isPdf){const result=await worker.recognize(blob);return result.data.text||'';}
+   const pdfjs=await getPdfLibrary(),pdf=await pdfjs.getDocument({data:await blob.arrayBuffer()}).promise;
+   const chunks=[];
+   for(let pageNo=1;pageNo<=Math.min(pdf.numPages,5);pageNo++){
+    const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.35}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:ctx,viewport}).promise;
+    const result=await worker.recognize(canvas);chunks.push(result.data.text||'');
+    canvas.width=0;canvas.height=0;
+   }
+   if(pdf.numPages>5)chunks.push('');return chunks.join(' ');
+  }
+  async function scanHomeworkAttachments(homeworkId,list,button){
+   const files=list.filter(x=>x.attachment_url?.startsWith('storage:'));
+   if(files.length<2){appMessage('At least two uploaded photo/PDF submissions are needed for an attachment comparison.','error');return;}
+   button.disabled=true;button.textContent='Reading attachments…';
+   let worker=null;
+   try{
+    worker=await getOcrWorker();
+    const extracted=new Map();
+    for(let i=0;i<files.length;i++){button.textContent='Reading attachment '+(i+1)+' of '+files.length+'…';extracted.set(files[i].id,await readAttachmentText(files[i],worker));}
+    for(const item of list){
+     const own=[item.submission_text||'',extracted.get(item.id)||''].join(' ');
+     const scores=list.filter(other=>other.id!==item.id).map(other=>homeworkSimilarity(own,[other.submission_text||'',extracted.get(other.id)||''].join(' '))).filter(v=>v!==null);
+     if(scores.length)ocrSimilarityBySubmission.set(item.id,Math.max(...scores));
+    }
+    appMessage('Photo/PDF text scan completed. Please review flagged matches manually.','success');
+    await loadHomework();
+   }catch(err){appMessage(friendlyError(err),'error');}
+   finally{button.disabled=false;button.textContent='Scan photo/PDF similarity';}
+  }
   async function loadHomework(){
    const box=$('#homeworkList');box.innerHTML='<p class="loading">Loading assignments…</p>';
    try{
@@ -376,9 +427,9 @@ async function renderPaymentSettings(panel){
      const due=h.due_date?new Date(h.due_date+'T23:59:59'):null,overdue=due&&due<new Date();
      return '<article class="card" style="margin:12px 0"><div class="panel-head"><div><h3>'+esc(h.title)+'</h3><p class="muted small">'+esc(h.subject)+' · '+esc(h.class_name)+(h.section?' / '+esc(h.section):' / All sections')+'</p></div><span class="badge">'+(h.due_date?'Due '+esc(h.due_date):'No due date')+'</span></div><p>'+esc(h.description||'No additional instructions.')+'</p>'+(h.attachment_path?'<button class="outline small" type="button" data-download-homework="'+esc(h.id)+'">Download PDF</button>':'')+
       (student||isParent?'<p><b>Status:</b> '+(own?esc(own.status.toUpperCase()):'<span class="muted">Not submitted</span>')+'</p>'+(own?.teacher_feedback?'<p><b>Teacher feedback:</b> '+esc(own.teacher_feedback)+'</p>':'')+(own?.marks!==null&&own?.marks!==undefined?'<p><b>Marks:</b> '+esc(own.marks)+'</p>':'')+(own?.attachment_url?(own.attachment_url.startsWith('storage:')?'<button class="outline small" type="button" data-open-submission-file="'+esc(own.id)+'">View submitted work</button>':'<a href="'+esc(own.attachment_url)+'" target="_blank" rel="noopener">View submitted work</a>'):'')+(isStudent?'<button class="primary" type="button" data-submit-homework="'+esc(h.id)+'" data-title="'+esc(h.title)+'" '+(own?'disabled':'')+'>'+(own?'Submitted':'Submit homework')+'</button>':''):'')+
-      (canReview?'<p class="muted small">'+list.length+' submission(s)</p>'+(list.length?'<div class="table-wrap"><table><thead><tr><th>Student</th><th>Submission</th><th>Status</th><th>Review</th></tr></thead><tbody>'+list.map(x=>{const scores=list.filter(other=>other.id!==x.id).map(other=>homeworkSimilarity(x.submission_text,other.submission_text)).filter(value=>value!==null);const highest=scores.length?Math.max(...scores):null;const flagged=highest!==null&&highest>=0.65;return '<tr><td>'+esc(studentsById[x.student_id]?.student_name||'Student')+' · '+esc(studentsById[x.student_id]?.roll_number||'')+'</td><td>'+esc(x.submission_text||'—')+(x.attachment_url?(x.attachment_url.startsWith('storage:')?' <button class="outline small" type="button" data-open-submission-file="'+esc(x.id)+'">View attachment</button>':' <a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener">Open attachment</a>'):'')+'</td><td>'+esc(x.status)+(flagged?'<p class="muted small"><b>Similarity review suggested:</b> '+Math.round(highest*100)+'% text overlap</p>':'')+'</td><td><button class="outline small" type="button" data-review-homework="'+esc(x.id)+'" data-feedback="'+esc(x.teacher_feedback||'')+'" data-marks="'+esc(x.marks??'')+'">Review</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted small">No student submissions yet.</p>'):'')+'</article>';
+      (canReview?'<p class="muted small">'+list.length+' submission(s)</p>'+(list.length?'<button class="outline small" type="button" data-scan-homework="'+esc(h.id)+'">Scan photo/PDF similarity</button><p class="muted small">OCR scans up to the first 5 pages of each uploaded PDF. Text is processed in this teacher session; unclear handwriting or poor image quality may reduce accuracy.</p><div class="table-wrap"><table><thead><tr><th>Student</th><th>Submission</th><th>Status</th><th>Review</th></tr></thead><tbody>'+list.map(x=>{const scores=list.filter(other=>other.id!==x.id).map(other=>homeworkSimilarity(x.submission_text,other.submission_text)).filter(value=>value!==null);const typedHighest=scores.length?Math.max(...scores):null;const ocrHighest=ocrSimilarityBySubmission.get(x.id)??null;const highest=Math.max(typedHighest??0,ocrHighest??0)||null;const flagged=highest!==null&&highest>=0.65;return '<tr><td>'+esc(studentsById[x.student_id]?.student_name||'Student')+' · '+esc(studentsById[x.student_id]?.roll_number||'')+'</td><td>'+esc(x.submission_text||'—')+(x.attachment_url?(x.attachment_url.startsWith('storage:')?' <button class="outline small" type="button" data-open-submission-file="'+esc(x.id)+'">View attachment</button>':' <a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener">Open attachment</a>'):'')+'</td><td>'+esc(x.status)+(flagged?'<p class="muted small"><b>Similarity review suggested:</b> '+Math.round(highest*100)+'% text overlap</p>':'')+'</td><td><button class="outline small" type="button" data-review-homework="'+esc(x.id)+'" data-feedback="'+esc(x.teacher_feedback||'')+'" data-marks="'+esc(x.marks??'')+'">Review</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted small">No student submissions yet.</p>'):'')+'</article>';
     }).join('');
-    box.querySelectorAll('[data-download-homework]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const item=homework.find(x=>x.id===btn.dataset.downloadHomework);if(!item?.attachment_path)throw new Error('PDF attachment is unavailable.');const signed=await client.storage.from('school-homework-files').createSignedUrl(item.attachment_path,60);if(signed.error)throw signed.error;const a=document.createElement('a');a.href=signed.data.signedUrl;a.download=(item.title||'homework').replace(/[^a-z0-9-_]+/gi,'-')+'.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}});box.querySelectorAll('[data-open-submission-file]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const item=submissions.find(x=>x.id===btn.dataset.openSubmissionFile);if(!item?.attachment_url?.startsWith('storage:'))throw new Error('Attachment is unavailable.');const path=item.attachment_url.slice(8),signed=await client.storage.from('homework-submission-files').createSignedUrl(path,60);if(signed.error)throw signed.error;window.open(signed.data.signedUrl,'_blank','noopener');}catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}});box.querySelectorAll('[data-submit-homework]').forEach(btn=>btn.onclick=()=>openSubmission(btn.dataset.submitHomework,btn.dataset.title));
+    box.querySelectorAll('[data-download-homework]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const item=homework.find(x=>x.id===btn.dataset.downloadHomework);if(!item?.attachment_path)throw new Error('PDF attachment is unavailable.');const signed=await client.storage.from('school-homework-files').createSignedUrl(item.attachment_path,60);if(signed.error)throw signed.error;const a=document.createElement('a');a.href=signed.data.signedUrl;a.download=(item.title||'homework').replace(/[^a-z0-9-_]+/gi,'-')+'.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}});box.querySelectorAll('[data-open-submission-file]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{const item=submissions.find(x=>x.id===btn.dataset.openSubmissionFile);if(!item?.attachment_url?.startsWith('storage:'))throw new Error('Attachment is unavailable.');const path=item.attachment_url.slice(8),signed=await client.storage.from('homework-submission-files').createSignedUrl(path,60);if(signed.error)throw signed.error;window.open(signed.data.signedUrl,'_blank','noopener');}catch(err){appMessage(friendlyError(err),'error');}finally{btn.disabled=false;}});box.querySelectorAll('[data-scan-homework]').forEach(btn=>btn.onclick=()=>scanHomeworkAttachments(btn.dataset.scanHomework,byHomework.get(btn.dataset.scanHomework)||[],btn));box.querySelectorAll('[data-submit-homework]').forEach(btn=>btn.onclick=()=>openSubmission(btn.dataset.submitHomework,btn.dataset.title));
     box.querySelectorAll('[data-review-homework]').forEach(btn=>btn.onclick=async()=>{const feedback=prompt('Teacher feedback:',btn.dataset.feedback);if(feedback===null)return;const raw=prompt('Marks (optional):',btn.dataset.marks);if(raw===null)return;const update={status:'reviewed',teacher_feedback:feedback.trim(),reviewed_by:user.id};if(raw.trim()!==''){const n=Number(raw);if(!Number.isFinite(n)||n<0){appMessage('Enter valid non-negative marks.','error');return;}update.marks=n;}btn.disabled=true;try{const {error}=await client.from('homework_submissions').update(update).eq('id',btn.dataset.reviewHomework).eq('school_id',schoolId);if(error)throw error;appMessage('Submission reviewed successfully.','success');await loadHomework();}catch(err){appMessage(friendlyError(err),'error');btn.disabled=false;}});
    }catch(err){box.innerHTML='<p class="message error">'+esc(friendlyError(err))+'</p>';}
   }
