@@ -2669,3 +2669,50 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .profile-detail-grid>.stat b{font-size:clamp(17px,2vw,25px);line-height:1.2;overflow-wrap:anywhere;word-break:break-word}
 .profile-detail-grid>.stat span{text-transform:capitalize;font-size:11px;line-height:1.35}
 @media(max-width:680px){.profile-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.profile-detail-grid>.stat{min-height:94px;padding:10px;border-radius:13px}.profile-detail-grid>.stat b{font-size:clamp(14px,4vw,19px)}.profile-detail-grid>.stat span{font-size:10px}}
+
+
+/* Phone-only compact welcome workspace card. Desktop/laptop styles remain unchanged. */
+@media screen and (max-width:760px){
+  body:has(#appView:not([hidden])) > main.wrap{
+    padding-left:5px!important;
+    padding-right:5px!important;
+  }
+  #appView:not([hidden]) .welcome{
+    width:100%!important;
+    padding:9px 10px!important;
+    gap:6px 8px!important;
+    margin-bottom:7px!important;
+    border-radius:14px!important;
+  }
+  #appView:not([hidden]) .welcome .welcome-identity{
+    min-width:0!important;
+  }
+  #appView:not([hidden]) .welcome h1{
+    font-size:clamp(18px,4.2vw,22px)!important;
+    line-height:1.12!important;
+    margin:2px 0!important;
+    letter-spacing:-.35px!important;
+  }
+  #appView:not([hidden]) .welcome #schoolLabel{
+    margin-top:3px!important;
+    font-size:10px!important;
+    line-height:1.25!important;
+  }
+  #appView:not([hidden]) .welcome .mobile-workspace-area{
+    padding-top:5px!important;
+  }
+  #appView:not([hidden]) .mobile-workspace-label{
+    margin-bottom:4px!important;
+    font-size:8px!important;
+  }
+  #appView:not([hidden]) #mobileNav.mobile-feature-strip{
+    gap:6px!important;
+  }
+  #appView:not([hidden]) #mobileNav .mobile-feature-card{
+    min-height:38px!important;
+    padding:7px 9px!important;
+    font-size:11px!important;
+    line-height:1.15!important;
+    border-radius:9px!important;
+  }
+}
