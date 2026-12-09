@@ -65,7 +65,7 @@
    const isOpen=items.includes(active);
    return '<details class="nav-group" '+(isOpen?'open':'')+'><summary>'+esc(group.title==='School Setup'?institutionNoun()+' Setup':group.title)+'<span class="nav-group-chevron" aria-hidden="true">⌄</span></summary><div class="nav-group-items">'+items.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(displayTabLabel(item))+'</button>').join('')+'</div></details>';
   }).join('');
-  const remaining=tabs.filter(item=>!used.has(item)&&!(profile.role==='school_admin'&&item==='Study Materials'));
+  const remaining=tabs.filter(item=>!used.has(item)&&item!=='Study Materials');
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+extra;
   const mobileName=$('#mobileAccountName'),mobileRole=$('#mobileAccountRole');if(mobileName)mobileName.textContent=$('#welcomeName')?.textContent||'Account';if(mobileRole)mobileRole.textContent=$('#roleLabel')?.textContent||'Workspace';
