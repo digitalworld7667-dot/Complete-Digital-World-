@@ -570,6 +570,69 @@ async function renderPaymentSettings(panel){
   panel.querySelectorAll('[data-enrollment-delete]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Remove this student enrolment?'))return;btn.disabled=true;try{const {error}=await client.from('institution_academic_enrollments').delete().eq('id',btn.dataset.enrollmentDelete).eq('school_id',profile.school_id);if(error)throw error;appMessage('Student enrolment removed.','success');renderPanel()}catch(err){appMessage(friendlyError(err),'error');btn.disabled=false}});
 
  }
+
+ async function renderRoleMobileDashboard(panel){
+  const role=profile.role,firstName=(profile.full_name||'').trim().split(/\\s+/)[0]||'there';
+  const today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
+  const getRows=async tab=>{try{return await queryTable(tab)}catch(error){console.warn('Mobile dashboard data unavailable: '+tab,error);return []}};
+  let title='',subtitle='',stats=[],sections=[],nav=[];
+  const stat=(icon,label,value,note)=>'<article class="role-dash-stat"><span class="role-dash-stat-icon">'+icon+'</span><small>'+esc(label)+'</small><strong>'+esc(String(value))+'</strong><em>'+esc(note||'Updated from your account')+'</em></article>';
+  const action=(icon,label,tab,description)=>'<button type="button" class="role-dash-action" data-role-tab="'+esc(tab)+'"><span class="role-dash-action-icon">'+icon+'</span><span><b>'+esc(label)+'</b><small>'+esc(description)+'</small></span><i>›</i></button>';
+  const section=(eyebrow,heading,body)=>'<section class="role-dash-section"><div class="role-dash-section-head"><small>'+esc(eyebrow)+'</small><h3>'+esc(heading)+'</h3></div>'+body+'</section>';
+  if(role==='student'||role==='parent'){
+   if(!studentLink)throw new Error(role==='parent'?'Your child profile is not linked yet. Please contact the institution.':'Your student profile is not linked yet. Please contact the institution.');
+   const [studentRes,attendance,marks,fees,homework,timetable,notices]=await Promise.all([
+    client.from('students').select('student_name,class_name,section,roll_number,admission_number').eq('id',studentLink).maybeSingle(),
+    getRows('Attendance'),getRows('Marks'),getRows('Fees'),getRows('Homework'),getRows('Timetable'),getRows('Notices')
+   ]);
+   if(studentRes.error)throw studentRes.error;
+   const child=studentRes.data||{},present=attendance.filter(x=>String(x.status||'').toLowerCase()==='present').length;
+   const attendancePct=attendance.length?Math.round(present/attendance.length*100)+'%':'—';
+   const average=marks.length?Math.round(marks.reduce((n,x)=>n+(Number(x.marks_obtained||0)/Math.max(1,Number(x.maximum_marks||0))*100),0)/marks.length)+'%':'—';
+   const pendingFees=fees.filter(x=>!['paid','waived'].includes(String(x.status||'').toLowerCase())).length;
+   const isParent=role==='parent';
+   title=isParent?'Your Child’s Progress':'Your Learning Space';
+   subtitle=(child.class_name?'Class '+child.class_name+(child.section?' · Section '+child.section:''):'Student account')+' · '+today;
+   stats=isParent?[stat('◷','Attendance',attendancePct,'Attendance record'),stat('₹','Fee items',pendingFees,'Pending / unpaid items'),stat('▣','Homework',homework.length,'Assigned tasks'),stat('★','Average marks',average,'Based on available results')]:[stat('◷','Attendance',attendancePct,'Your attendance'),stat('▣','Homework',homework.length,'Assigned tasks'),stat('★','Average marks',average,'Your results'),stat('⌁','Fee items',fees.length,'Fee records')];
+   const identity='<div class="role-dash-child"><span class="role-dash-avatar">'+(isParent?'👨‍👩‍👧':'🎓')+'</span><div><small>'+(isParent?'CHILD PROFILE':'STUDENT PROFILE')+'</small><b>'+esc(child.student_name||profile.full_name)+'</b><span>'+esc([child.class_name?'Class '+child.class_name:'',child.section?'Section '+child.section:'',child.roll_number?'Roll No. '+child.roll_number:''].filter(Boolean).join(' · ')||'Your institution account')+'</span></div></div>';
+   sections.push(section(isParent?'CHILD OVERVIEW':'MY OVERVIEW',isParent?'Quick child summary':'Your daily snapshot',identity));
+   const tasks=isParent?[action('◷','Attendance','Attendance','Review attendance history'),action('₹','Fee details','Fees','View dues and payment records'),action('▣','Homework','Homework','See assigned homework'),action('▤','Academic results','Marks','Review examination marks'),action('⌖','Bus tracking',"Child's Bus",'Check transport information'),action('✉','Contact school','Notices','Read school notices')]:[action('▣','Homework & submissions','Homework','View assigned work'),action('◷','My attendance','My Attendance','Check your attendance'),action('★','My results','My Marks','View marks and results'),action('▤','Study materials','Study Materials','Open learning resources'),action('▦','Class timetable','Timetable','See your class routine'),action('₹','Fee details','Fees','View fee records')];
+   sections.push(section(isParent?'PARENT SERVICES':'QUICK ACCESS',isParent?'Stay connected with school':'What would you like to do?',tasks.join('')));
+   const next=timetable.slice(0,3).map(x=>'<div class="role-dash-row"><b>'+esc(x.start_time||'—')+'</b><span>'+esc(x.subject||'Class')+'</span><small>'+esc(x.room||'')+'</small></div>').join('');
+   if(next)sections.push(section('YOUR SCHEDULE','Upcoming timetable',next));
+   const latest=notices.slice(0,2).map(x=>'<div class="role-dash-notice"><b>'+esc(x.title||'School notice')+'</b><p>'+esc(x.message||'')+'</p></div>').join('');
+   if(latest)sections.push(section('UPDATES','Latest notices',latest));
+   nav=isParent?['Overview','Child','Attendance','Fees','Homework']:['Overview','Study Materials','Timetable','My Marks','Homework'];
+  }else if(role==='teacher'){
+   const [teacherRes,students,submissions,timetable,homework]=await Promise.all([
+    client.from('teachers').select('id,teacher_name,subject').eq('profile_id',user.id).maybeSingle(),
+    getRows('Students'),getRows('Homework Submissions'),getRows('Timetable'),getRows('Homework')
+   ]);
+   if(teacherRes.error)throw teacherRes.error;
+   const teacher=teacherRes.data||{},classes=[...new Set(timetable.map(x=>(x.class_name||'')+(x.section?' · '+x.section:'' )).filter(Boolean))];
+   title='Your Teaching Workspace';subtitle=(teacher.subject||'Teacher account')+' · '+today;
+   stats=[stat('▦','My classes',classes.length||'—','From your timetable'),stat('♙','Students',students.length,'Visible to your account'),stat('▣','Homework',homework.length,'Assigned tasks'),stat('✓','Submissions',submissions.length,'Student submissions')];
+   sections.push(section('TEACHER OVERVIEW','Good to see you, '+(teacher.teacher_name||firstName),' <div class="role-dash-child"><span class="role-dash-avatar">👩‍🏫</span><div><small>TEACHER PROFILE</small><b>'+esc(teacher.teacher_name||profile.full_name)+'</b><span>'+esc(teacher.subject||'Teaching team')+'</span></div></div>'));
+   sections.push(section('TEACHING TOOLS','Your daily tools',[action('◷','Mark attendance','Attendance','Record class attendance'),action('▣','Assign homework','Homework','Create work for your students'),action('✓','Review submissions','Homework Submissions','Check student work'),action('★','Upload marks','Marks','Manage examination results'),action('▦','Class timetable','Timetable','View your teaching schedule'),action('♙','Student list','Students','View permitted student records')].join('')));
+   const todayClasses=timetable.slice(0,4).map(x=>'<div class="role-dash-row"><b>'+esc(x.start_time||'—')+'</b><span>'+esc((x.subject||'Class')+' · '+(x.class_name||''))+'</span><small>'+esc(x.room||'')+'</small></div>').join('');
+   if(todayClasses)sections.push(section('SCHEDULE','Your timetable',todayClasses));
+   nav=['Overview','Timetable','Attendance','Homework','Homework Submissions'];
+  }else if(role==='bus_driver'){
+   const [buses,logs]=await Promise.all([getRows('Buses'),getRows('Bus Logs')]);
+   const bus=buses[0]||{};
+   title='Driver Dashboard';subtitle='Your transport workspace · '+today;
+   stats=[stat('🚌','Assigned buses',buses.length,'Assigned to your account'),stat('⌁','Trip records',logs.length,'Available bus log entries'),stat('◷','Latest activity',logs[0]?.event_type||'—',logs[0]?.event_time?new Date(logs[0].event_time).toLocaleString():'No recent log')];
+   const busInfo='<div class="role-dash-child"><span class="role-dash-avatar">🚌</span><div><small>ASSIGNED VEHICLE</small><b>'+esc(bus.bus_number||'No bus assigned')+'</b><span>'+esc([bus.vehicle_number,bus.route_name].filter(Boolean).join(' · ')||'Contact your transport administrator for assignment details.')+'</span></div></div>';
+   sections.push(section('YOUR VEHICLE','Bus and route',busInfo));
+   sections.push(section('DRIVER TOOLS','Transport actions',[action('🚌','My bus','My Bus','View your assigned bus details'),action('⌁','Bus logs','Bus Logs','Review recorded transport activity'),action('🔔','Notifications','Notifications','Read institution updates')].join('')));
+   const recent=logs.slice(0,5).map(x=>'<div class="role-dash-row"><b>'+esc(x.event_type||'Activity')+'</b><span>'+esc(x.event_time?new Date(x.event_time).toLocaleString():'—')+'</span><small>'+esc(x.bus_id===bus.id?(bus.bus_number||'Assigned bus'):'Transport')+'</small></div>').join('');
+   if(recent)sections.push(section('RECENT ACTIVITY','Latest bus logs',recent));
+   nav=['Overview','My Bus','Bus Logs','Notifications'];
+  }
+  const greeting=role==='parent'?'PARENT PORTAL':role==='teacher'?'TEACHER PORTAL':role==='student'?'STUDENT PORTAL':'DRIVER PORTAL';
+  panel.innerHTML='<div class="role-mobile-dashboard"><header class="role-dash-hero"><div class="role-dash-hero-top"><span>MS DIGITAL TECH</span><span class="role-dash-status"><i></i> SECURE</span></div><small>'+greeting+'</small><h2>'+title+'</h2><p>'+esc(subtitle)+'</p></header><div class="role-dash-stats">'+stats.join('')+'</div>'+sections.join('')+'<footer class="role-dash-footer">MS DIGITAL TECH · YOUR WORKSPACE</footer><nav class="role-dash-bottom-nav" aria-label="Dashboard navigation">'+nav.map((item,i)=>'<button type="button" data-role-tab="'+esc(item)+'" class="'+(i===0?'active':'')+'"><span>'+(['⌂','▣','▦','★','♙'][i%5])+'</span><small>'+esc(item==='Overview'?'Home':item.replace('My ','').replace('Homework Submissions','Submissions'))+'</small></button>').join('')+'</nav></div>';
+  panel.querySelectorAll('[data-role-tab]').forEach(button=>button.addEventListener('click',()=>{active=button.dataset.roleTab;renderNav();renderPanel();}));
+ }
  async function renderPremiumOverview(panel){
   const isSuper=profile.role==='super_admin';
   const institutionType=isSuper?'platform':(institutionInfo?.institution_type||'school');
@@ -938,7 +1001,7 @@ async function renderNotifications(panel){
   if(active==='Marks'&&profile.role==='school_admin'&&['college','coaching'].includes(institutionInfo?.institution_type)){await renderAcademicResults(panel);return}
   if(active==='Marks'&&['school_admin','teacher'].includes(profile.role)){await renderSchoolMarksManager(panel);return}
   if(active==='Timetable'&&['school_admin','teacher','student','parent'].includes(profile.role)){await renderAcademicTimetable(panel);return}
-  if(active==='Overview'){await renderPremiumOverview(panel);return}
+  if(active==='Overview'){if(window.matchMedia&&window.matchMedia('(max-width:760px)').matches&&['student','parent','teacher','bus_driver'].includes(profile.role)){await renderRoleMobileDashboard(panel);return;}await renderPremiumOverview(panel);return}
   if(active==='Subscription Management'&&profile.role==='super_admin'){
    const {data:subs,error}=await client.from('school_subscriptions').select('id,school_id,plan,student_count,price_per_student,list_price_per_student,discount_type,discount_value,offer_label,custom_price_per_student,monthly_amount,status,paid_until,trial_started_at,trial_ends_at,trial_days').order('created_at',{ascending:false}).limit(500);if(error)throw error;
    const {data:schools,error:schoolError}=await client.from('schools').select('id,name');if(schoolError)throw schoolError;
