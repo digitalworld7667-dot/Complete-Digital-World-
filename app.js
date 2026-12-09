@@ -1427,7 +1427,7 @@ async function renderAccounts(panel){
 <label>School ID<input name="school_id" value="${esc(profile.school_id||'')}" ${profile.role==='school_admin'?'readonly':''} required></label>
 <section class="wide role-form-panel" data-role-panel="student"><h3>Student details</h3><div class="form-grid"><label>Class<input name="class_name" placeholder="e.g. Class 8"></label><label>Section<input name="section" placeholder="A / B"></label><label>Roll number<input name="roll_number" placeholder="Student roll number"></label><label>Admission number<input name="admission_number"></label><label class="wide">Guardian contact<input name="guardian_contact" type="tel" placeholder="Parent / guardian mobile"></label></div></section>
 <section class="wide role-form-panel" data-role-panel="teacher" hidden><h3>Teacher details</h3><div class="form-grid"><label>Subject<input name="subject" placeholder="e.g. Mathematics"></label><label>Assigned classes<input name="class_names" placeholder="Class 6, Class 7"></label><label>Joining date<input name="joining_date" type="date"></label><label>Monthly salary (₹)<input name="monthly_salary" type="number" min="0.01" step="0.01" placeholder="Agreed salary"></label></div></section>
-<section class="wide role-form-panel" data-role-panel="parent" hidden><h3>Parent details</h3><div class="form-grid"><label class="wide">Linked student record ID<input name="student_id" placeholder="Student record UUID"></label><label>Relationship<input name="relationship" placeholder="Father / Mother / Guardian"></label></div><p class="muted small">Parent account must be linked to a student from this same school.</p></section>
+<section class="wide role-form-panel" data-role-panel="parent" hidden><h3>Parent details</h3><div class="form-grid"><label class="wide">Find student<input type="search" id="parentStudentSearch" placeholder="Search by student name, admission number or roll number" autocomplete="off"></label><label class="wide">Select student<select name="student_id" id="parentStudentSelect" required><option value="">Choose a student</option></select></label><label>Relationship<select name="relationship"><option value="Father">Father</option><option value="Mother">Mother</option><option value="Guardian">Guardian</option></select></label></div><p class="muted small">Search and select a student from this institution. The student record will be linked automatically; no ID copying is required.</p><div id="parentStudentMatch" class="muted small" aria-live="polite"></div></section>
 <section class="wide role-form-panel" data-role-panel="bus_driver" hidden><h3>Driver details</h3><div class="form-grid"><label>Bus number<input name="bus_number" placeholder="Optional"></label><label>Vehicle number<input name="vehicle_number"></label><label>Route name<input name="route_name"></label><label>Authorization reference<input name="authorization_reference"></label></div><p class="muted small">If no bus number is entered, you can assign a bus later from Buses.</p></section>
 <section class="wide role-form-panel" data-role-panel="school_admin" hidden><h3>School Admin account</h3><p class="muted small">This account manages the selected institution. School Admin creation is available only to Super Admin.</p></section>
 <div class="wide"><button class="primary" type="submit">Create account & generate login slip</button></div></form><div id="loginSlipResult" class="wide"></div>`;
@@ -1439,14 +1439,41 @@ async function renderAccounts(panel){
  const f=$('#provisionForm');
  const roleSelect=f.elements.role;
  const roleRequired={student:['class_name','roll_number'],teacher:['class_names','joining_date','monthly_salary'],parent:['student_id'],bus_driver:[],school_admin:[]};
+ let parentStudentRows=[];
+ const parentStudentSearch=$('#parentStudentSearch');
+ const parentStudentSelect=$('#parentStudentSelect');
+ const parentStudentMatch=$('#parentStudentMatch');
+ const renderParentStudentOptions=()=>{
+  if(!parentStudentSelect)return;
+  const term=String(parentStudentSearch?.value||'').trim().toLowerCase();
+  const rows=parentStudentRows.filter(x=>[x.student_name,x.admission_number,x.roll_number,x.class_name,x.section].some(v=>String(v||'').toLowerCase().includes(term)));
+  const selected=parentStudentSelect.value;
+  parentStudentSelect.innerHTML='<option value="">Choose a student</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name||'Class not set')+(x.section?' / '+esc(x.section):'')+' · Admission: '+esc(x.admission_number||'—')+' · Roll: '+esc(x.roll_number||'—')+'</option>').join('');
+  if(selected&&rows.some(x=>x.id===selected))parentStudentSelect.value=selected;
+  if(parentStudentMatch)parentStudentMatch.textContent=rows.length?rows.length+' student record(s) found. Select the correct student.':(parentStudentRows.length?'No matching student found. Try another name or number.':'No student records are available for this institution yet.');
+ };
+ const loadParentStudents=async()=>{
+  const schoolId=String(f.elements.school_id?.value||'').trim();
+  parentStudentRows=[];if(parentStudentSelect)parentStudentSelect.innerHTML='<option value="">Loading students…</option>';
+  if(!schoolId){if(parentStudentSelect)parentStudentSelect.innerHTML='<option value="">Enter a School ID first</option>';if(parentStudentMatch)parentStudentMatch.textContent='A valid institution must be selected first.';return;}
+  try{
+   const {data,error}=await client.from('students').select('id,student_name,class_name,section,roll_number,admission_number').eq('school_id',schoolId).order('student_name',{ascending:true}).limit(1000);
+   if(error)throw error;
+   parentStudentRows=data||[];renderParentStudentOptions();
+  }catch(err){if(parentStudentSelect)parentStudentSelect.innerHTML='<option value="">Could not load students</option>';if(parentStudentMatch)parentStudentMatch.textContent=friendlyError(err);}
+ };
  const toggleRoleFields=()=>{
   const role=roleSelect.value;
   f.querySelectorAll('[data-role-panel]').forEach(section=>{section.hidden=section.dataset.rolePanel!==role;});
   for(const name of ['class_name','roll_number','class_names','joining_date','monthly_salary','student_id']){
    const field=f.elements[name];if(field)field.required=(roleRequired[role]||[]).includes(name);
   }
+  if(role==='parent')loadParentStudents();
  };
- roleSelect.addEventListener('change',toggleRoleFields);toggleRoleFields();
+ roleSelect.addEventListener('change',toggleRoleFields);
+ parentStudentSearch?.addEventListener('input',renderParentStudentOptions);
+ f.elements.school_id?.addEventListener('change',()=>{if(roleSelect.value==='parent')loadParentStudents();});
+ toggleRoleFields();
  f.onsubmit=async e=>{e.preventDefault();const submit=f.querySelector('[type=submit]');submit.disabled=true;try{const d=Object.fromEntries(new FormData(f));if(d.role==='teacher'&&(!d.joining_date||!Number.isFinite(Number(d.monthly_salary))||Number(d.monthly_salary)<=0))throw new Error('Enter a joining date and a valid monthly salary for the teacher.');if(d.role==='teacher')d.monthly_salary=Number(d.monthly_salary);const {data,error}=await client.functions.invoke('provision-user',{body:d});if(error){let details=null;try{const response=error.context;if(response&&typeof response.clone==='function')details=await response.clone().json();else if(response&&typeof response.json==='function')details=await response.json()}catch{}const reason=String(details?.error||details?.message||error.message||'Account creation failed.');if(/email.*already.*(registered|exist)|email_exists|already been registered/i.test(reason))throw new Error('This email address is already registered. Use a different email, or check the existing account before creating another.');throw new Error(reason)}if(data?.error)throw new Error(data.error);if(data.login_id&&data.temporary_password){const slip=`<div class="card" style="padding:18px;margin-top:16px"><h2>MS Digital Tech — Login Slip</h2><p><b>Name:</b> ${esc(d.full_name)}</p><p><b>Role:</b> ${esc(d.role)}</p><p><b>Login ID:</b> <code>${esc(data.login_id)}</code> <button type="button" class="outline small" id="copyCreatedLoginId">Copy Login ID</button></p><p><b>Temporary password:</b> <code>${esc(data.temporary_password)}</code> <button type="button" class="outline small" id="copyCreatedPassword">Copy Password</button></p><p>Login at: https://msdigitaltech.in.net/</p><p>Keep this slip private. Change the temporary password after first login.</p><button type="button" class="primary" id="printLoginSlip">Print login slip</button></div>`;$('#loginSlipResult').innerHTML=slip;$('#copyCreatedLoginId').onclick=()=>copyAccountValue(data.login_id,'Login ID');$('#copyCreatedPassword').onclick=()=>copyAccountValue(data.temporary_password,'Temporary password');$('#printLoginSlip').onclick=()=>{const w=window.open('','_blank','width=650,height=700');if(!w){appMessage('Allow pop-ups to print the login slip.','error');return;}w.document.write('<!doctype html><html><head><title>MS Digital Tech Login Slip</title><style>body{font:16px Arial;padding:32px;color:#172b40}main{border:2px solid #172b40;border-radius:12px;padding:24px}h2{margin-top:0}code{font-size:18px;font-weight:bold}</style></head><body><main>'+slip.replace(/<button[\s\S]*?<\/button>/g,'')+'</main></body></html>');w.document.close();w.focus();w.print();};appMessage('Account created. Print and securely hand over the login slip.','success');f.reset();toggleRoleFields();}else{appMessage(data.message||'School Admin invitation processed.','success');f.reset();toggleRoleFields();}}catch(err){appMessage(friendlyError(err),'error')}finally{submit.disabled=false}};
  const bulkButton=$('#bulkImportAccounts');
  bulkButton.onclick=async()=>{
