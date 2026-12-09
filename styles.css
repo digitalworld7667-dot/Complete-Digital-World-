@@ -2855,3 +2855,8 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
   #appView:not([hidden]) .role-dash-bottom-nav button span{font-size:17px;line-height:1}
   #appView:not([hidden]) .role-dash-bottom-nav button small{max-width:100%;font-size:8px;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+
+@media screen and (max-width:760px){
+  #appView:has(.role-mobile-dashboard) #mobileNav{display:none!important}
+}
