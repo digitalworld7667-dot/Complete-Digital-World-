@@ -974,8 +974,58 @@ async function renderNotifications(panel){
    panel.querySelectorAll('[data-review-request]').forEach(btn=>btn.onclick=async()=>{const decision=btn.dataset.decision;const reason=decision==='rejected'?prompt('Rejection reason (optional):')||'':'';if(!confirm(`${decision==='approved'?'Approve':'Reject'} this school request?`))return;btn.disabled=true;try{const {data,error}=await client.functions.invoke('admin-account-action',{body:{action:'review_school_request',request_id:btn.dataset.reviewRequest,decision,reason}});if(error||data?.error)throw new Error(data?.error||error.message);appMessage(decision==='approved'?'Institution approved and record created.':'School request rejected.','success');renderPanel()}catch(err){appMessage(err.message,'error')}finally{btn.disabled=false}});return;
   }
   if(active==='Activity Logs'){
-   let q=client.from('activity_logs').select('id,school_id,actor_profile_id,action,entity_table,entity_id,created_at').order('created_at',{ascending:false}).limit(200);if(profile.role==='school_admin')q=q.eq('school_id',profile.school_id);const {data,error}=await q;if(error)throw error;
-   panel.innerHTML=`<div class="panel-head"><h2>Activity logs</h2><span class="muted">Latest ${data.length} events</span></div>${data.length?`<div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Module</th><th>Record</th><th>Actor</th><th>School</th></tr></thead><tbody>${data.map(x=>`<tr><td>${esc(x.created_at)}</td><td>${esc(x.action)}</td><td>${esc(x.entity_table)}</td><td>${esc(x.entity_id||'—')}</td><td>${esc(x.actor_profile_id||'System')}</td><td>${esc(x.school_id||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No activity has been recorded yet. New inserts, updates and deletes will appear here after the migration is applied.</div>'}`;return;
+   let logQuery=client.from('activity_logs').select('id,school_id,actor_profile_id,action,entity_table,entity_id,created_at').order('created_at',{ascending:false}).limit(500);
+   if(profile.role==='school_admin')logQuery=logQuery.eq('school_id',profile.school_id);
+   const {data:logRows,error:logError}=await logQuery;if(logError)throw logError;
+   const logs=logRows||[];
+   const actorIds=[...new Set(logs.map(x=>x.actor_profile_id).filter(Boolean))];
+   const schoolIds=[...new Set(logs.map(x=>x.school_id).filter(Boolean))];
+   let actorMap={};let schoolMap={};
+   if(actorIds.length){const {data:actors}=await client.from('profiles').select('id,full_name,role').in('id',actorIds);(actors||[]).forEach(x=>actorMap[x.id]={name:x.full_name,role:x.role});}
+   if(profile.role==='super_admin'&&schoolIds.length){const {data:schools}=await client.from('schools').select('id,name').in('id',schoolIds);(schools||[]).forEach(x=>schoolMap[x.id]=x.name);}
+   const actionOptions=[...new Set(logs.map(x=>x.action).filter(Boolean))].sort();
+   const moduleOptions=[...new Set(logs.map(x=>x.entity_table).filter(Boolean))].sort();
+   const dateLabel=value=>{if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});};
+   const actionLabel=value=>String(value||'').replaceAll('_',' ').toLowerCase().replace(/\\b\\w/g,c=>c.toUpperCase());
+   panel.innerHTML=`<section class="activity-workspace">
+    <div class="activity-heading"><div><span class="activity-eyebrow">SECURITY & ACCOUNTABILITY</span><h2>Activity Logs</h2><p class="muted">A clear audit trail of important actions across your workspace.</p></div><button type="button" class="outline" id="activityExport">Export CSV</button></div>
+    <div class="activity-stats"><div class="activity-stat"><span>Total Events Loaded</span><b>${logs.length}</b></div><div class="activity-stat"><span>Created</span><b>${logs.filter(x=>x.action==='INSERT').length}</b></div><div class="activity-stat"><span>Updated</span><b>${logs.filter(x=>x.action==='UPDATE').length}</b></div><div class="activity-stat"><span>Deleted</span><b>${logs.filter(x=>x.action==='DELETE').length}</b></div></div>
+    <div class="activity-filters">
+     <label class="activity-search">Search activity<input id="activitySearch" type="search" placeholder="Search action, module, actor or record ID"></label>
+     <label>Action<select id="activityAction"><option value="">All actions</option>${actionOptions.map(x=>'<option value="'+esc(x)+'">'+esc(actionLabel(x))+'</option>').join('')}</select></label>
+     <label>Module<select id="activityModule"><option value="">All modules</option>${moduleOptions.map(x=>'<option value="'+esc(x)+'">'+esc(x.replaceAll('_',' '))+'</option>').join('')}</select></label>
+     <label>From date<input id="activityFrom" type="date"></label><label>To date<input id="activityTo" type="date"></label>
+    </div>
+    <div class="activity-results"><span id="activityResultCount">${logs.length} events</span><button type="button" class="outline small" id="activityClear">Clear filters</button></div>
+    <div class="table-wrap activity-table-wrap"><table class="activity-table"><thead><tr><th>Date & Time</th><th>Action</th><th>Module</th><th>Record ID</th><th>Performed By</th><th>Institution</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+    <p class="activity-note">Automated system events may show as “System”. Passwords and private authentication data are not displayed in this report.</p>
+   </section>`;
+   const rowsEl=$('#activityRows');
+   const renderActivityRows=()=>{
+    const search=($('#activitySearch').value||'').trim().toLowerCase(),action=$('#activityAction').value,module=$('#activityModule').value,from=$('#activityFrom').value,to=$('#activityTo').value;
+    const filtered=logs.filter(x=>{
+     const actor=actorMap[x.actor_profile_id],school=schoolMap[x.school_id]||'';
+     const hay=[x.action,x.entity_table,x.entity_id,actor?.name,actor?.role,school,x.school_id].join(' ').toLowerCase();
+     const day=String(x.created_at||'').slice(0,10);
+     return (!search||hay.includes(search))&&(!action||x.action===action)&&(!module||x.entity_table===module)&&(!from||day>=from)&&(!to||day<=to);
+    });
+    $('#activityResultCount').textContent=filtered.length+' of '+logs.length+' events';
+    rowsEl.innerHTML=filtered.length?filtered.map(x=>{
+     const actor=actorMap[x.actor_profile_id],school=schoolMap[x.school_id]||(profile.role==='school_admin'?'Your institution':x.school_id?'Institution':'Platform');
+     const actionClass=x.action==='DELETE'?'delete':x.action==='INSERT'?'create':x.action==='UPDATE'?'update':'system';
+     return '<tr><td>'+esc(dateLabel(x.created_at))+'</td><td><span class="activity-action '+actionClass+'">'+esc(actionLabel(x.action))+'</span></td><td>'+esc(String(x.entity_table||'').replaceAll('_',' '))+'</td><td><span class="activity-record">'+esc(x.entity_id||'—')+'</span></td><td><strong>'+esc(actor?.name|| (x.actor_profile_id?'User account':'System'))+'</strong><small>'+(actor?.role?esc(actor.role.replaceAll('_',' ')):x.actor_profile_id?'Account':'Automated event')+'</small></td><td>'+esc(school)+'</td></tr>';
+    }).join(''):'<tr><td colspan="6"><div class="empty">No matching activity found. Try changing your filters.</div></td></tr>';
+    return filtered;
+   };
+   ['activitySearch','activityAction','activityModule','activityFrom','activityTo'].forEach(id=>$('#'+id).addEventListener('input',renderActivityRows));
+   $('#activityClear').onclick=()=>{['activitySearch','activityAction','activityModule','activityFrom','activityTo'].forEach(id=>$('#'+id).value='');renderActivityRows();};
+   $('#activityExport').onclick=()=>{
+    const filtered=renderActivityRows(),headers=['Date & Time','Action','Module','Record ID','Performed By','Role','Institution'];
+    const quote=value=>'"'+String(value??'').replaceAll('"','""')+'"';
+    const csv=[headers,...filtered.map(x=>{const actor=actorMap[x.actor_profile_id];return [x.created_at,actionLabel(x.action),x.entity_table,x.entity_id,actor?.name||(x.actor_profile_id?'User account':'System'),actor?.role||'',schoolMap[x.school_id]||x.school_id||'Platform'];})].map(row=>row.map(quote).join(',')).join('\\r\\n');
+    const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ms-digital-tech-activity-logs.csv';link.click();URL.revokeObjectURL(url);
+   };
+   renderActivityRows();return;
   }
   if(active==='School Settings'){
    const {data:existing,error}=await client.from('school_settings').select('*').eq('school_id',profile.school_id).maybeSingle();if(error)throw error;
