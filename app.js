@@ -890,8 +890,8 @@ async function renderDriverGps(panel){
   if(active==='Fee Payments'&&['parent','student'].includes(profile.role)){await renderMyFeePayments(panel);return}
   if(active==='Fee Payments'&&['super_admin','school_admin'].includes(profile.role)){await renderFeePayments(panel);return}
   if(active==='Child'){if(!studentLink)throw new Error('Parent account is not linked to a student. Ask School Admin to link the correct student.');const {data,error}=await client.from('students').select('student_name,class_name,roll_number').eq('id',studentLink).single();if(error)throw error;panel.innerHTML=`<h2>Child details</h2><div class="grid"><div class="stat"><b>${esc(data.student_name)}</b><span>Student name</span></div><div class="stat"><b>${esc(data.class_name)}</b><span>Class</span></div><div class="stat"><b>${esc(data.roll_number)}</b><span>Roll number</span></div></div>`;return}
-  if(active==='Buses'&&['super_admin','school_admin'].includes(profile.role))
-  if(active==='Bus Logs'&&['super_admin','school_admin'].includes(profile.role)){await renderAdminBusLogs(panel);return}{await renderBusManagement(panel);return}
+  if(active==='Buses'&&['super_admin','school_admin'].includes(profile.role)){await renderBusManagement(panel);return}
+  if(active==='Bus Logs'&&['super_admin','school_admin'].includes(profile.role)){await renderAdminBusLogs(panel);return}
   if(active==='Bus Logs'&&profile.role==='bus_driver'){await renderDriverBusLogs(panel);return}
   if(active==='My Bus'&&profile.role==='bus_driver'){await renderDriverGps(panel);return}
   if(active==='My Bus'&&profile.role==='student'){await renderMyBusInfo(panel);return}
