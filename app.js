@@ -572,7 +572,7 @@ async function renderPaymentSettings(panel){
  }
 
  async function renderRoleMobileDashboard(panel){
-  const role=profile.role,firstName=(profile.full_name||'').trim().split(/\\s+/)[0]||'there';
+  const role=profile.role,firstName=(profile.full_name||'').trim().split(' ')[0]||'there';
   const today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
   const getRows=async tab=>{try{return await queryTable(tab)}catch(error){console.warn('Mobile dashboard data unavailable: '+tab,error);return []}};
   let title='',subtitle='',stats=[],sections=[],nav=[];
