@@ -3010,3 +3010,8 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .notification-load-more{width:100%;min-height:44px;border-color:#8c774b!important;color:#f5f1e8!important;background:#142238!important}
 .notification-read-button{color:#e5c77f!important}
 @media(max-width:600px){.notification-search-row{grid-template-columns:1fr}.notification-control-panel{padding:11px}.notification-result-meta{font-size:10px}}
+
+.notification-device-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.notification-device-controls button{min-height:38px;font-size:12px}
+.notification-device-controls span{flex-basis:100%;font-size:11px;color:#c5cfdb}
+@media(max-width:600px){.notification-device-controls{display:grid;grid-template-columns:1fr}.notification-device-controls button{width:100%}}
