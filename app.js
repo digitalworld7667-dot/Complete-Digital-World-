@@ -939,6 +939,49 @@ async function renderSchoolEvents(panel){
  await load();
 }
 
+const PUSH_VAPID_PUBLIC_KEY='BGbVo2CsOqn1R8lNrl9jqXb1v3DX31kty1rwIDF1rwC0_lNO8WEyC7GkFHsoHACvt1kaASR2w0YzH0fteFQUNFc';
+function decodePushKey(value){
+  const pad='='.repeat((4-value.length%4)%4);
+  const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function getPushRegistration(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('Push notifications are not supported by this browser.');
+  if(!window.isSecureContext)throw new Error('Push notifications require a secure HTTPS connection.');
+  const reg=await navigator.serviceWorker.ready;
+  return reg;
+}
+async function enableDevicePush(){
+  if(!user?.id)throw new Error('Please sign in first.');
+  if(!('Notification' in window))throw new Error('This browser does not support notifications.');
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Notification permission is blocked. Enable it in your browser or phone settings.');
+  const reg=await getPushRegistration();
+  let subscription=await reg.pushManager.getSubscription();
+  if(!subscription){
+    subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodePushKey(PUSH_VAPID_PUBLIC_KEY)});
+  }
+  const value=subscription.toJSON();
+  if(!value.endpoint||!value.keys?.p256dh||!value.keys?.auth)throw new Error('The device did not return a valid push subscription.');
+  const {error}=await client.from('push_subscriptions').upsert({
+    user_id:user.id,endpoint:value.endpoint,p256dh:value.keys.p256dh,auth:value.keys.auth,
+    user_agent:navigator.userAgent.slice(0,500),
+    device_label:/android/i.test(navigator.userAgent)?'Android device':/iphone|ipad/i.test(navigator.userAgent)?'Apple device':/windows/i.test(navigator.userAgent)?'Windows computer':'Browser device',
+    updated_at:new Date().toISOString()
+  },{onConflict:'endpoint'});
+  if(error)throw error;
+  return subscription;
+}
+async function disableDevicePush(){
+  const reg=await getPushRegistration();
+  const subscription=await reg.pushManager.getSubscription();
+  if(subscription){
+    const {error}=await client.from('push_subscriptions').delete().eq('endpoint',subscription.endpoint);
+    if(error)throw error;
+    await subscription.unsubscribe();
+  }
+}
 async function refreshNotificationBadge(){
   const badge=$('#mobileNotificationBadge');
   if(!badge||!user?.id)return;
@@ -997,8 +1040,31 @@ async function renderNotifications(panel){
       await refreshNotificationBadge();await renderNotifications(panel);
     });
   };
-  panel.innerHTML='<section class="notification-workspace"><div class="notification-heading"><div><span class="notification-eyebrow">MS DIGITAL TECH · SMART ALERTS</span><h2>Notification Centre</h2><p class="muted">Stay informed about every important school update.</p></div><div class="notification-unread-count"><b>'+unread+'</b><span>Unread</span></div></div><div class="notification-control-panel"><div class="notification-toolbar"><div class="notification-filters"><button type="button" class="notification-filter active" data-filter="all">All</button><button type="button" class="notification-filter" data-filter="unread">Unread</button><button type="button" class="notification-filter" data-filter="read">Read</button></div><button type="button" class="outline" id="markAllNotificationsRead" '+(unread?'':'disabled')+'>Mark all as read</button></div><div class="notification-search-row"><input id="notificationSearch" type="search" placeholder="Search notifications…" aria-label="Search notifications"><select id="notificationCategory" aria-label="Filter notification category">'+Object.entries(categoryNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div class="notification-result-meta"><span id="notificationResultCount">0 shown</span><span>'+total+' total updates</span></div></div><div id="notificationResults"></div>'+(notificationLimit<total?'<button type="button" class="outline notification-load-more" id="loadMoreNotifications">Load more updates</button>':'')+'<p class="notification-footnote">Live in-app alerts are enabled. Device push, SMS and WhatsApp can be connected separately.</p></section>';
+  panel.innerHTML='<section class="notification-workspace"><div class="notification-heading"><div><span class="notification-eyebrow">MS DIGITAL TECH · SMART ALERTS</span><h2>Notification Centre</h2><p class="muted">Stay informed about every important school update.</p><div class="notification-device-controls"><button type="button" class="primary" id="enableDevicePush">Enable phone & desktop alerts</button><button type="button" class="outline" id="disableDevicePush">Turn off on this device</button><span id="pushDeviceStatus" role="status">Checking this device…</span></div></div><div class="notification-unread-count"><b>'+unread+'</b><span>Unread</span></div></div><div class="notification-control-panel"><div class="notification-toolbar"><div class="notification-filters"><button type="button" class="notification-filter active" data-filter="all">All</button><button type="button" class="notification-filter" data-filter="unread">Unread</button><button type="button" class="notification-filter" data-filter="read">Read</button></div><button type="button" class="outline" id="markAllNotificationsRead" '+(unread?'':'disabled')+'>Mark all as read</button></div><div class="notification-search-row"><input id="notificationSearch" type="search" placeholder="Search notifications…" aria-label="Search notifications"><select id="notificationCategory" aria-label="Filter notification category">'+Object.entries(categoryNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div class="notification-result-meta"><span id="notificationResultCount">0 shown</span><span>'+total+' total updates</span></div></div><div id="notificationResults"></div>'+(notificationLimit<total?'<button type="button" class="outline notification-load-more" id="loadMoreNotifications">Load more updates</button>':'')+'<p class="notification-footnote">Live in-app alerts are enabled. Device push, SMS and WhatsApp can be connected separately.</p></section>';
   renderRows();
+  const enablePushButton=$('#enableDevicePush'),disablePushButton=$('#disableDevicePush'),pushStatus=$('#pushDeviceStatus');
+  const refreshPushState=async()=>{
+    try{
+      if(!('Notification' in window)){pushStatus.textContent='Notifications are not supported here.';enablePushButton.disabled=true;return;}
+      const reg=await getPushRegistration(),sub=await reg.pushManager.getSubscription();
+      pushStatus.textContent=sub&&Notification.permission==='granted'?'Alerts enabled on this device':'Alerts are not enabled on this device.';
+      disablePushButton.disabled=!sub;
+      enablePushButton.textContent=sub?'Alerts enabled ✓':'Enable phone & desktop alerts';
+    }catch(e){pushStatus.textContent=e.message||'Push setup is not available.';disablePushButton.disabled=true;}
+  };
+  refreshPushState();
+  enablePushButton?.addEventListener('click',async()=>{
+    enablePushButton.disabled=true;enablePushButton.textContent='Enabling…';
+    try{await enableDevicePush();pushStatus.textContent='This device is registered for push alerts.';appMessage('Phone and desktop alerts enabled on this device.','success');}
+    catch(e){pushStatus.textContent=e.message||'Could not enable alerts.';appMessage(e.message||'Could not enable alerts.','error');}
+    finally{enablePushButton.disabled=false;await refreshPushState();}
+  });
+  disablePushButton?.addEventListener('click',async()=>{
+    disablePushButton.disabled=true;
+    try{await disableDevicePush();pushStatus.textContent='Push alerts disabled on this device.';appMessage('Push alerts disabled on this device.','success');}
+    catch(e){pushStatus.textContent=e.message||'Could not disable alerts.';appMessage(e.message||'Could not disable alerts.','error');}
+    finally{await refreshPushState();}
+  });
   panel.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{selectedFilter=btn.dataset.filter;panel.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===btn));renderRows();});
   $('#notificationCategory')?.addEventListener('change',e=>{selectedCategory=e.target.value;renderRows();});
   $('#notificationSearch')?.addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderRows();});
