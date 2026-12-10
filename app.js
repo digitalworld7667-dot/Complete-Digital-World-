@@ -868,12 +868,13 @@ async function renderAdminBusLogs(panel){
  if(sid){if($('#blSchool'))$('#blSchool').value=sid;await loadBuses()}
 }
 async function renderDriverGps(panel){
-  await requirePlanFeature('premium');
+  const plan=await getSchoolPlan();
   const {data:buses,error}=await client.from('buses').select('id,bus_number,vehicle_number,route_name').eq('driver_profile_id',user.id);
   if(error)throw error;
   const bus=buses?.[0];
-  panel.innerHTML='<div class="panel-head"><div><h2>My Bus · Live GPS</h2><p class="muted">Location sharing works only while this page stays open and permission is allowed.</p></div></div>'+(bus?'<section class="card"><h3>'+esc(bus.bus_number)+'</h3><p>'+esc(bus.vehicle_number||'Vehicle not set')+' · '+esc(bus.route_name||'Route not set')+'</p><div class="actions"><button class="primary" id="gpsStart">Start location sharing</button><button class="outline" id="gpsStop" disabled>Stop sharing</button></div><p id="gpsStatus" class="muted small" role="status">Location sharing is off.</p></section>':'<div class="empty">No bus is assigned to this driver account yet. Ask School Admin to assign your driver profile to a bus.</div>');
-  if(!bus)return;
+  const gpsLocked=plan.level<3;
+  panel.innerHTML='<div class="panel-head"><div><h2>My Bus · Live GPS</h2><p class="muted">View your assigned vehicle and share its live location when GPS tracking is included in the institution plan.</p></div></div>'+(bus?'<section class="card"><h3>'+esc(bus.bus_number)+'</h3><p>'+esc(bus.vehicle_number||'Vehicle not set')+' · '+esc(bus.route_name||'Route not set')+'</p>'+(gpsLocked?'<div class="message warning" role="status"><b>Live GPS is a Premium feature</b><p>Your institution is currently on the '+esc(plan.plan||'current')+' plan. You can view your assigned bus here, but live location sharing is available after the institution upgrades to Premium. Please contact your School Admin.</p></div>':'<div class="actions"><button class="primary" id="gpsStart">Start location sharing</button><button class="outline" id="gpsStop" disabled>Stop sharing</button></div><p id="gpsStatus" class="muted small" role="status">Location sharing is off.</p>')+'</section>':'<div class="empty">No bus is assigned to this driver account yet. Ask School Admin to assign your driver profile to a bus.</div>');
+  if(!bus||gpsLocked)return;
   let watchId=null,lastSent=0,inFlight=false;
   const status=$('#gpsStatus'),start=$('#gpsStart'),stop=$('#gpsStop');
   const stopSharing=()=>{if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}start.disabled=false;stop.disabled=true;};
