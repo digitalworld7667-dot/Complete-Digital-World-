@@ -2,7 +2,7 @@
  'use strict';
  const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
- let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null;
+ let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
  function renderCaptcha(kind){const mount=$('#'+kind+'Captcha');if(!mount||mount.closest('[hidden]'))return false;if(!window.hcaptcha||typeof window.hcaptcha.render!=='function'){mount.innerHTML='<div class="captcha-load-status" role="status">CAPTCHA loading… If it does not appear, <button type="button" data-captcha-retry="'+kind+'">tap to retry</button></div>';return false;}if(captchaWidgets[kind]!==null){try{window.hcaptcha.reset(captchaWidgets[kind]);return true}catch{captchaWidgets[kind]=null;}}try{captchaWidgets[kind]=window.hcaptcha.render(mount,{sitekey:HCAPTCHA_SITE_KEY,callback:token=>{captchaTokens[kind]=token},'expired-callback':()=>{captchaTokens[kind]=''},'error-callback':()=>{captchaTokens[kind]=''}});return captchaWidgets[kind]!==null&&captchaWidgets[kind]!==undefined;}catch(error){console.error('hCaptcha render failed for '+kind,error);mount.textContent='The CAPTCHA could not be loaded. Refresh the page or allow hCaptcha in your browser settings.';return false;}}
@@ -964,21 +964,51 @@ function startNotificationRealtime(){
   if(!user?.id||!client)return;
   stopNotificationRealtime();refreshNotificationBadge();
   notificationChannel=client.channel('user-notifications-'+user.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_profile_id=eq.'+user.id},()=>{
-      refreshNotificationBadge();if(active==='Notifications')renderPanel();
+    .on('postgres_changes',{event:'*',schema:'public',table:'user_notifications',filter:'recipient_profile_id=eq.'+user.id},(payload)=>{
+      refreshNotificationBadge();
+      if(payload?.eventType==='INSERT'&&payload.new){
+        const title=String(payload.new.title||'New update').slice(0,100);
+        appMessage('New notification: '+title,'success');
+      }
+      if(active==='Notifications')renderPanel();
     }).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Notification live updates unavailable',error);});
 }
 async function renderNotifications(panel){
-  const {data,error}=await client.from('user_notifications').select('id,event_type,title,message,created_at,read_at').order('created_at',{ascending:false}).limit(100);
+  const {data,error,count}=await client.from('user_notifications').select('id,event_type,title,message,created_at,read_at',{count:'exact'}).order('created_at',{ascending:false}).limit(notificationLimit);
   if(error)throw error;
-  const rows=data||[],unread=rows.filter(x=>!x.read_at).length;
+  const rows=data||[],unread=rows.filter(x=>!x.read_at).length,total=Number(count||0);
   const icons={attendance:'◷',fee_payment:'₹',bus_boarded:'↗',bus_dropped:'↘',homework:'▤',homework_submission:'✓',marks:'★',notice:'✦',support_ticket:'?',support_reply:'↳'};
   const labels={attendance:'Attendance',fee_payment:'Fee payment',bus_boarded:'Bus update',bus_dropped:'Bus update',homework:'Homework',homework_submission:'Homework submission',marks:'Exam result',notice:'School notice',support_ticket:'Support ticket',support_reply:'Support reply'};
-  panel.innerHTML='<section class="notification-workspace"><div class="notification-heading"><div><span class="notification-eyebrow">YOUR UPDATES</span><h2>Notifications</h2><p class="muted">Important school, account and support updates in one place.</p></div><div class="notification-unread-count"><b>'+unread+'</b><span>Unread</span></div></div><div class="notification-toolbar"><div class="notification-filters"><button type="button" class="notification-filter active" data-notification-filter="all">All updates <span>'+rows.length+'</span></button><button type="button" class="notification-filter" data-notification-filter="unread">Unread <span>'+unread+'</span></button></div><button type="button" class="outline" id="markAllNotificationsRead" '+(unread?'':'disabled')+'>Mark all as read</button></div>'+(rows.length?'<div class="notification-list">'+rows.map(x=>'<article class="notification-card '+(x.read_at?'is-read':'is-unread')+'" data-notification-row="'+(x.read_at?'read':'unread')+'"><span class="notification-icon">'+(icons[x.event_type]||'•')+'</span><div class="notification-content"><div class="notification-card-top"><span class="notification-type">'+esc(labels[x.event_type]||'Update')+'</span><span class="notification-time">'+esc(new Date(x.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.message)+'</p></div><div class="notification-card-side">'+(x.read_at?'<span class="notification-read-label">Read</span>':'<span class="notification-new-dot" aria-label="Unread"></span><button type="button" class="notification-read-button" data-notification-read="'+esc(x.id)+'">Mark read</button>')+'</div></article>').join('')+'</div>':'<div class="notification-empty"><span class="notification-empty-icon">✦</span><h3>You’re all caught up</h3><p>New attendance, fee, homework, result, notice and support updates will appear here.</p></div>')+'<p class="notification-footnote">Updates are delivered inside the app. SMS, WhatsApp and device push alerts require separate provider setup.</p></section>';
-  async function markRead(ids){if(!ids.length)return;const {error}=await client.from('user_notifications').update({read_at:new Date().toISOString()}).in('id',ids);if(error)throw error;await refreshNotificationBadge();await renderNotifications(panel);}
-  panel.querySelectorAll('[data-notification-read]').forEach(btn=>btn.onclick=()=>markRead([btn.dataset.notificationRead]).catch(e=>appMessage(friendlyError(e),'error')));
-  $('#markAllNotificationsRead')?.addEventListener('click',()=>markRead(rows.filter(x=>!x.read_at).map(x=>x.id)).catch(e=>appMessage(friendlyError(e),'error')));
-  panel.querySelectorAll('[data-notification-filter]').forEach(btn=>btn.onclick=()=>{panel.querySelectorAll('[data-notification-filter]').forEach(x=>x.classList.toggle('active',x===btn));const mode=btn.dataset.notificationFilter;panel.querySelectorAll('[data-notification-row]').forEach(row=>row.hidden=mode==='unread'&&row.dataset.notificationRow!=='unread');});
+  const categoryNames={all:'All categories',attendance:'Attendance',fee_payment:'Fees',bus_boarded:'Bus updates',bus_dropped:'Bus updates',homework:'Homework',homework_submission:'Homework submissions',marks:'Results',notice:'Notices',support_ticket:'Support tickets',support_reply:'Support replies'};
+  const dateKey=x=>{const d=new Date(x);return d.toLocaleDateString('en-CA');};
+  const dateLabel=x=>{const d=new Date(x),today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);if(dateKey(d)===dateKey(today))return 'Today';if(dateKey(d)===dateKey(yesterday))return 'Yesterday';return d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});};
+  let selectedFilter='all',selectedCategory='all',searchTerm='';
+  const renderRows=()=>{
+    const filtered=rows.filter(x=>(selectedFilter==='all'||(selectedFilter==='unread'?!x.read_at:!!x.read_at))&&(selectedCategory==='all'||x.event_type===selectedCategory)&&(!searchTerm||(String(x.title||'')+' '+String(x.message||'')).toLowerCase().includes(searchTerm)));
+    const groups=[];filtered.forEach(x=>{const key=dateKey(x.created_at);let g=groups.find(z=>z.key===key);if(!g){g={key,label:dateLabel(x.created_at),items:[]};groups.push(g);}g.items.push(x);});
+    const markup=groups.map(g=>'<section class="notification-day-group"><h3 class="notification-day-heading">'+esc(g.label)+'</h3><div class="notification-list">'+g.items.map(x=>'<article class="notification-card '+(x.read_at?'is-read':'is-unread')+'" data-notification-row="'+(x.read_at?'read':'unread')+'"><span class="notification-icon">'+(icons[x.event_type]||'•')+'</span><div class="notification-content"><div class="notification-card-top"><span class="notification-type">'+esc(labels[x.event_type]||'Update')+'</span><span class="notification-time">'+esc(new Date(x.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.message)+'</p></div><div class="notification-card-side">'+(x.read_at?'<span class="notification-read-label">Read</span>':'<span class="notification-new-dot" aria-label="Unread"></span>')+'<button type="button" class="notification-read-button" data-notification-toggle="'+esc(x.id)+'" data-next-read="'+(x.read_at?'false':'true')+'">'+(x.read_at?'Mark unread':'Mark read')+'</button></div></article>').join('')+'</div></section>').join('');
+    const empty=markup?'':'<div class="notification-empty"><span class="notification-empty-icon">✦</span><h3>No matching updates</h3><p>Try another category or clear your search.</p></div>';
+    const host=panel.querySelector('#notificationResults');if(host)host.innerHTML=markup+empty;
+    const shown=filtered.length;const counter=panel.querySelector('#notificationResultCount');if(counter)counter.textContent=shown+' shown';
+    panel.querySelectorAll('[data-notification-toggle]').forEach(btn=>btn.onclick=async()=>{
+      btn.disabled=true;const read=btn.dataset.nextRead==='true';
+      const result=await client.from('user_notifications').update({read_at:read?new Date().toISOString():null}).eq('id',btn.dataset.notificationToggle);
+      if(result.error){appMessage(friendlyError(result.error),'error');btn.disabled=false;return;}
+      await refreshNotificationBadge();await renderNotifications(panel);
+    });
+  };
+  panel.innerHTML='<section class="notification-workspace"><div class="notification-heading"><div><span class="notification-eyebrow">MS DIGITAL TECH · SMART ALERTS</span><h2>Notification Centre</h2><p class="muted">Stay informed about every important school update.</p></div><div class="notification-unread-count"><b>'+unread+'</b><span>Unread</span></div></div><div class="notification-control-panel"><div class="notification-toolbar"><div class="notification-filters"><button type="button" class="notification-filter active" data-filter="all">All</button><button type="button" class="notification-filter" data-filter="unread">Unread</button><button type="button" class="notification-filter" data-filter="read">Read</button></div><button type="button" class="outline" id="markAllNotificationsRead" '+(unread?'':'disabled')+'>Mark all as read</button></div><div class="notification-search-row"><input id="notificationSearch" type="search" placeholder="Search notifications…" aria-label="Search notifications"><select id="notificationCategory" aria-label="Filter notification category">'+Object.entries(categoryNames).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div class="notification-result-meta"><span id="notificationResultCount">0 shown</span><span>'+total+' total updates</span></div></div><div id="notificationResults"></div>'+(notificationLimit<total?'<button type="button" class="outline notification-load-more" id="loadMoreNotifications">Load more updates</button>':'')+'<p class="notification-footnote">Live in-app alerts are enabled. Device push, SMS and WhatsApp can be connected separately.</p></section>';
+  renderRows();
+  panel.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{selectedFilter=btn.dataset.filter;panel.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===btn));renderRows();});
+  $('#notificationCategory')?.addEventListener('change',e=>{selectedCategory=e.target.value;renderRows();});
+  $('#notificationSearch')?.addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderRows();});
+  $('#markAllNotificationsRead')?.addEventListener('click',async()=>{
+    const btn=$('#markAllNotificationsRead');btn.disabled=true;btn.textContent='Updating…';
+    const result=await client.from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+    if(result.error){appMessage(friendlyError(result.error),'error');btn.disabled=false;btn.textContent='Mark all as read';return;}
+    await refreshNotificationBadge();await renderNotifications(panel);
+  });
+  $('#loadMoreNotifications')?.addEventListener('click',async()=>{notificationLimit+=25;await renderNotifications(panel);});
 }
 async function renderSecurityMonitoring(panel){
   panel.innerHTML='<div class="loading">Loading security monitoring…</div>';
