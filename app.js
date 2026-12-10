@@ -812,7 +812,6 @@ async function renderMyBusInfo(panel){
  let driver='Not assigned';if(b.data.driver_profile_id){const d=await client.from('profiles').select('full_name').eq('id',b.data.driver_profile_id).maybeSingle();if(d.error)throw d.error;driver=d.data?.full_name||driver;}
  const a=r.data,v=b.data;panel.innerHTML='<h2>'+(profile.role==='parent'?"Child's Bus":'My Bus')+'</h2><div class="grid"><div class="stat"><b>'+esc(v.bus_number)+'</b><span>Bus number</span></div><div class="stat"><b>'+esc(v.vehicle_number||'—')+'</b><span>Vehicle</span></div><div class="stat"><b>'+esc(v.route_name||'—')+'</b><span>Route</span></div><div class="stat"><b>'+esc(driver)+'</b><span>Driver</span></div></div><section class="card"><h3>Pickup & drop-off</h3><p>Pickup: '+esc(a.pickup_point||'Not set')+' · '+esc(a.pickup_time||'Not set')+'</p><p>Drop-off: '+esc(a.dropoff_point||'Not set')+' · '+esc(a.dropoff_time||'Not set')+'</p><p class="muted small">Valid from '+esc(a.starts_on||'—')+' · Until '+esc(a.ends_on||'further notice')+'</p><p>'+esc(a.notes||'Contact your institution office for transport assistance.')+'</p></section>';
  await renderStudentTransportQr(panel);
- await renderStudentTransportQr(panel);
 }
 async function renderBusManagement(panel){
  const superAdmin=profile.role==='super_admin';let schools=[];
