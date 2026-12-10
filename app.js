@@ -1043,6 +1043,24 @@ function startNotificationRealtime(){
       if(active==='Notifications')renderPanel();
     }).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Notification live updates unavailable',error);});
 }
+async function openSchoolMessageComposer(panel){
+ const old=panel.querySelector('#schoolMessageComposer');if(old){old.remove();return;}
+ const box=document.createElement('section');box.id='schoolMessageComposer';box.className='card';box.style.margin='16px 0';
+ box.innerHTML='<div class="panel-head"><div><h3>Send a message to students & parents</h3><p class="muted">The message appears in selected students’ and linked parents’ Notification Centre.</p></div><button type="button" class="outline" id="closeMsgComposer">Close</button></div><label>Message title<input id="schoolMsgTitle" maxlength="120" placeholder="e.g. Tomorrow is a holiday"></label><label style="display:block;margin-top:12px">Message<textarea id="schoolMsgBody" maxlength="3000" rows="4" placeholder="Write your message…"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="schoolMsgSearch" placeholder="Search student, class or roll number" style="flex:1;min-width:180px"><button type="button" class="outline" id="schoolMsgSelectVisible">Select visible</button><button type="button" class="outline" id="schoolMsgClear">Clear</button></div><p id="schoolMsgCount" class="muted small">Loading students…</p><div id="schoolMsgStudents" style="max-height:320px;overflow:auto"></div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><span class="muted small">In-app notification · Student + linked Parent</span><button type="button" class="primary" id="schoolMsgSend">Send message</button></div>';
+ const workspace=panel.querySelector('.notification-workspace');workspace?workspace.prepend(box):panel.prepend(box);
+ box.querySelector('#closeMsgComposer').onclick=()=>box.remove();
+ const list=box.querySelector('#schoolMsgStudents'),search=box.querySelector('#schoolMsgSearch'),count=box.querySelector('#schoolMsgCount');
+ const {data,error}=await client.rpc('get_messageable_students');if(error){list.textContent=friendlyError(error);return;}
+ const students=data||[],selected=new Set();
+ const draw=()=>{const term=search.value.trim().toLowerCase(),shown=students.filter(s=>[s.student_name,s.class_name,s.section,s.roll_number].some(v=>String(v||'').toLowerCase().includes(term)));
+ count.textContent=selected.size+' selected · '+shown.length+' shown';
+ list.innerHTML=shown.map(s=>'<label style="display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--border,#ddd)"><input type="checkbox" data-msg-student="'+esc(s.student_id)+'" '+(selected.has(s.student_id)?'checked':'')+'><span><b>'+esc(s.student_name)+'</b><small style="display:block;color:var(--muted,#777)">'+esc(s.class_name)+(s.section?' · '+esc(s.section):'')+' · Roll '+esc(s.roll_number||'—')+'</small></span><small style="margin-left:auto">'+Number(s.parent_count||0)+' linked parent(s)</small></label>').join('')||'<p class="muted">No students found.</p>';
+ list.querySelectorAll('[data-msg-student]').forEach(cb=>cb.onchange=()=>{cb.checked?selected.add(cb.dataset.msgStudent):selected.delete(cb.dataset.msgStudent);count.textContent=selected.size+' selected · '+shown.length+' shown';});};
+ search.oninput=draw;draw();
+ box.querySelector('#schoolMsgSelectVisible').onclick=()=>{const term=search.value.trim().toLowerCase();students.filter(s=>[s.student_name,s.class_name,s.section,s.roll_number].some(v=>String(v||'').toLowerCase().includes(term))).forEach(s=>selected.add(s.student_id));draw();};
+ box.querySelector('#schoolMsgClear').onclick=()=>{selected.clear();draw();};
+ box.querySelector('#schoolMsgSend').onclick=async()=>{const btn=box.querySelector('#schoolMsgSend'),title=box.querySelector('#schoolMsgTitle').value.trim(),message=box.querySelector('#schoolMsgBody').value.trim();if(!title||!message||!selected.size){appMessage('Enter a title and message, then select at least one student.','error');return;}if(selected.size>300){appMessage('Select up to 300 students per message.','error');return;}btn.disabled=true;btn.textContent='Sending…';const result=await client.rpc('send_school_message',{p_student_ids:[...selected],p_title:title,p_message:message});if(result.error){appMessage(friendlyError(result.error),'error');btn.disabled=false;btn.textContent='Send message';return;}appMessage('Message sent to '+selected.size+' student(s) and their linked parent account(s).','success');box.remove();await renderNotifications(panel);};
+}
 async function renderNotifications(panel){
   const {data,error,count}=await client.from('user_notifications').select('id,event_type,title,message,created_at,read_at',{count:'exact'}).order('created_at',{ascending:false}).limit(notificationLimit);
   if(error)throw error;
@@ -1102,6 +1120,10 @@ async function renderNotifications(panel){
     await refreshNotificationBadge();await renderNotifications(panel);
   });
   $('#loadMoreNotifications')?.addEventListener('click',async()=>{notificationLimit+=25;await renderNotifications(panel);});
+  if(['school_admin','teacher'].includes(profile.role)){
+    const tools=panel.querySelector('.notification-device-controls');
+    if(tools&&!tools.querySelector('#openSchoolMessageComposer')){const b=document.createElement('button');b.type='button';b.className='primary';b.id='openSchoolMessageComposer';b.textContent='✉ Send Message';tools.appendChild(b);b.onclick=()=>openSchoolMessageComposer(panel);}
+  }
 }
 async function renderSecurityMonitoring(panel){
   panel.innerHTML='<div class="loading">Loading security monitoring…</div>';
