@@ -2,7 +2,7 @@
  'use strict';
  const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
- let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null;
+ let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
  function renderCaptcha(kind){const mount=$('#'+kind+'Captcha');if(!mount||mount.closest('[hidden]'))return false;if(!window.hcaptcha||typeof window.hcaptcha.render!=='function'){mount.innerHTML='<div class="captcha-load-status" role="status">CAPTCHA loading… If it does not appear, <button type="button" data-captcha-retry="'+kind+'">tap to retry</button></div>';return false;}if(captchaWidgets[kind]!==null){try{window.hcaptcha.reset(captchaWidgets[kind]);return true}catch{captchaWidgets[kind]=null;}}try{captchaWidgets[kind]=window.hcaptcha.render(mount,{sitekey:HCAPTCHA_SITE_KEY,callback:token=>{captchaTokens[kind]=token},'expired-callback':()=>{captchaTokens[kind]=''},'error-callback':()=>{captchaTokens[kind]=''}});return captchaWidgets[kind]!==null&&captchaWidgets[kind]!==undefined;}catch(error){console.error('hCaptcha render failed for '+kind,error);mount.textContent='The CAPTCHA could not be loaded. Refresh the page or allow hCaptcha in your browser settings.';return false;}}
@@ -134,7 +134,7 @@ let authMessageTimer=null,appMessageTimer=null;function showTimedMessage(el,text
   if(p.must_change_password){$('#appView').hidden=true;$('#authView').hidden=false;$('#loginForm').hidden=true;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=false;message('First login: please set a new password to continue.','success');return;}
   renderApp();
  }
- async function renderApp(){ $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;$('#topUser').textContent=profile.full_name+' · '+displayRoleLabel(profile.role);startNotificationRealtime();refreshNotificationBadge();$('#roleLabel').textContent=displayRoleLabel(profile.role).toUpperCase();$('#welcomeName').textContent='Welcome, '+profile.full_name;$('#schoolLabel').textContent=profile.school_id?(institutionInfo?.name||'Institution')+' · '+String(institutionInfo?.institution_type||'school').toUpperCase()+' · ID: '+profile.school_id:'Platform-wide administration';let allowedTabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();allowedTabs=allowedTabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}if(!allowedTabs.includes(active))active='Overview';setupMobileAppShell();renderSidebar(allowedTabs);renderPanel(); }
+ async function renderApp(){ $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;$('#topUser').textContent=profile.full_name+' · '+displayRoleLabel(profile.role);startNotificationRealtime();refreshNotificationBadge();startSupportRealtime();$('#roleLabel').textContent=displayRoleLabel(profile.role).toUpperCase();$('#welcomeName').textContent='Welcome, '+profile.full_name;$('#schoolLabel').textContent=profile.school_id?(institutionInfo?.name||'Institution')+' · '+String(institutionInfo?.institution_type||'school').toUpperCase()+' · ID: '+profile.school_id:'Platform-wide administration';let allowedTabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();allowedTabs=allowedTabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}if(!allowedTabs.includes(active))active='Overview';setupMobileAppShell();renderSidebar(allowedTabs);renderPanel(); }
  async function renderNav(){setupMobileAppShell();let tabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();tabs=tabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}renderSidebar(tabs);}
  async function queryTable(tab){const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!sessionData?.session?.access_token||!user||!profile)throw new Error('Your login session is not ready. Please sign out and sign in again.');const [table,cols]=tableMap[tab];let q=client.from(table).select(cols).limit(tab==='Students'?1000:100).order(tab==='Bus Logs'?'event_time':'created_at',{ascending:false}).throwOnError();if(profile.role!=='super_admin'&&profile.school_id&&cols.includes('school_id'))q=q.eq('school_id',profile.school_id);
   if(profile.role==='student'&&['Attendance','Marks','Fees','Fee Payments','Homework Submissions'].includes(tab)){if(!studentLink)throw new Error('Student profile mapping missing.');q=q.eq('student_id',studentLink)}
@@ -947,6 +947,19 @@ async function refreshNotificationBadge(){
   const total=Number(count||0);badge.textContent=total>99?'99+':String(total);badge.hidden=total===0;badge.setAttribute('aria-label',total+' unread notifications');
 }
 function stopNotificationRealtime(){if(notificationChannel){client.removeChannel(notificationChannel);notificationChannel=null;}}
+function stopSupportRealtime(){if(supportChannel){client.removeChannel(supportChannel);supportChannel=null;}}
+function startSupportRealtime(){
+  if(!user?.id||!client)return;
+  stopSupportRealtime();
+  supportChannel=client.channel('support-ticket-updates-'+user.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'support_ticket_messages'},()=>{
+      if(active==='Support Tickets')renderPanel();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'support_tickets'},()=>{
+      if(active==='Support Tickets')renderPanel();
+    })
+    .subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Support live updates unavailable',error);});
+}
 function startNotificationRealtime(){
   if(!user?.id||!client)return;
   stopNotificationRealtime();refreshNotificationBadge();
