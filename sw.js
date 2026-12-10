@@ -1,9 +1,9 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v42";
+const CACHE_NAME = "ms-digital-tech-pwa-v43";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261210-smart-notifications2",
-  "/app.js?v=20261210-smart-notifications2",
+  "/styles.css?v=20261210-webpush-sound1",
+  "/app.js?v=20261210-webpush-sound1",
   "/favicon.svg?v=20261126-1",
   "/app-icon.svg",
   "/manifest.webmanifest"
@@ -57,4 +57,37 @@ self.addEventListener("fetch", (event) => {
       return (await network) || cached || Response.error();
     })());
   }
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() || "You have a new update." }; }
+  const title = String(payload.title || "MS Digital Tech");
+  const options = {
+    body: String(payload.body || "You have a new update."),
+    icon: "/app-icon.svg",
+    badge: "/app-icon.svg",
+    tag: payload.notificationId ? "msdt-" + payload.notificationId : "msdt-update",
+    renotify: true,
+    silent: false,
+    vibrate: [250, 120, 250],
+    data: { url: payload.url || "/", notificationId: payload.notificationId || null },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
 });
