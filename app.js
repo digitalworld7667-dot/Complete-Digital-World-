@@ -54,6 +54,7 @@
   if(profileButton)profileButton.onclick=()=>{openMobileDrawer();$('#mobileDrawerLogout')?.scrollIntoView({block:'nearest'});};
  }
  function renderSidebar(tabs){
+  if(profile.role==='school_admin'&&!tabs.includes('Financial History'))tabs=[...tabs,'Financial History'];
   const groups=adminSidebarGroups[profile.role]||[];
   const used=new Set(['Overview']);
   const overview=tabs.includes('Overview')?'<button type="button" data-tab="Overview" class="nav-overview '+(active==='Overview'?'active':'')+'">Overview</button>':'';
@@ -65,7 +66,7 @@
    const isOpen=items.includes(active);
    return '<details class="nav-group" '+(isOpen?'open':'')+'><summary>'+esc(group.title==='School Setup'?institutionNoun()+' Setup':group.title)+'<span class="nav-group-chevron" aria-hidden="true">⌄</span></summary><div class="nav-group-items">'+items.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(displayTabLabel(item))+'</button>').join('')+'</div></details>';
   }).join('');
-  const financialHistoryButton=profile.role==='school_admin'&&tabs.includes('Financial History')?'<button type="button" data-tab="Financial History" class="nav-overview '+(active==='Financial History'?'active':'')+'">Financial History</button>':'';
+  const financialHistoryButton=profile.role==='school_admin'?'<button type="button" data-tab="Financial History" class="nav-overview financial-history-nav-button '+(active==='Financial History'?'active':'')+'" style="margin-top:10px;min-height:48px;border-color:#b8914c;color:#e8d4a7">Financial History</button>':'';
   if(financialHistoryButton)used.add('Financial History');
   const remaining=tabs.filter(item=>!used.has(item)&&item!=='Study Materials');
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
