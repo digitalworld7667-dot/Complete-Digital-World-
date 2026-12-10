@@ -976,7 +976,7 @@ function startNotificationRealtime(){
 async function renderNotifications(panel){
   const {data,error,count}=await client.from('user_notifications').select('id,event_type,title,message,created_at,read_at',{count:'exact'}).order('created_at',{ascending:false}).limit(notificationLimit);
   if(error)throw error;
-  const rows=data||[],unread=rows.filter(x=>!x.read_at).length,total=Number(count||0);
+  const rows=data||[],total=Number(count||0);const unreadResult=await client.from('user_notifications').select('id',{count:'exact',head:true}).is('read_at',null);if(unreadResult.error)throw unreadResult.error;const unread=Number(unreadResult.count||0);
   const icons={attendance:'◷',fee_payment:'₹',bus_boarded:'↗',bus_dropped:'↘',homework:'▤',homework_submission:'✓',marks:'★',notice:'✦',support_ticket:'?',support_reply:'↳'};
   const labels={attendance:'Attendance',fee_payment:'Fee payment',bus_boarded:'Bus update',bus_dropped:'Bus update',homework:'Homework',homework_submission:'Homework submission',marks:'Exam result',notice:'School notice',support_ticket:'Support ticket',support_reply:'Support reply'};
   const categoryNames={all:'All categories',attendance:'Attendance',fee_payment:'Fees',bus_boarded:'Bus updates',bus_dropped:'Bus updates',homework:'Homework',homework_submission:'Homework submissions',marks:'Results',notice:'Notices',support_ticket:'Support tickets',support_reply:'Support replies'};
