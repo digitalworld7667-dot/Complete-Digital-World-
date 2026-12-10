@@ -1247,7 +1247,9 @@ async function renderFinancialHistory(panel){
  for(const r of [er,sr,tr,pr,schr])if(r.error)throw r.error;
  const events=er.data||[],students=sr.data||[],teachers=tr.data||[],parents=pr.data||[],schools=schr.data||[];
  const studentMap=Object.fromEntries(students.map(x=>[x.id,x])),teacherMap=Object.fromEntries(teachers.map(x=>[x.id,x])),schoolMap=Object.fromEntries(schools.map(x=>[x.id,x.name]));
+ if(!superAdmin&&schoolId)schoolMap[schoolId]=institutionInfo?.name||'Your Institution';
  const people=[
+  ...(superAdmin?[]:[{id:schoolId,kind:'Institution',name:institutionInfo?.name||'Your Institution',meta:'School subscription & billing',school_id:schoolId}]),
   ...students.map(x=>({id:x.id,kind:'Student',name:x.student_name,meta:['Class '+(x.class_name||'—'),x.section?'Section '+x.section:'',x.roll_number?'Roll '+x.roll_number:''].filter(Boolean).join(' · '),school_id:x.school_id,student_id:x.id})),
   ...teachers.map(x=>({id:x.id,kind:'Teacher',name:x.teacher_name,meta:x.subject||'Teacher',school_id:x.school_id,teacher_id:x.id})),
   ...parents.map(x=>({id:x.id,kind:'Parent',name:x.parent_name,meta:(x.relationship||'Parent')+' · '+(studentMap[x.student_id]?.student_name||'Linked student'),school_id:x.school_id,student_id:x.student_id})),
