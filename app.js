@@ -36,7 +36,7 @@
    {title:'School Setup',items:['School Settings']},
    {title:'People & Profiles',items:['Students','Teachers','Parents']},
    {title:'Academics & Attendance',items:['Attendance','Teacher Attendance','Marks','Homework','Homework Submissions','Study Materials','Timetable']},
-   {title:'Fees & Staff Payments',items:['Fees','Collect Fee','Fee Structures','Fee Payments','Financial History','Salary Management','Subscription','Payment Settings']},
+   {title:'Fees & Staff Payments',items:['Fees','Collect Fee','Fee Structures','Fee Payments','Salary Management','Subscription','Payment Settings']},
    {title:'Transport & Tracking',items:['Buses','Bus Logs','GPS Tracking']},
    {title:'Communication & Support',items:['Notifications','Notices','School Events','Support Tickets']},
    {title:'Administration',items:['Activity Logs','Accounts']}
@@ -65,9 +65,11 @@
    const isOpen=items.includes(active);
    return '<details class="nav-group" '+(isOpen?'open':'')+'><summary>'+esc(group.title==='School Setup'?institutionNoun()+' Setup':group.title)+'<span class="nav-group-chevron" aria-hidden="true">⌄</span></summary><div class="nav-group-items">'+items.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(displayTabLabel(item))+'</button>').join('')+'</div></details>';
   }).join('');
+  const financialHistoryButton=profile.role==='school_admin'&&tabs.includes('Financial History'? 'Financial History' : '__missing__')?'<button type="button" data-tab="Financial History" class="nav-overview '+(active==='Financial History'?'active':'')+'">Financial History</button>':'';
+  if(financialHistoryButton)used.add('Financial History');
   const remaining=tabs.filter(item=>!used.has(item)&&item!=='Study Materials');
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
-  $('#nav').innerHTML=overview+sections+extra;
+  $('#nav').innerHTML=overview+sections+financialHistoryButton+extra;
   const mobileName=$('#mobileAccountName'),mobileRole=$('#mobileAccountRole');if(mobileName)mobileName.textContent=$('#welcomeName')?.textContent||'Account';if(mobileRole)mobileRole.textContent=$('#roleLabel')?.textContent||'Workspace';
   const mobileNav=$('#mobileNav');
   if(mobileNav){
