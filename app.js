@@ -1059,7 +1059,27 @@ async function openSchoolMessageComposer(panel){
  search.oninput=draw;draw();
  box.querySelector('#schoolMsgSelectVisible').onclick=()=>{const term=search.value.trim().toLowerCase();students.filter(s=>[s.student_name,s.class_name,s.section,s.roll_number].some(v=>String(v||'').toLowerCase().includes(term))).forEach(s=>selected.add(s.student_id));draw();};
  box.querySelector('#schoolMsgClear').onclick=()=>{selected.clear();draw();};
- box.querySelector('#schoolMsgSend').onclick=async()=>{const btn=box.querySelector('#schoolMsgSend'),title=box.querySelector('#schoolMsgTitle').value.trim(),message=box.querySelector('#schoolMsgBody').value.trim();if(!title||!message||!selected.size){appMessage('Enter a title and message, then select at least one student.','error');return;}if(selected.size>300){appMessage('Select up to 300 students per message.','error');return;}btn.disabled=true;btn.textContent='Sending…';const result=await client.rpc('send_school_message',{p_student_ids:[...selected],p_title:title,p_message:message});if(result.error){appMessage(friendlyError(result.error),'error');btn.disabled=false;btn.textContent='Send message';return;}appMessage('Message sent to '+selected.size+' student(s) and their linked parent account(s).','success');box.remove();await renderNotifications(panel);};
+ const sendStatus=document.createElement('p');sendStatus.id='schoolMsgSendStatus';sendStatus.className='muted small';sendStatus.setAttribute('role','status');sendStatus.setAttribute('aria-live','polite');box.querySelector('#schoolMsgSend').parentElement.before(sendStatus);
+ box.querySelector('#schoolMsgSend').onclick=async()=>{
+  const btn=box.querySelector('#schoolMsgSend'),title=box.querySelector('#schoolMsgTitle').value.trim(),messageText=box.querySelector('#schoolMsgBody').value.trim();
+  if(!title||!messageText||!selected.size){sendStatus.textContent='Please enter a title and message, then select at least one student.';appMessage('Enter a title and message, then select at least one student.','error');return;}
+  if(selected.size>300){sendStatus.textContent='You can select up to 300 students per message.';appMessage('Select up to 300 students per message.','error');return;}
+  btn.disabled=true;btn.textContent='Sending…';sendStatus.textContent='Sending your message…';
+  try{
+   const result=await client.rpc('send_school_message',{p_student_ids:[...selected],p_title:title,p_message:messageText});
+   if(result.error)throw result.error;
+   if(result.data?.success===false||result.data?.error)throw new Error(result.data.error||'The message could not be sent.');
+   appMessage('Message sent to '+selected.size+' student(s) and their linked parent account(s).','success');
+   sendStatus.textContent='Message sent successfully.';
+   btn.textContent='Sent';box.remove();await renderNotifications(panel);
+  }catch(error){
+   console.error('School message send failed:',error);
+   const detail=friendlyError(error)||'Please try again.';
+   sendStatus.textContent='Message not sent: '+detail;
+   appMessage('Message not sent: '+detail,'error');
+   btn.disabled=false;btn.textContent='Send message';
+  }
+ };
 }
 async function renderNotifications(panel){
   const {data,error,count}=await client.from('user_notifications').select('id,event_type,title,message,created_at,read_at',{count:'exact'}).order('created_at',{ascending:false}).limit(notificationLimit);
