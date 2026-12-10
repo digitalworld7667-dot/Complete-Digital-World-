@@ -1,9 +1,9 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v43";
+const CACHE_NAME = "ms-digital-tech-pwa-v44";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css?v=20261210-webpush-sound1",
-  "/app.js?v=20261210-webpush-sound1",
+  "/styles.css?v=20261210-captcha-cachefix2",
+  "/app.js?v=20261210-captcha-cachefix2",
   "/favicon.svg?v=20261126-1",
   "/app-icon.svg",
   "/manifest.webmanifest"
