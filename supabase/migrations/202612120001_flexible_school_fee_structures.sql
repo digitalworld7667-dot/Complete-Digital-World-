@@ -87,29 +87,6 @@ on public.fee_structures
 for each row execute function public.validate_fee_structure_target();
 
 alter table public.fee_structures enable row level security;
-grant select, insert, update, delete on public.fee_structures to authenticated;
-
-drop policy if exists fee_structures_school_scope_select on public.fee_structures;
-create policy fee_structures_school_scope_select on public.fee_structures
-for select to authenticated
-using (private.is_super_admin() or private.has_school_role(school_id, array['school_admin']::text[]));
-
-drop policy if exists fee_structures_school_scope_insert on public.fee_structures;
-create policy fee_structures_school_scope_insert on public.fee_structures
-for insert to authenticated
-with check (private.is_super_admin() or private.has_school_role(school_id, array['school_admin']::text[]));
-
-drop policy if exists fee_structures_school_scope_update on public.fee_structures;
-create policy fee_structures_school_scope_update on public.fee_structures
-for update to authenticated
-using (private.is_super_admin() or private.has_school_role(school_id, array['school_admin']::text[]))
-with check (private.is_super_admin() or private.has_school_role(school_id, array['school_admin']::text[]));
-
-drop policy if exists fee_structures_school_scope_delete on public.fee_structures;
-create policy fee_structures_school_scope_delete on public.fee_structures
-for delete to authenticated
-using (private.is_super_admin() or private.has_school_role(school_id, array['school_admin']::text[]));
-
 create table if not exists public.fee_structure_change_history (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.schools(id) on delete cascade,
@@ -179,12 +156,6 @@ begin
   if p_fee_structure_id is null or nullif(btrim(p_period), '') is null then
     raise exception 'Fee structure and billing period are required';
   end if;
-  if p_period !~ '^[0-9]{4}-[0-9]{2}$' then
-    raise exception 'Billing period must use YYYY-MM format';
-  end if;
-
-  v_period_start := to_date(p_period || '-01', 'YYYY-MM-DD');
-  v_apply_date := greatest(v_period_start, current_date);
 
   select * into v_structure
   from public.fee_structures
@@ -200,12 +171,26 @@ begin
   if not v_structure.is_active then
     raise exception 'Cannot generate fees from an inactive fee structure';
   end if;
+
+  if v_structure.billing_frequency = 'monthly' then
+    if p_period !~ '^[0-9]{4}-[0-9]{2}$' then
+      raise exception 'For monthly fees, select a billing month in YYYY-MM format';
+    end if;
+    v_period_start := to_date(p_period || '-01', 'YYYY-MM-DD');
+    if to_char(v_period_start, 'YYYY-MM') <> p_period then
+      raise exception 'Invalid billing month';
+    end if;
+  else
+    if p_due_date is null then
+      raise exception 'Please choose a due date for non-monthly fees';
+    end if;
+    v_period_start := p_due_date;
+  end if;
+
+  v_apply_date := greatest(v_period_start, current_date);
   if v_apply_date < v_structure.effective_from
      or (v_structure.effective_until is not null and v_apply_date > v_structure.effective_until) then
     raise exception 'This fee structure is not effective for the selected billing period';
-  end if;
-  if v_structure.billing_frequency <> 'monthly' and p_due_date is null then
-    raise exception 'A due date is required for non-monthly fees';
   end if;
 
   insert into public.fees (
@@ -218,41 +203,13 @@ begin
     v_structure.fee_type,
     btrim(p_period),
     v_structure.amount,
-    case
-      when v_structure.billing_frequency = 'monthly' then coalesce(
-        p_due_date,
-        make_date(
-          extract(year from v_period_start)::integer,
-          extract(month from v_period_start)::integer,
-          least(
-            coalesce(v_structure.due_day, 1),
-            extract(day from (date_trunc('month', v_period_start) + interval '1 month - 1 day'))::integer
-          )
-        )
-      )
-      else p_due_date
-    end,
+    x.student_due_date,
     case
       when v_structure.is_admission_free or v_structure.amount = 0
         or (v_structure.discount_type = 'percent' and v_structure.discount_value = 100)
         or (v_structure.discount_type = 'fixed' and v_structure.discount_value >= v_structure.amount and v_structure.late_fee_amount = 0)
       then 'waived'
-      when (
-        case
-          when v_structure.billing_frequency = 'monthly' then coalesce(
-            p_due_date,
-            make_date(
-              extract(year from v_period_start)::integer,
-              extract(month from v_period_start)::integer,
-              least(
-                coalesce(v_structure.due_day, 1),
-                extract(day from (date_trunc('month', v_period_start) + interval '1 month - 1 day'))::integer
-              )
-            )
-          )
-          else p_due_date
-        end
-      ) < current_date then 'overdue'
+      when x.student_due_date < current_date then 'overdue'
       else 'pending'
     end,
     auth.uid(),
@@ -263,15 +220,40 @@ begin
       when v_structure.discount_type = 'percent' then round(v_structure.amount * v_structure.discount_value / 100, 2)
       else 0
     end,
-    v_structure.late_fee_amount,
+    case when v_structure.is_admission_free then 0 else v_structure.late_fee_amount end,
     nullif(v_structure.notes, '')
   from public.students s
+  cross join lateral (
+    select case
+      when v_structure.billing_frequency = 'monthly' then coalesce(
+        p_due_date,
+        (
+          v_period_start
+          + (
+            least(
+              coalesce(v_structure.due_day, extract(day from s.admission_date)::integer),
+              extract(day from (v_period_start + interval '1 month - 1 day'))::integer
+            ) - 1
+          )
+        )::date
+      )
+      else p_due_date
+    end as student_due_date
+  ) x
   where s.school_id = v_structure.school_id
+    and s.student_status = 'active'
     and (
       v_structure.pricing_scope = 'all_classes'
-      or (v_structure.pricing_scope = 'class' and s.class_name = v_structure.class_name
-          )
+      or (v_structure.pricing_scope = 'class' and s.class_name = v_structure.class_name)
       or (v_structure.pricing_scope = 'student' and s.id = v_structure.target_student_id)
+    )
+    and (
+      v_structure.billing_frequency <> 'monthly'
+      or x.student_due_date >= (
+        s.admission_date
+        + case when v_structure.first_payment_timing = 'after_first_cycle'
+          then interval '1 month' else interval '0 day' end
+      )::date
     )
     and not exists (
       select 1 from public.fees existing
