@@ -100,7 +100,8 @@ create table if not exists public.fee_structure_change_history (
 create index if not exists fee_structure_change_history_school_date_idx
   on public.fee_structure_change_history (school_id, changed_at desc);
 alter table public.fee_structure_change_history enable row level security;
-grant select on public.fee_structure_change_history to authenticated;
+revoke all on table public.fee_structure_change_history from public, anon, authenticated;
+grant select on table public.fee_structure_change_history to authenticated;
 
 drop policy if exists fee_structure_change_history_school_read on public.fee_structure_change_history;
 create policy fee_structure_change_history_school_read on public.fee_structure_change_history
@@ -133,6 +134,9 @@ drop trigger if exists fee_structure_audit_changes on public.fee_structures;
 create trigger fee_structure_audit_changes
 after insert or update on public.fee_structures
 for each row execute function public.audit_fee_structure_change();
+
+revoke all on function public.validate_fee_structure_target() from public, anon, authenticated;
+revoke all on function public.audit_fee_structure_change() from public, anon, authenticated;
 
 create or replace function public.generate_fees_from_structure(
   p_fee_structure_id uuid,
