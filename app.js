@@ -14,12 +14,7 @@
  if(typeof MutationObserver!=='undefined'){const captchaVisibilityObserver=new MutationObserver(renderVisibleCaptchas);captchaVisibilityObserver.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['hidden']});}
  function resetCaptcha(kind){captchaTokens[kind]='';if(window.hcaptcha&&captchaWidgets[kind]!==null){try{window.hcaptcha.reset(captchaWidgets[kind])}catch{captchaWidgets[kind]=null;}}}
  function ensureCaptcha(kind){if(!window.hcaptcha||typeof window.hcaptcha.render!=='function'||captchaWidgets[kind]===null){message('Security verification is still loading. Please tap Retry or refresh the page.','error');return false;}if(!captchaTokens[kind]){message('Please complete the security verification before continuing.','error');return false;}return true;}
- document.addEventListener('click',event=>{
-  const tab=event.target.closest('[data-auth-tab]');
-  if(tab){event.preventDefault();document.querySelectorAll('[data-auth-tab]').forEach(x=>x.classList.toggle('active',x===tab));$('#loginForm').hidden=tab.dataset.authTab!=='login';$('#resetForm').hidden=tab.dataset.authTab!=='reset';hideMessage();renderCaptcha(tab.dataset.authTab==='login'?'login':'reset');return;}
-  if(event.target.closest('#schoolRequestToggle')){event.preventDefault();openRegistrationChooser();return;}
-  if(event.target.closest('#publicSupportToggle')){event.preventDefault();const form=$('#publicSupportForm');if(!form)return;form.hidden=!form.hidden;if(!form.hidden)renderCaptcha('support');return;}
- });
+
 
  const roleLabel={super_admin:'Super Admin',school_admin:'School Admin',teacher:'Teacher',parent:'Parent',student:'Student',bus_driver:'Bus Driver'};
  function institutionNoun(){const t=String(institutionInfo?.institution_type||'school').toLowerCase();return t==='college'?'College':t==='coaching'?'Coaching':'School';}
