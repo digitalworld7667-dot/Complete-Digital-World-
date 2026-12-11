@@ -620,7 +620,6 @@ export type Database = {
           notes: string | null
           pricing_scope: string
           school_id: string
-          section_name: string | null
           target_student_id: string | null
           updated_at: string
         }
@@ -645,7 +644,6 @@ export type Database = {
           notes?: string | null
           pricing_scope?: string
           school_id: string
-          section_name?: string | null
           target_student_id?: string | null
           updated_at?: string
         }
@@ -670,7 +668,6 @@ export type Database = {
           notes?: string | null
           pricing_scope?: string
           school_id?: string
-          section_name?: string | null
           target_student_id?: string | null
           updated_at?: string
         }
