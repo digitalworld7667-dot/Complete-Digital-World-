@@ -9,37 +9,21 @@ alter table public.fee_structures
   add column if not exists is_admission_free boolean not null default false,
   add column if not exists first_payment_timing text not null default 'after_first_cycle';
 
-do $$
-begin
-  if not exists (select 1 from pg_constraint where conname='fee_structures_pricing_scope_check') then
-    alter table public.fee_structures add constraint fee_structures_pricing_scope_check
-      check (pricing_scope in ('class','all_classes','student')) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_discount_type_check') then
-    alter table public.fee_structures add constraint fee_structures_discount_type_check
-      check (discount_type in ('none','fixed','percent')) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_discount_value_check') then
-    alter table public.fee_structures add constraint fee_structures_discount_value_check
-      check (discount_value >= 0 and (discount_type <> 'percent' or discount_value <= 100)) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_effective_dates_check') then
-    alter table public.fee_structures add constraint fee_structures_effective_dates_check
-      check (effective_until is null or effective_until >= effective_from) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_student_scope_check') then
-    alter table public.fee_structures add constraint fee_structures_student_scope_check
-      check ((pricing_scope = 'student' and target_student_id is not null) or (pricing_scope <> 'student' and target_student_id is null)) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_fixed_discount_check') then
-    alter table public.fee_structures add constraint fee_structures_fixed_discount_check
-      check (discount_type <> 'fixed' or discount_value <= amount) not valid;
-  end if;
-  if not exists (select 1 from pg_constraint where conname='fee_structures_admission_free_check') then
-    alter table public.fee_structures add constraint fee_structures_admission_free_check
-      check (not is_admission_free or fee_type ilike '%admission%') not valid;
-  end if;
-end $;
+alter table public.fee_structures
+  add constraint fee_structures_pricing_scope_check
+    check (pricing_scope in ('class','all_classes','student')) not valid,
+  add constraint fee_structures_discount_type_check
+    check (discount_type in ('none','fixed','percent')) not valid,
+  add constraint fee_structures_discount_value_check
+    check (discount_value >= 0 and (discount_type <> 'percent' or discount_value <= 100)) not valid,
+  add constraint fee_structures_effective_dates_check
+    check (effective_until is null or effective_until >= effective_from) not valid,
+  add constraint fee_structures_student_scope_check
+    check ((pricing_scope = 'student' and target_student_id is not null) or (pricing_scope <> 'student' and target_student_id is null)) not valid,
+  add constraint fee_structures_fixed_discount_check
+    check (discount_type <> 'fixed' or discount_value <= amount) not valid,
+  add constraint fee_structures_admission_free_check
+    check (not is_admission_free or fee_type ilike '%admission%') not valid;
 
 alter table public.fee_structures validate constraint fee_structures_pricing_scope_check;
 alter table public.fee_structures validate constraint fee_structures_discount_type_check;
