@@ -3015,3 +3015,200 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .notification-device-controls button{min-height:38px;font-size:12px}
 .notification-device-controls span{flex-basis:100%;font-size:11px;color:#c5cfdb}
 @media(max-width:600px){.notification-device-controls{display:grid;grid-template-columns:1fr}.notification-device-controls button{width:100%}}
+
+
+/* Student dashboard refresh — isolated from Parent, Teacher and Driver layouts. */
+@media screen and (max-width:760px){
+  #appView:not([hidden]) .role-student-layout{
+    --student-cyan:#62d2e6;
+    gap:14px;
+    padding:0 12px 16px;
+    background:
+      radial-gradient(ellipse at 95% 3%,rgba(42,153,188,.18),transparent 34%),
+      linear-gradient(180deg,#07182a 0%,#0a1c30 58%,#0b2034 100%);
+    border-radius:0 0 18px 18px;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-brand{
+    margin:0 -12px;
+    padding:12px 15px;
+    background:rgba(5,17,31,.78);
+    border-bottom:1px solid rgba(98,210,230,.2);
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-brand>b{
+    background:linear-gradient(145deg,#8be7f1,#36a9c5);
+    box-shadow:0 5px 18px rgba(54,169,197,.25);
+  }
+  #appView:not([hidden]) .role-student-layout .student-welcome{
+    position:relative;
+    overflow:hidden;
+    min-height:132px;
+    padding:21px 17px;
+    border:1px solid rgba(98,210,230,.35);
+    border-radius:20px;
+    background:
+      radial-gradient(circle at 92% 12%,rgba(110,231,245,.25),transparent 34%),
+      linear-gradient(125deg,#164b68 0%,#12334f 54%,#142b45 100%);
+    box-shadow:0 12px 28px rgba(0,0,0,.2);
+  }
+  #appView:not([hidden]) .role-student-layout .student-welcome:after{
+    content:"✦";
+    position:absolute;
+    right:18px;
+    bottom:-28px;
+    color:rgba(161,237,245,.13);
+    font-size:112px;
+    line-height:1;
+    pointer-events:none;
+  }
+  #appView:not([hidden]) .role-student-layout .student-welcome small{
+    color:#8ce7f0;
+    font-size:9px;
+    letter-spacing:1.8px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-welcome h2{
+    position:relative;
+    z-index:1;
+    margin:9px 0 7px;
+    font-size:27px;
+    font-weight:850;
+    letter-spacing:-.7px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-welcome p{
+    position:relative;
+    z-index:1;
+    color:#c4e0eb;
+    font-size:11px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-progress{
+    padding:15px;
+    border:1px solid rgba(98,210,230,.25);
+    border-radius:19px;
+    background:linear-gradient(145deg,rgba(18,48,72,.98),rgba(12,31,51,.98));
+    box-shadow:0 8px 22px rgba(0,0,0,.14);
+  }
+  #appView:not([hidden]) .role-student-layout .student-progress>div:first-child small{
+    color:#72d8e7;
+    letter-spacing:1.7px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-progress>div:first-child b{
+    color:#fff;
+    font-size:16px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-progress-grid{
+    gap:9px;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-stat{
+    min-height:86px;
+    padding:11px;
+    border:1px solid rgba(115,205,224,.2);
+    border-radius:15px;
+    background:linear-gradient(145deg,#183c58,#122b43);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.12);
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-stat-icon{
+    background:rgba(92,211,229,.13);
+    color:#83e4ef;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-stat small{
+    color:#b4d3df;
+    font-size:9px;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-stat strong{
+    color:#fff;
+    font-size:21px;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-stat em{
+    color:#91b4c5;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:15px;
+    border:1px solid rgba(98,210,230,.2);
+    border-radius:19px;
+    background:linear-gradient(145deg,rgba(17,43,65,.96),rgba(10,29,48,.98));
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel>.role-dash-section{
+    padding:0;
+    border:0;
+    background:transparent;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel>.role-dash-section:first-child{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel>.role-dash-section:first-child .role-dash-section-head{
+    grid-column:1/-1;
+    margin-bottom:2px;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-section-head small{
+    color:#72d8e7;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-section-head h3{
+    font-size:16px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action{
+    min-height:91px;
+    display:grid;
+    grid-template-columns:35px minmax(0,1fr) 12px;
+    align-content:center;
+    gap:7px;
+    margin:0!important;
+    padding:11px 9px;
+    border:1px solid rgba(99,204,224,.2);
+    border-radius:14px;
+    background:linear-gradient(145deg,#173b57,#102b44);
+    box-shadow:0 5px 13px rgba(0,0,0,.12);
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action-icon{
+    width:34px;
+    height:34px;
+    background:rgba(96,215,231,.14);
+    color:#86e5ef;
+    font-size:18px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action b{
+    font-size:10px;
+    line-height:1.3;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action small{
+    font-size:8px;
+    line-height:1.3;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action>i{
+    font-size:18px;
+  }
+  #appView:not([hidden]) .role-student-layout .student-study-panel>.role-dash-section:not(:first-child){
+    padding:13px 12px;
+    border:1px solid rgba(99,204,224,.16);
+    border-radius:14px;
+    background:rgba(17,48,72,.58);
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-row{
+    grid-template-columns:58px minmax(0,1fr) auto;
+    padding:11px 0;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-row b{
+    color:#81e0eb;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-notice b{
+    color:#fff;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-notice p{
+    color:#b4cad8;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-bottom-nav{
+    border:1px solid rgba(102,214,231,.35);
+    background:rgba(5,18,31,.97);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-bottom-nav button.active{
+    background:linear-gradient(145deg,#91eaf0,#42b6ca);
+    color:#092337;
+  }
+  #appView:not([hidden]) .role-student-layout .role-dash-footer{
+    color:#78a6bb;
+  }
+}
