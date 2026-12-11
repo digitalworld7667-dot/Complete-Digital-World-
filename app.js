@@ -361,7 +361,7 @@ async function renderPaymentSettings(panel){
   let studentQuery=client.from('students').select('id,school_id,student_name,class_name').order('student_name').limit(5000);
   if(schoolId)studentQuery=studentQuery.eq('school_id',schoolId);
   const [structureResult,studentResult]=await Promise.all([
-   client.from('fee_structures').select('id,school_id,class_name,section_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at').order('created_at',{ascending:false}).limit(1000),
+   client.from('fee_structures').select('id,school_id,class_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at').order('created_at',{ascending:false}).limit(1000),
    studentQuery
   ]);
   if(structureResult.error)throw structureResult.error;
@@ -390,15 +390,14 @@ async function renderPaymentSettings(panel){
   panel.innerHTML='<div class="panel-head"><div><h2>Flexible Fee Structures</h2><p class="muted small">Configure fees independently for this institution. Existing generated dues and payment records remain unchanged.</p></div><span class="muted">'+visible.length+' fee plans</span></div>'+
    '<section class="card"><h3 id="feeStructureFormTitle">Create fee plan</h3><form id="createFeeStructure" class="form-grid">'+schoolOptions+
    '<input type="hidden" name="change_source_id" value="">'+
-   '<label>Fee applies to<select name="pricing_scope" id="feePricingScope"><option value="class">Selected class / section</option><option value="all_classes">Same fee for all classes</option><option value="student">One individual student</option></select></label>'+
+   '<label>Fee applies to<select name="pricing_scope" id="feePricingScope"><option value="class">Selected class</option><option value="all_classes">Same fee for all classes</option><option value="student">One individual student</option></select></label>'+
    '<label class="wide" id="feeClassTargetsField"><span id="feeTargetLabel">Class</span><textarea id="feeTargetValue" name="class_names" rows="3" maxlength="1000" placeholder="Enter one class per line&#10;Class 1&#10;Class 2"></textarea><small class="muted">You can add multiple classes with the same fee. One plan is saved for each class.</small></label>'+
    '<label class="wide" id="feeIndividualStudentField" hidden>Choose student<select name="target_student_id" id="feeTargetStudent"><option value="">Select student</option>'+studentOptions()+'</select></label>'+
    '<label>Fee name / type<input name="fee_type" required maxlength="100" placeholder="Tuition Fee, Admission Fee, Transport Fee"></label>'+
    '<label>Amount (₹)<input name="amount" type="number" min="0" step="0.01" required></label>'+
    '<label>Payment frequency<select name="billing_frequency"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-yearly</option><option value="yearly">Yearly</option><option value="one_time">One-time / Admission</option></select></label>'+
    '<label>Academic session<input name="academic_session" maxlength="30" placeholder="2026-27"></label>'+
-   '<label>First fee timing<select name="first_payment_timing"><option value="after_first_cycle">After first full cycle</option><option value="on_admission">On admission</option></select></label>'+
-   '<label>Monthly due day (optional)<input name="due_day" type="number" min="1" max="28" placeholder="Use admission date if blank"></label>'+
+   '<label>Monthly due day (optional)<input name="due_day" type="number" min="1" max="28" placeholder="Defaults to day 1 if blank"></label>'+
    '<label>Late fee (₹)<input name="late_fee_amount" type="number" min="0" step="0.01" value="0"></label>'+
    '<label>Discount type<select name="discount_type"><option value="none">No discount</option><option value="fixed">Fixed amount (₹)</option><option value="percent">Percentage (%)</option></select></label>'+
    '<label>Discount value<input name="discount_value" type="number" min="0" step="0.01" value="0"></label>'+
@@ -408,7 +407,7 @@ async function renderPaymentSettings(panel){
    '<label>Effective until (optional)<input name="effective_until" type="date"></label>'+
    '<label class="wide">Notes / offer conditions<textarea name="notes" maxlength="1000" placeholder="Admission offer validity, scholarship conditions, payment rules..."></textarea></label>'+
    '<div class="wide"><button class="primary" type="submit">Save fee plan</button> <button class="outline" type="button" id="cancelFeePlanChange" hidden>Cancel change</button><p class="muted small">Changing a plan creates a new version. The old plan is deactivated only after the new version is saved.</p></div></form></section>'+
-   '<section class="card"><h3>Generate student dues</h3><p class="muted small">Creates fee records from an active plan. Monthly due dates are calculated automatically using the configured due day or each student’s admission date. Existing fees for the same student, fee type and period are skipped.</p><form id="generateClassFees" class="form-grid">'+
+   '<section class="card"><h3>Generate student dues</h3><p class="muted small">Creates fee records from an active plan. Monthly due dates use the configured due day, or day 1 when no due day is set. Existing fees for the same student, fee type and period are skipped.</p><form id="generateClassFees" class="form-grid">'+
    '<label class="wide">Active fee plan<select name="fee_structure_id" required><option value="">Select fee plan</option>'+structureOptions()+'</select></label>'+
    '<label>Billing period<input name="period" type="month" required></label>'+
    '<label id="generateFeeDueDateField">Due date (required for non-monthly fees)<input name="due_date" type="date"></label>'+
@@ -464,7 +463,6 @@ async function renderPaymentSettings(panel){
    form.elements.amount.value=old.amount;
    form.elements.billing_frequency.value=old.billing_frequency;
    form.elements.academic_session.value=old.academic_session||'';
-   form.elements.first_payment_timing.value=old.first_payment_timing||'after_first_cycle';
    form.elements.due_day.value=old.due_day||'';
    form.elements.late_fee_amount.value=old.late_fee_amount||0;
    form.elements.discount_type.value=old.discount_type||'none';
@@ -507,7 +505,6 @@ async function renderPaymentSettings(panel){
     target_student_id:scope==='student'?targetStudent.id:null,
     fee_type:String(d.fee_type).trim(),amount,billing_frequency:d.billing_frequency,
     academic_session:d.academic_session||null,due_day:d.due_day?Number(d.due_day):null,
-    first_payment_timing:d.first_payment_timing||'after_first_cycle',
     late_fee_amount:late,discount_type:d.discount_type||'none',discount_value:discount,
     is_admission_free:d.is_admission_free==='true',
     effective_from:d.apply_mode==='immediate'?today():d.effective_from,
