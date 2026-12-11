@@ -191,7 +191,7 @@ begin
       else p_due_date
     end,
     case
-      when v_structure.is_admission_free
+      when v_structure.is_admission_free or v_structure.amount = 0
         or (v_structure.discount_type = 'percent' and v_structure.discount_value = 100)
         or (v_structure.discount_type = 'fixed' and v_structure.discount_value >= v_structure.amount and v_structure.late_fee_amount = 0)
       then 'waived'
