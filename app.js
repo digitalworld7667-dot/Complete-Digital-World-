@@ -22,7 +22,7 @@
  function displayRoleLabel(role){return role==='school_admin'&&profile?.school_id?institutionAdminLabel():(roleLabel[role]||role);}
  function displayTabLabel(item){const n=institutionNoun();if(n==='School')return item;if(item==='School Settings')return n+' Settings';if(item==='School Events')return n+' Events';return item;}
 
- const tableMap={Schools:['schools','id,name,institution_type,boards_supported,programs_offered,logo_url,created_at'],Students:['students','id,student_name,class_name,section,roll_number,admission_number,admission_date,guardian_contact,school_id,profile_id,student_status'],Teachers:['teachers','id,teacher_name,subject,school_id,profile_id'],Parents:['parents','id,parent_name,relationship,student_id,school_id,profile_id'],Attendance:['attendance','id,student_id,school_id,attendance_date,status,marked_by,created_at'],Marks:['marks','id,student_id,school_id,subject,exam_name,marks_obtained,maximum_marks,created_at'],Fees:['fees','id,student_id,school_id,fee_type,period,amount,due_date,status,notes,created_at'],'Fee Structures':['fee_structures','id,school_id,class_name,fee_type,amount,billing_frequency,academic_session,due_day,late_fee_amount,is_active,notes,created_at'],Notices:['notices','id,school_id,title,message,audience,class_name,publish_at,expires_at,created_at'],Homework:['homework','id,school_id,class_name,section,subject,title,description,due_date,assigned_by,created_at'],Buses:['buses','id,school_id,bus_number,vehicle_number,route_name,authorization_reference,driver_profile_id,created_at'], 'Bus Logs':['bus_logs','id,school_id,student_id,bus_id,event_type,event_time,recorded_by'], 'Teacher Attendance':['teacher_attendance','id,teacher_id,school_id,attendance_date,check_in_time,method,status'],'Fee Payments':['fee_payments','id,fee_id,student_id,school_id,amount_paid,payment_date,payment_method,receipt_number,received_by,transaction_reference'],'Homework Submissions':['homework_submissions','id,homework_id,student_id,school_id,submission_text,attachment_url,status,submitted_at,marks,teacher_feedback'],'Timetable':['timetable_entries','id,school_id,class_name,section,subject,teacher_id,weekday,period_number,start_time,end_time,room'],'School Events':['school_events','id,school_id,title,description,event_date,start_time,end_time,venue,audience,created_at']};
+ const tableMap={Schools:['schools','id,name,institution_type,boards_supported,programs_offered,logo_url,created_at'],Students:['students','id,student_name,class_name,section,roll_number,admission_number,admission_date,guardian_contact,school_id,profile_id,student_status'],Teachers:['teachers','id,teacher_name,subject,school_id,profile_id'],Parents:['parents','id,parent_name,relationship,student_id,school_id,profile_id'],Attendance:['attendance','id,student_id,school_id,attendance_date,status,marked_by,created_at'],Marks:['marks','id,student_id,school_id,subject,exam_name,marks_obtained,maximum_marks,created_at'],Fees:['fees','id,student_id,school_id,fee_type,period,amount,due_date,status,notes,created_at'],'Fee Structures':['fee_structures','id,school_id,class_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at'],Notices:['notices','id,school_id,title,message,audience,class_name,publish_at,expires_at,created_at'],Homework:['homework','id,school_id,class_name,section,subject,title,description,due_date,assigned_by,created_at'],Buses:['buses','id,school_id,bus_number,vehicle_number,route_name,authorization_reference,driver_profile_id,created_at'], 'Bus Logs':['bus_logs','id,school_id,student_id,bus_id,event_type,event_time,recorded_by'], 'Teacher Attendance':['teacher_attendance','id,teacher_id,school_id,attendance_date,check_in_time,method,status'],'Fee Payments':['fee_payments','id,fee_id,student_id,school_id,amount_paid,payment_date,payment_method,receipt_number,received_by,transaction_reference'],'Homework Submissions':['homework_submissions','id,homework_id,student_id,school_id,submission_text,attachment_url,status,submitted_at,marks,teacher_feedback'],'Timetable':['timetable_entries','id,school_id,class_name,section,subject,teacher_id,weekday,period_number,start_time,end_time,room'],'School Events':['school_events','id,school_id,title,description,event_date,start_time,end_time,venue,audience,created_at']};
  const roleTabs={super_admin:['Overview','Notifications','GPS Tracking','Subscription Payments','Platform Payment Settings','Subscription Management','Advertisement Management','Schools','School Requests','Registration Leads','Employee Management','Security Monitoring','Activity Logs','Financial History','Payment Settings','Students','Teachers','Parents','Attendance','Marks','Fees','Fee Structures','Notices','Homework','Buses','Bus Logs','Fee Payments','Homework Submissions','Timetable','School Events','Support Tickets','Accounts'],school_admin:['Overview','Notifications','GPS Tracking','Salary Management','Subscription','Activity Logs','Financial History','School Settings','Payment Settings','Students','Teachers','Parents','Attendance','Marks','Fees','Collect Fee','Fee Structures','Fee Payments','Notices','Homework','Homework Submissions','Timetable','School Events','Buses','Bus Logs','Teacher Attendance','Study Materials','Support Tickets','Accounts'],teacher:['Overview','Notifications','My Salary','Students','Attendance','Marks','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Support Tickets'],parent:['Overview','Notifications','GPS Tracking','Child','Child\'s Bus','Attendance','Marks','Fees','Fee Payments','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Bus Logs','Support Tickets'],student:['Overview','Notifications','My Bus','My Attendance','My Marks','Fees','Fee Payments','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Support Tickets'],bus_driver:['Overview','Notifications','My Bus','Bus Logs','Support Tickets']};
 
 
@@ -352,45 +352,210 @@ async function renderPaymentSettings(panel){
  }
 
  async function renderFeeStructures(panel){
-  const schoolId=profile.school_id;
-  let schools=[];
+  const schoolId=profile.school_id||null;
+  let schools=[],students=[];
   if(profile.role==='super_admin'){
-   const sr=await client.from('schools').select('id,name,institution_type').order('name').limit(500);if(sr.error)throw sr.error;schools=sr.data||[];
+   const sr=await client.from('schools').select('id,name,institution_type').order('name').limit(500);
+   if(sr.error)throw sr.error;schools=sr.data||[];
   }
-  const {data:structures,error}=await client.from('fee_structures').select('id,school_id,class_name,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,is_active,notes').order('created_at',{ascending:false}).limit(300);
-  if(error)throw error;
-  const visible=profile.role==='super_admin'?structures:(structures||[]).filter(x=>x.school_id===schoolId);
+  let studentQuery=client.from('students').select('id,school_id,student_name,class_name,student_status').order('student_name').limit(5000);
+  if(schoolId)studentQuery=studentQuery.eq('school_id',schoolId);
+  const [structureResult,studentResult]=await Promise.all([
+   client.from('fee_structures').select('id,school_id,class_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at').order('created_at',{ascending:false}).limit(1000),
+   studentQuery
+  ]);
+  if(structureResult.error)throw structureResult.error;
+  if(studentResult.error)throw studentResult.error;
+  const allStructures=structureResult.data||[];
+  const visible=profile.role==='super_admin'?allStructures:allStructures.filter(x=>x.school_id===schoolId);
+  students=studentResult.data||[];
+  const studentMap=Object.fromEntries(students.map(x=>[x.id,x]));
   const typeLabel=type=>{const t=String(type||'school').toLowerCase();return t==='college'?'Course / Programme':t==='coaching'?'Batch':'Class';};
   let selectedType=profile.role==='super_admin'?'school':(institutionInfo?.institution_type||'school');
+  let selectedSchoolId=schoolId||'';
+  const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
   const targetLabel=()=>typeLabel(selectedType);
   const schoolOptions=profile.role==='super_admin'?'<label>Institution<select name="school_id" id="feeStructureSchool" required><option value="">Select institution</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'<input type="hidden" name="school_id" value="'+esc(schoolId||'')+'">';
-  const structureOptions=()=>visible.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.class_name)+' · '+esc(x.fee_type)+' · ₹'+esc(x.amount)+' / '+esc(x.billing_frequency)+'</option>').join('');
+  const studentOptions=()=>students.filter(x=>x.student_status==='active'&&(!selectedSchoolId||x.school_id===selectedSchoolId)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+'</option>').join('');
+  const activeStructures=visible.filter(x=>x.is_active);
+  const structureOptions=()=>activeStructures.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name)+' · '+esc(x.fee_type)+' · ₹'+esc(x.amount)+' / '+esc(x.billing_frequency)+'</option>').join('');
   const updateTargetLabels=()=>{
    const label=$('#feeTargetLabel'),input=$('#feeTargetValue'),head=$('#feeStructureTargetHead'),generateHead=$('#generateFeeTargetHead'),note=$('#feeTargetHelp');
    if(label)label.textContent=targetLabel();
    if(input)input.placeholder=selectedType==='college'?'e.g. B.A. First Year / B.Com':selectedType==='coaching'?'e.g. NEET 2027 / JEE Batch':'e.g. Class 6';
    if(head)head.textContent=targetLabel();
    if(generateHead)generateHead.textContent=targetLabel();
-   if(note)note.textContent='Enter the exact '+targetLabel().toLowerCase()+' value already saved in each student profile. Fee generation matches this value with the student Class field.';
+   if(note)note.textContent='Fees are generated only for active students matching this plan and effective date. Existing dues and receipts are never rewritten.';
   };
-  panel.innerHTML='<div class="panel-head"><div><h2>Fee Structures</h2><p class="muted small">Create reusable fee plans and generate student-wise dues for your institution.</p></div><span class="muted">'+visible.length+' structures</span></div>'+
-   '<section class="card"><h3>Create fee structure</h3><form id="createFeeStructure" class="form-grid">'+schoolOptions+
-   '<label class="wide"><span id="feeTargetLabel">Class</span><textarea id="feeTargetValue" name="class_names" required rows="3" maxlength="1000" placeholder="Enter one class/course/batch per line, e.g.&#10;Class 1&#10;Class 2"></textarea><small class="muted">Enter one value per line. The same fee will be created separately for every listed class/course/batch.</small></label><label>Fee type<input name="fee_type" required maxlength="100" placeholder="Tuition Fee"></label>'+
-   '<label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Billing frequency<select name="billing_frequency"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-yearly</option><option value="yearly">Yearly</option><option value="one_time">One-time</option></select></label>'+
-   '<label>Academic session<input name="academic_session" placeholder="2026-27"></label><label>First fee timing<select name="first_payment_timing"><option value="after_first_cycle" selected>After the first full cycle</option><option value="on_admission">On admission date</option></select><small class="muted">Monthly cycles repeat on each student’s admission day.</small></label><label>Due day (1–28)<input name="due_day" type="number" min="1" max="28" disabled><small class="muted">Monthly fees use each student’s admission date instead.</small></label><label>Late fee (₹)<input name="late_fee_amount" type="number" min="0" step="0.01" value="0"></label><label class="wide">Notes<textarea name="notes"></textarea></label><div class="wide"><button class="primary" type="submit">Save fee structure</button></div></form></section>'+
-   '<section class="card"><h3>Generate fees by <span id="generateFeeTargetHead">Class</span></h3><p class="muted small">Creates one fee record for every active student whose saved Class field matches the selected fee structure. Running it again for the same period skips duplicate records.</p><form id="generateClassFees" class="form-grid">'+
-   '<label class="wide">Active fee structure<select name="fee_structure_id" required><option value="">Select fee structure</option>'+structureOptions()+'</select></label><label>Billing month<input name="period" type="month" required></label><label id="generateFeeDueDateField">Due date (non-monthly fees)<input name="due_date" type="date"></label><p class="muted small wide" id="generateFeeCycleHelp">Monthly fees follow each student’s admission-date anniversary.</p><div class="wide"><button class="primary" type="submit" '+(structureOptions()?'':'disabled')+'>Generate student fees</button></div></form><p class="muted small" id="feeTargetHelp"></p></section>'+
-   '<h3>Existing fee structures</h3>'+(visible.length?'<div class="table-wrap"><table><thead><tr><th id="feeStructureTargetHead">Class</th><th>Fee type</th><th>Amount</th><th>Frequency</th><th>Session</th><th>First fee timing</th><th>Late fee</th><th>Status</th></tr></thead><tbody>'+visible.map(x=>'<tr><td>'+esc(x.class_name)+'</td><td>'+esc(x.fee_type)+'</td><td>₹'+esc(x.amount)+'</td><td>'+esc(x.billing_frequency)+'</td><td>'+esc(x.academic_session||'—')+'</td><td>'+(x.first_payment_timing==='on_admission'?'On admission':'After first cycle')+'</td><td>₹'+esc(x.late_fee_amount)+'</td><td>'+(x.is_active?'Active':'Inactive')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No fee structures created yet.</div>');
+  panel.innerHTML='<div class="panel-head"><div><h2>Flexible Fee Structures</h2><p class="muted small">Configure fees independently for this institution. Existing generated dues and payment records remain unchanged.</p></div><span class="muted">'+visible.length+' fee plans</span></div>'+
+   '<section class="card"><h3 id="feeStructureFormTitle">Create fee plan</h3><form id="createFeeStructure" class="form-grid">'+schoolOptions+
+   '<input type="hidden" name="change_source_id" value="">'+
+   '<label>Fee applies to<select name="pricing_scope" id="feePricingScope"><option value="class">Selected class</option><option value="all_classes">Same fee for all classes</option><option value="student">One individual student</option></select></label>'+
+   '<label class="wide" id="feeClassTargetsField"><span id="feeTargetLabel">Class</span><textarea id="feeTargetValue" name="class_names" rows="3" maxlength="1000" placeholder="Enter one class per line&#10;Class 1&#10;Class 2"></textarea><small class="muted">You can add multiple classes with the same fee. One plan is saved for each class.</small></label>'+
+   '<label class="wide" id="feeIndividualStudentField" hidden>Choose student<select name="target_student_id" id="feeTargetStudent"><option value="">Select student</option>'+studentOptions()+'</select></label>'+
+   '<label>Fee name / type<input name="fee_type" required maxlength="100" placeholder="Tuition Fee, Admission Fee, Transport Fee"></label>'+
+   '<label>Amount (₹)<input name="amount" type="number" min="0" step="0.01" required></label>'+
+   '<label>Payment frequency<select name="billing_frequency"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-yearly</option><option value="yearly">Yearly</option><option value="one_time">One-time / Admission</option></select></label>'+
+   '<label>Academic session<input name="academic_session" maxlength="30" placeholder="2026-27"></label>'+
+   '<label>First fee timing<select name="first_payment_timing"><option value="after_first_cycle">After the first full cycle</option><option value="on_admission">From admission date</option></select></label>'+
+   '<label>Monthly due day (optional)<input name="due_day" type="number" min="1" max="28" placeholder="Use admission date if blank"></label>'+
+   '<label>Late fee (₹)<input name="late_fee_amount" type="number" min="0" step="0.01" value="0"></label>'+
+   '<label>Discount type<select name="discount_type"><option value="none">No discount</option><option value="fixed">Fixed amount (₹)</option><option value="percent">Percentage (%)</option></select></label>'+
+   '<label>Discount value<input name="discount_value" type="number" min="0" step="0.01" value="0"></label>'+
+   '<label class="wide"><input type="checkbox" name="is_admission_free" value="true"> Free admission / waive this fee for the offer period</label>'+
+   '<label>When should this change apply?<select name="apply_mode" id="feeApplyMode"><option value="immediate">Immediately for new, ungenerated dues</option><option value="next_session">From next academic session</option></select></label>'+
+   '<label>Effective from<input name="effective_from" id="feeEffectiveFrom" type="date" value="'+today()+'" required></label>'+
+   '<label>Effective until (optional)<input name="effective_until" type="date"></label>'+
+   '<label class="wide">Notes / offer conditions<textarea name="notes" maxlength="1000" placeholder="Admission offer validity, scholarship conditions, payment rules..."></textarea></label>'+
+   '<div class="wide"><button class="primary" type="submit">Save fee plan</button> <button class="outline" type="button" id="cancelFeePlanChange" hidden>Cancel change</button><p class="muted small">Changing a plan creates a new version. The old plan is deactivated only after the new version is saved.</p></div></form></section>'+
+   '<section class="card"><h3>Generate student dues</h3><p class="muted small">Creates fee records from an active plan. Monthly due dates use the configured due day, or day 1 when no due day is set. Existing fees for the same student, fee type and period are skipped.</p><form id="generateClassFees" class="form-grid">'+
+   '<label class="wide">Active fee plan<select name="fee_structure_id" required><option value="">Select fee plan</option>'+structureOptions()+'</select></label>'+
+   '<label>Billing period<input name="period" id="feeBillingPeriod" type="month" required></label>'+
+   '<label id="generateFeeDueDateField">Due date (required for non-monthly fees)<input name="due_date" type="date"></label>'+
+   '<p class="muted small wide" id="generateFeeCycleHelp">Choose a fee plan and billing period.</p><div class="wide"><button class="primary" type="submit" '+(structureOptions()?'':'disabled')+'>Generate student dues</button></div></form></section>'+
+   '<h3>Saved fee plans</h3>'+(visible.length?'<div class="table-wrap"><table><thead><tr><th>Applies to</th><th>Fee type</th><th>Amount</th><th>Frequency</th><th>Discount / Offer</th><th>Effective from</th><th>Session</th><th>Status</th><th>Action</th></tr></thead><tbody>'+visible.map(x=>'<tr><td>'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name)+'</td><td>'+esc(x.fee_type)+'</td><td>₹'+Number(x.amount).toFixed(2)+'</td><td>'+esc(x.billing_frequency)+'</td><td>'+(x.is_admission_free?'Free admission':x.discount_type==='percent'?Number(x.discount_value)+'%':x.discount_type==='fixed'?'₹'+Number(x.discount_value):'—')+'</td><td>'+esc(x.effective_from||'—')+'</td><td>'+esc(x.academic_session||'—')+'</td><td>'+(x.is_active?'Active':'Inactive')+'</td><td>'+(x.is_active?'<button type="button" class="outline small" data-change-fee="'+esc(x.id)+'">Change</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No fee plans created yet. Add your school’s first fee plan above.</div>')+
+   '<section class="card"><h3>Fee change history</h3><div id="feeStructureHistory"><p class="muted">Loading change history…</p></div></section>';
   updateTargetLabels();
   const schoolSelect=$('#feeStructureSchool');
-  if(schoolSelect)schoolSelect.onchange=()=>{selectedType=schools.find(x=>x.id===schoolSelect.value)?.institution_type||'school';updateTargetLabels();};
-  const create=$('#createFeeStructure');
-  create.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(create));const targets=[...new Set(String(d.class_names||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];delete d.class_names;d.fee_type=String(d.fee_type||'').trim();d.amount=Number(d.amount);d.late_fee_amount=Number(d.late_fee_amount||0);d.due_day=d.due_day?Number(d.due_day):null;d.created_by=user.id;if(!targets.length||targets.some(x=>x.length>80)||!d.fee_type||!Number.isFinite(d.amount)||d.amount<=0){appMessage('Enter at least one valid '+targetLabel().toLowerCase()+', fee type and amount.','error');return;}const submit=create.querySelector('[type="submit"]');submit.disabled=true;try{const rows=targets.map(class_name=>({...d,class_name}));const {error}=await client.from('fee_structures').insert(rows);if(error)throw error;appMessage('Fee structure saved for '+rows.length+' '+targetLabel().toLowerCase()+' group(s).','success');await renderFeeStructures(panel);}catch(err){appMessage(friendlyError(err),'error');submit.disabled=false;}};
+  const scopeSelect=$('#feePricingScope');
+  const form=$('#createFeeStructure');
+  const classField=$('#feeClassTargetsField'),studentField=$('#feeIndividualStudentField');
+  const updateScopeFields=()=>{
+   const scope=scopeSelect.value;
+   classField.hidden=scope!=='class';
+   studentField.hidden=scope!=='student';
+   form.elements.class_names.required=scope==='class';
+   form.elements.target_student_id.required=scope==='student';
+  };
+  const refreshStudentOptions=()=>{
+   const select=$('#feeTargetStudent'),rows=students.filter(x=>!selectedSchoolId||x.school_id===selectedSchoolId);
+   select.innerHTML='<option value="">Select student</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+' · '+esc(x.section||'')+'</option>').join('');
+  };
+  if(schoolSelect)schoolSelect.onchange=()=>{
+   selectedSchoolId=schoolSelect.value;
+   selectedType=schools.find(x=>x.id===selectedSchoolId)?.institution_type||'school';
+   updateTargetLabels();refreshStudentOptions();
+  };
+  scopeSelect.onchange=updateScopeFields;updateScopeFields();
+  const applyMode=$('#feeApplyMode'),effectiveInput=$('#feeEffectiveFrom');
+  const updateEffectiveMode=()=>{
+   const immediate=applyMode.value==='immediate';
+   if(immediate){effectiveInput.value=today();effectiveInput.readOnly=true;}
+   else{effectiveInput.readOnly=false;if(!effectiveInput.value||effectiveInput.value<=today())effectiveInput.value='';}
+  };
+  applyMode.onchange=updateEffectiveMode;updateEffectiveMode();
+  const resetPlanForm=()=>{
+   form.reset();form.elements.change_source_id.value='';form.elements.apply_mode.value='immediate';
+   $('#feeStructureFormTitle').textContent='Create fee plan';
+   form.querySelector('[type="submit"]').textContent='Save fee plan';
+   $('#cancelFeePlanChange').hidden=true;
+   updateEffectiveMode();updateScopeFields();
+  };
+  $('#cancelFeePlanChange').onclick=resetPlanForm;
+  panel.querySelectorAll('[data-change-fee]').forEach(button=>button.onclick=()=>{
+   const old=visible.find(x=>x.id===button.dataset.changeFee);if(!old)return;
+   resetPlanForm();
+   form.elements.change_source_id.value=old.id;
+   form.elements.pricing_scope.value=old.pricing_scope||'class';
+   form.elements.class_names.value=old.pricing_scope==='class'?old.class_name:'';
+   
+   form.elements.target_student_id.value=old.target_student_id||'';
+   form.elements.fee_type.value=old.fee_type;
+   form.elements.amount.value=old.amount;
+   form.elements.billing_frequency.value=old.billing_frequency;
+   form.elements.academic_session.value=old.academic_session||'';
+   form.elements.first_payment_timing.value=old.first_payment_timing||'after_first_cycle';
+   form.elements.due_day.value=old.due_day||'';
+   form.elements.late_fee_amount.value=old.late_fee_amount||0;
+   form.elements.discount_type.value=old.discount_type||'none';
+   form.elements.discount_value.value=old.discount_value||0;
+   form.elements.is_admission_free.checked=!!old.is_admission_free;
+   form.elements.effective_until.value=old.effective_until||'';
+   form.elements.notes.value=old.notes||'';
+   if(profile.role==='super_admin'&&schoolSelect){schoolSelect.value=old.school_id;selectedSchoolId=old.school_id;selectedType=schools.find(x=>x.id===old.school_id)?.institution_type||'school';updateTargetLabels();refreshStudentOptions();}
+   scopeSelect.value=old.pricing_scope||'class';updateScopeFields();
+   applyMode.value='immediate';updateEffectiveMode();
+   $('#feeStructureFormTitle').textContent='Create new version · '+old.fee_type;
+   form.querySelector('[type="submit"]').textContent='Save new version';
+   $('#cancelFeePlanChange').hidden=false;
+   form.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const d=Object.fromEntries(new FormData(form));
+   const scope=d.pricing_scope,amount=Number(d.amount),discount=Number(d.discount_value||0),late=Number(d.late_fee_amount||0);
+   const targetStudent=scope==='student'?students.find(x=>x.id===d.target_student_id):null;
+   let targets=[];
+   if(scope==='class')targets=[...new Set(String(d.class_names||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+   else if(scope==='all_classes')targets=['*'];
+   else if(targetStudent)targets=[targetStudent.class_name||'Unassigned'];
+   if(!d.school_id||!targets.length||!String(d.fee_type||'').trim()||!Number.isFinite(amount)||amount<0||!Number.isFinite(discount)||discount<0||!Number.isFinite(late)||late<0){
+    appMessage('Complete the fee plan details with valid non-negative amounts.','error');return;
+   }
+   if(scope==='student'&&!targetStudent){appMessage('Choose a valid student from this institution.','error');return;}
+   if(scope==='class'&&targets.some(x=>x.length>80)){appMessage('Class names must be 80 characters or fewer.','error');return;}
+   if(d.discount_type==='percent'&&discount>100){appMessage('Percentage discount cannot exceed 100%.','error');return;}
+   if(d.discount_type==='fixed'&&discount>amount){appMessage('Fixed discount cannot exceed the fee amount.','error');return;}
+   if(d.apply_mode==='next_session'&&(!d.academic_session.trim()||d.effective_from<=today())){appMessage('For next-session changes, enter an academic session and a future effective date.','error');return;}
+   if(d.effective_until&&d.effective_until<d.effective_from){appMessage('Effective-until date cannot be earlier than the start date.','error');return;}
+   if(d.is_admission_free==='true'&&!/admission/i.test(d.fee_type)){appMessage('Free admission offer can only be applied to an Admission Fee plan.','error');return;}
+   const targetSchoolId=profile.role==='super_admin'?d.school_id:schoolId;
+   if(profile.role==='super_admin'&&targetStudent&&targetStudent.school_id!==targetSchoolId){appMessage('Selected student does not belong to the selected institution.','error');return;}
+   const submit=form.querySelector('[type="submit"]');submit.disabled=true;
+   const rows=targets.map(class_name=>({
+    school_id:targetSchoolId,class_name,pricing_scope:scope,
+    
+    target_student_id:scope==='student'?targetStudent.id:null,
+    fee_type:String(d.fee_type).trim(),amount,billing_frequency:d.billing_frequency,
+    academic_session:d.academic_session||null,due_day:d.due_day?Number(d.due_day):null,
+    first_payment_timing:d.first_payment_timing||'after_first_cycle',
+    late_fee_amount:late,discount_type:d.discount_type||'none',discount_value:discount,
+    is_admission_free:d.is_admission_free==='true',
+    effective_from:d.apply_mode==='immediate'?today():d.effective_from,
+    effective_until:d.effective_until||null,notes:d.notes||null,created_by:user.id,is_active:true
+   }));
+   try{
+    const {data:created,error}=await client.from('fee_structures').insert(rows).select('id');
+    if(error)throw error;
+    const sourceId=d.change_source_id;
+    if(sourceId){
+     const {error:updateError}=await client.from('fee_structures').update({is_active:false}).eq('id',sourceId).eq('school_id',targetSchoolId);
+     if(updateError){await client.from('fee_structures').delete().in('id',(created||[]).map(x=>x.id));throw updateError;}
+    }
+    appMessage(sourceId?'New fee plan version saved. Previously generated dues and receipts were not changed.':'Fee plan saved successfully.','success');
+    await renderFeeStructures(panel);
+   }catch(err){appMessage(friendlyError(err),'error');submit.disabled=false;}
+  };
   const generate=$('#generateClassFees');
-  const updateGenerateCycleFields=()=>{const selected=visible.find(x=>x.id===generate.elements.fee_structure_id.value);const monthly=selected?.billing_frequency==='monthly';const dueField=$('#generateFeeDueDateField');const dueInput=generate.elements.due_date;if(dueField)dueField.hidden=!!monthly;if(dueInput)dueInput.required=!monthly;const help=$('#generateFeeCycleHelp');if(help)help.textContent=monthly?'Each active student gets a due date on their admission-day anniversary. First fee timing: '+(selected.first_payment_timing==='on_admission'?'on admission':'after the first full cycle')+'.':'For this billing frequency, the School Admin chooses one due date for the selected billing period.';};
+  const updateGenerateCycleFields=()=>{
+   const selected=activeStructures.find(x=>x.id===generate.elements.fee_structure_id.value);
+   const monthly=selected?.billing_frequency==='monthly';
+   const dueField=$('#generateFeeDueDateField'),dueInput=generate.elements.due_date;
+   if(dueField)dueField.hidden=!!monthly;if(dueInput)dueInput.required=!monthly;
+   const help=$('#generateFeeCycleHelp'),periodInput=$('#feeBillingPeriod');
+   if(periodInput){periodInput.type=monthly?'month':'text';periodInput.placeholder=monthly?'':'e.g. 2026-Q1, 2026-27, Admission 2026';periodInput.value='';}
+   if(help)help.textContent=monthly?'Monthly due dates use the configured day, or each student’s admission date. First fee: '+(selected.first_payment_timing==='on_admission'?'from admission date':'after the first full cycle')+'.':'Enter a clear billing period label and choose the due date for this non-monthly fee.';
+  };
   generate.elements.fee_structure_id.addEventListener('change',updateGenerateCycleFields);updateGenerateCycleFields();
-  generate.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(generate)),submit=generate.querySelector('[type="submit"]');submit.disabled=true;try{const {data,error}=await client.rpc('generate_fees_from_structure',{p_fee_structure_id:d.fee_structure_id,p_period:d.period.trim(),p_due_date:d.due_date||null});if(error)throw error;appMessage(String(data)+' student fee record(s) generated. Duplicate records were skipped.','success');await renderFeeStructures(panel);}catch(err){appMessage(friendlyError(err),'error');submit.disabled=false;}};
+  generate.onsubmit=async e=>{
+   e.preventDefault();const d=Object.fromEntries(new FormData(generate)),submit=generate.querySelector('[type="submit"]');submit.disabled=true;
+   try{
+    const {data,error}=await client.rpc('generate_fees_from_structure',{p_fee_structure_id:d.fee_structure_id,p_period:d.period.trim(),p_due_date:d.due_date||null});
+    if(error)throw error;
+    appMessage(String(data)+' student fee record(s) generated. Existing student dues were preserved and duplicate fee records were skipped.','success');
+    await renderFeeStructures(panel);
+   }catch(err){appMessage(friendlyError(err),'error');submit.disabled=false;}
+  };
+  const historyResult=await client.from('fee_structure_change_history').select('id,school_id,fee_structure_id,action,old_data,new_data,changed_at').order('changed_at',{ascending:false}).limit(100);
+  if(historyResult.error)throw historyResult.error;
+  const history=(historyResult.data||[]).filter(x=>profile.role==='super_admin'||x.school_id===schoolId);
+  const historyBox=$('#feeStructureHistory');
+  historyBox.innerHTML=history.length?'<div class="table-wrap"><table><thead><tr><th>Change</th><th>Fee plan</th><th>Previous amount</th><th>New amount</th><th>Date</th></tr></thead><tbody>'+history.map(h=>{
+   const oldData=h.old_data||{},newData=h.new_data||{},label=newData.fee_type||oldData.fee_type||'Fee plan';
+   return '<tr><td>'+esc(h.action)+'</td><td>'+esc(label)+' · '+esc(newData.class_name||oldData.class_name||'')+'</td><td>'+(oldData.amount===undefined?'—':'₹'+Number(oldData.amount).toFixed(2))+'</td><td>'+(newData.amount===undefined?'—':'₹'+Number(newData.amount).toFixed(2))+'</td><td>'+esc(new Date(h.changed_at).toLocaleString())+'</td></tr>';
+  }).join('')+'</tbody></table></div>':'<div class="empty">No fee plan changes recorded yet.</div>';
  }
+
  async function renderSchools(panel){
   if(profile.role!=='super_admin')throw new Error('Only Super Admin can view all schools.');
   const {data:schools,error}=await client.from('schools').select('id,name,school_code,city,district,state,contact_email,phone,approval_status,created_at').order('created_at',{ascending:false}).limit(500);if(error)throw error;
