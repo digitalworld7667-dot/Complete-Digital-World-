@@ -358,7 +358,7 @@ async function renderPaymentSettings(panel){
    const sr=await client.from('schools').select('id,name,institution_type').order('name').limit(500);
    if(sr.error)throw sr.error;schools=sr.data||[];
   }
-  let studentQuery=client.from('students').select('id,school_id,student_name,class_name').order('student_name').limit(5000);
+  let studentQuery=client.from('students').select('id,school_id,student_name,class_name,student_status').order('student_name').limit(5000);
   if(schoolId)studentQuery=studentQuery.eq('school_id',schoolId);
   const [structureResult,studentResult]=await Promise.all([
    client.from('fee_structures').select('id,school_id,class_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at').order('created_at',{ascending:false}).limit(1000),
@@ -376,7 +376,7 @@ async function renderPaymentSettings(panel){
   const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
   const targetLabel=()=>typeLabel(selectedType);
   const schoolOptions=profile.role==='super_admin'?'<label>Institution<select name="school_id" id="feeStructureSchool" required><option value="">Select institution</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'<input type="hidden" name="school_id" value="'+esc(schoolId||'')+'">';
-  const studentOptions=()=>students.filter(x=>!selectedSchoolId||x.school_id===selectedSchoolId).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+'</option>').join('');
+  const studentOptions=()=>students.filter(x=>x.student_status==='active'&&(!selectedSchoolId||x.school_id===selectedSchoolId)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+'</option>').join('');
   const activeStructures=visible.filter(x=>x.is_active);
   const structureOptions=()=>activeStructures.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name)+' · '+esc(x.fee_type)+' · ₹'+esc(x.amount)+' / '+esc(x.billing_frequency)+'</option>').join('');
   const updateTargetLabels=()=>{
