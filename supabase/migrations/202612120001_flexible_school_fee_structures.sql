@@ -2,7 +2,6 @@
 alter table public.fee_structures
   add column if not exists pricing_scope text not null default 'class',
   add column if not exists target_student_id uuid references public.students(id) on delete cascade,
-  add column if not exists section_name text,
   add column if not exists effective_from date not null default current_date,
   add column if not exists effective_until date,
   add column if not exists discount_type text not null default 'none',
@@ -184,7 +183,7 @@ begin
           extract(year from v_period_start)::integer,
           extract(month from v_period_start)::integer,
           least(
-            coalesce(v_structure.due_day, extract(day from s.admission_date)::integer, 1),
+            coalesce(v_structure.due_day, 1),
             extract(day from (date_trunc('month', v_period_start) + interval '1 month - 1 day'))::integer
           )
         )
@@ -211,11 +210,10 @@ begin
     nullif(v_structure.notes, '')
   from public.students s
   where s.school_id = v_structure.school_id
-    and coalesce(s.student_status, 'active') = 'active'
     and (
       v_structure.pricing_scope = 'all_classes'
       or (v_structure.pricing_scope = 'class' and s.class_name = v_structure.class_name
-          and (v_structure.section_name is null or v_structure.section_name = '' or s.section = v_structure.section_name))
+          )
       or (v_structure.pricing_scope = 'student' and s.id = v_structure.target_student_id)
     )
     and not exists (
