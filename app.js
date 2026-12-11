@@ -494,6 +494,7 @@ async function renderPaymentSettings(panel){
    if(scope==='class'&&targets.some(x=>x.length>80)){appMessage('Class names must be 80 characters or fewer.','error');return;}
    if(d.discount_type==='percent'&&discount>100){appMessage('Percentage discount cannot exceed 100%.','error');return;}
    if(d.discount_type==='fixed'&&discount>amount){appMessage('Fixed discount cannot exceed the fee amount.','error');return;}
+   if(d.apply_mode==='next_session'&&(!d.academic_session.trim()||d.effective_from<=today())){appMessage('For next-session changes, enter an academic session and a future effective date.','error');return;}
    if(d.effective_until&&d.effective_until<d.effective_from){appMessage('Effective-until date cannot be earlier than the start date.','error');return;}
    if(d.is_admission_free==='true'&&!/admission/i.test(d.fee_type)){appMessage('Free admission offer can only be applied to an Admission Fee plan.','error');return;}
    const targetSchoolId=profile.role==='super_admin'?d.school_id:schoolId;
