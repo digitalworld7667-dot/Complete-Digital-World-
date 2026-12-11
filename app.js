@@ -410,7 +410,7 @@ async function renderPaymentSettings(panel){
    '<div class="wide"><button class="primary" type="submit">Save fee plan</button> <button class="outline" type="button" id="cancelFeePlanChange" hidden>Cancel change</button><p class="muted small">Changing a plan creates a new version. The old plan is deactivated only after the new version is saved.</p></div></form></section>'+
    '<section class="card"><h3>Generate student dues</h3><p class="muted small">Creates fee records from an active plan. Monthly due dates use the configured due day, or day 1 when no due day is set. Existing fees for the same student, fee type and period are skipped.</p><form id="generateClassFees" class="form-grid">'+
    '<label class="wide">Active fee plan<select name="fee_structure_id" required><option value="">Select fee plan</option>'+structureOptions()+'</select></label>'+
-   '<label>Billing period<input name="period" type="month" required></label>'+
+   '<label>Billing period<input name="period" id="feeBillingPeriod" type="month" required></label>'+
    '<label id="generateFeeDueDateField">Due date (required for non-monthly fees)<input name="due_date" type="date"></label>'+
    '<p class="muted small wide" id="generateFeeCycleHelp">Choose a fee plan and billing period.</p><div class="wide"><button class="primary" type="submit" '+(structureOptions()?'':'disabled')+'>Generate student dues</button></div></form></section>'+
    '<h3>Saved fee plans</h3>'+(visible.length?'<div class="table-wrap"><table><thead><tr><th>Applies to</th><th>Fee type</th><th>Amount</th><th>Frequency</th><th>Discount / Offer</th><th>Effective from</th><th>Session</th><th>Status</th><th>Action</th></tr></thead><tbody>'+visible.map(x=>'<tr><td>'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name)+'</td><td>'+esc(x.fee_type)+'</td><td>₹'+Number(x.amount).toFixed(2)+'</td><td>'+esc(x.billing_frequency)+'</td><td>'+(x.is_admission_free?'Free admission':x.discount_type==='percent'?Number(x.discount_value)+'%':x.discount_type==='fixed'?'₹'+Number(x.discount_value):'—')+'</td><td>'+esc(x.effective_from||'—')+'</td><td>'+esc(x.academic_session||'—')+'</td><td>'+(x.is_active?'Active':'Inactive')+'</td><td>'+(x.is_active?'<button type="button" class="outline small" data-change-fee="'+esc(x.id)+'">Change</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No fee plans created yet. Add your school’s first fee plan above.</div>')+
@@ -532,8 +532,9 @@ async function renderPaymentSettings(panel){
    const monthly=selected?.billing_frequency==='monthly';
    const dueField=$('#generateFeeDueDateField'),dueInput=generate.elements.due_date;
    if(dueField)dueField.hidden=!!monthly;if(dueInput)dueInput.required=!monthly;
-   const help=$('#generateFeeCycleHelp');
-   if(help)help.textContent=monthly?'Monthly due dates use the configured day, or each student’s admission date. First fee: '+(selected.first_payment_timing==='on_admission'?'from admission date':'after the first full cycle')+'.':'Select a due date for this one-time or non-monthly billing period.';
+   const help=$('#generateFeeCycleHelp'),periodInput=$('#feeBillingPeriod');
+   if(periodInput){periodInput.type=monthly?'month':'text';periodInput.placeholder=monthly?'':'e.g. 2026-Q1, 2026-27, Admission 2026';periodInput.value='';}
+   if(help)help.textContent=monthly?'Monthly due dates use the configured day, or each student’s admission date. First fee: '+(selected.first_payment_timing==='on_admission'?'from admission date':'after the first full cycle')+'.':'Enter a clear billing period label and choose the due date for this non-monthly fee.';
   };
   generate.elements.fee_structure_id.addEventListener('change',updateGenerateCycleFields);updateGenerateCycleFields();
   generate.onsubmit=async e=>{
