@@ -22,7 +22,7 @@
  function displayRoleLabel(role){return role==='school_admin'&&profile?.school_id?institutionAdminLabel():(roleLabel[role]||role);}
  function displayTabLabel(item){const n=institutionNoun();if(n==='School')return item;if(item==='School Settings')return n+' Settings';if(item==='School Events')return n+' Events';return item;}
 
- const tableMap={Schools:['schools','id,name,institution_type,boards_supported,programs_offered,logo_url,created_at'],Students:['students','id,student_name,class_name,section,roll_number,admission_number,admission_date,guardian_contact,school_id,profile_id,student_status'],Teachers:['teachers','id,teacher_name,subject,school_id,profile_id'],Parents:['parents','id,parent_name,relationship,student_id,school_id,profile_id'],Attendance:['attendance','id,student_id,school_id,attendance_date,status,marked_by,created_at'],Marks:['marks','id,student_id,school_id,subject,exam_name,marks_obtained,maximum_marks,created_at'],Fees:['fees','id,student_id,school_id,fee_type,period,amount,due_date,status,notes,created_at'],'Fee Structures':['fee_structures','id,school_id,class_name,section_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at'],Notices:['notices','id,school_id,title,message,audience,class_name,publish_at,expires_at,created_at'],Homework:['homework','id,school_id,class_name,section,subject,title,description,due_date,assigned_by,created_at'],Buses:['buses','id,school_id,bus_number,vehicle_number,route_name,authorization_reference,driver_profile_id,created_at'], 'Bus Logs':['bus_logs','id,school_id,student_id,bus_id,event_type,event_time,recorded_by'], 'Teacher Attendance':['teacher_attendance','id,teacher_id,school_id,attendance_date,check_in_time,method,status'],'Fee Payments':['fee_payments','id,fee_id,student_id,school_id,amount_paid,payment_date,payment_method,receipt_number,received_by,transaction_reference'],'Homework Submissions':['homework_submissions','id,homework_id,student_id,school_id,submission_text,attachment_url,status,submitted_at,marks,teacher_feedback'],'Timetable':['timetable_entries','id,school_id,class_name,section,subject,teacher_id,weekday,period_number,start_time,end_time,room'],'School Events':['school_events','id,school_id,title,description,event_date,start_time,end_time,venue,audience,created_at']};
+ const tableMap={Schools:['schools','id,name,institution_type,boards_supported,programs_offered,logo_url,created_at'],Students:['students','id,student_name,class_name,section,roll_number,admission_number,admission_date,guardian_contact,school_id,profile_id,student_status'],Teachers:['teachers','id,teacher_name,subject,school_id,profile_id'],Parents:['parents','id,parent_name,relationship,student_id,school_id,profile_id'],Attendance:['attendance','id,student_id,school_id,attendance_date,status,marked_by,created_at'],Marks:['marks','id,student_id,school_id,subject,exam_name,marks_obtained,maximum_marks,created_at'],Fees:['fees','id,student_id,school_id,fee_type,period,amount,due_date,status,notes,created_at'],'Fee Structures':['fee_structures','id,school_id,class_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at'],Notices:['notices','id,school_id,title,message,audience,class_name,publish_at,expires_at,created_at'],Homework:['homework','id,school_id,class_name,section,subject,title,description,due_date,assigned_by,created_at'],Buses:['buses','id,school_id,bus_number,vehicle_number,route_name,authorization_reference,driver_profile_id,created_at'], 'Bus Logs':['bus_logs','id,school_id,student_id,bus_id,event_type,event_time,recorded_by'], 'Teacher Attendance':['teacher_attendance','id,teacher_id,school_id,attendance_date,check_in_time,method,status'],'Fee Payments':['fee_payments','id,fee_id,student_id,school_id,amount_paid,payment_date,payment_method,receipt_number,received_by,transaction_reference'],'Homework Submissions':['homework_submissions','id,homework_id,student_id,school_id,submission_text,attachment_url,status,submitted_at,marks,teacher_feedback'],'Timetable':['timetable_entries','id,school_id,class_name,section,subject,teacher_id,weekday,period_number,start_time,end_time,room'],'School Events':['school_events','id,school_id,title,description,event_date,start_time,end_time,venue,audience,created_at']};
  const roleTabs={super_admin:['Overview','Notifications','GPS Tracking','Subscription Payments','Platform Payment Settings','Subscription Management','Advertisement Management','Schools','School Requests','Registration Leads','Employee Management','Security Monitoring','Activity Logs','Financial History','Payment Settings','Students','Teachers','Parents','Attendance','Marks','Fees','Fee Structures','Notices','Homework','Buses','Bus Logs','Fee Payments','Homework Submissions','Timetable','School Events','Support Tickets','Accounts'],school_admin:['Overview','Notifications','GPS Tracking','Salary Management','Subscription','Activity Logs','Financial History','School Settings','Payment Settings','Students','Teachers','Parents','Attendance','Marks','Fees','Collect Fee','Fee Structures','Fee Payments','Notices','Homework','Homework Submissions','Timetable','School Events','Buses','Bus Logs','Teacher Attendance','Study Materials','Support Tickets','Accounts'],teacher:['Overview','Notifications','My Salary','Students','Attendance','Marks','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Support Tickets'],parent:['Overview','Notifications','GPS Tracking','Child','Child\'s Bus','Attendance','Marks','Fees','Fee Payments','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Bus Logs','Support Tickets'],student:['Overview','Notifications','My Bus','My Attendance','My Marks','Fees','Fee Payments','Notices','Homework','Homework Submissions','Study Materials','Timetable','School Events','Support Tickets'],bus_driver:['Overview','Notifications','My Bus','Bus Logs','Support Tickets']};
 
 
@@ -358,7 +358,7 @@ async function renderPaymentSettings(panel){
    const sr=await client.from('schools').select('id,name,institution_type').order('name').limit(500);
    if(sr.error)throw sr.error;schools=sr.data||[];
   }
-  let studentQuery=client.from('students').select('id,school_id,student_name,class_name,section,admission_date,student_status').order('student_name').limit(5000);
+  let studentQuery=client.from('students').select('id,school_id,student_name,class_name').order('student_name').limit(5000);
   if(schoolId)studentQuery=studentQuery.eq('school_id',schoolId);
   const [structureResult,studentResult]=await Promise.all([
    client.from('fee_structures').select('id,school_id,class_name,section_name,pricing_scope,target_student_id,fee_type,amount,billing_frequency,academic_session,due_day,first_payment_timing,late_fee_amount,discount_type,discount_value,is_admission_free,effective_from,effective_until,is_active,notes,created_at').order('created_at',{ascending:false}).limit(1000),
@@ -376,9 +376,9 @@ async function renderPaymentSettings(panel){
   const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
   const targetLabel=()=>typeLabel(selectedType);
   const schoolOptions=profile.role==='super_admin'?'<label>Institution<select name="school_id" id="feeStructureSchool" required><option value="">Select institution</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'<input type="hidden" name="school_id" value="'+esc(schoolId||'')+'">';
-  const studentOptions=()=>students.filter(x=>!selectedSchoolId||x.school_id===selectedSchoolId).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+' · '+esc(x.section||'')+'</option>').join('');
+  const studentOptions=()=>students.filter(x=>!selectedSchoolId||x.school_id===selectedSchoolId).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.student_name)+' · '+esc(x.class_name)+'</option>').join('');
   const activeStructures=visible.filter(x=>x.is_active);
-  const structureOptions=()=>activeStructures.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name+(x.section_name?' · '+x.section_name:''))+' · '+esc(x.fee_type)+' · ₹'+esc(x.amount)+' / '+esc(x.billing_frequency)+'</option>').join('');
+  const structureOptions=()=>activeStructures.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.pricing_scope==='all_classes'?'All classes':x.pricing_scope==='student'?(studentMap[x.target_student_id]?.student_name||'Individual student'):x.class_name)+' · '+esc(x.fee_type)+' · ₹'+esc(x.amount)+' / '+esc(x.billing_frequency)+'</option>').join('');
   const updateTargetLabels=()=>{
    const label=$('#feeTargetLabel'),input=$('#feeTargetValue'),head=$('#feeStructureTargetHead'),generateHead=$('#generateFeeTargetHead'),note=$('#feeTargetHelp');
    if(label)label.textContent=targetLabel();
@@ -392,7 +392,6 @@ async function renderPaymentSettings(panel){
    '<input type="hidden" name="change_source_id" value="">'+
    '<label>Fee applies to<select name="pricing_scope" id="feePricingScope"><option value="class">Selected class / section</option><option value="all_classes">Same fee for all classes</option><option value="student">One individual student</option></select></label>'+
    '<label class="wide" id="feeClassTargetsField"><span id="feeTargetLabel">Class</span><textarea id="feeTargetValue" name="class_names" rows="3" maxlength="1000" placeholder="Enter one class per line&#10;Class 1&#10;Class 2"></textarea><small class="muted">You can add multiple classes with the same fee. One plan is saved for each class.</small></label>'+
-   '<label id="feeSectionField">Section (optional)<input name="section_name" maxlength="40" placeholder="A, B, C"></label>'+
    '<label class="wide" id="feeIndividualStudentField" hidden>Choose student<select name="target_student_id" id="feeTargetStudent"><option value="">Select student</option>'+studentOptions()+'</select></label>'+
    '<label>Fee name / type<input name="fee_type" required maxlength="100" placeholder="Tuition Fee, Admission Fee, Transport Fee"></label>'+
    '<label>Amount (₹)<input name="amount" type="number" min="0" step="0.01" required></label>'+
@@ -420,11 +419,10 @@ async function renderPaymentSettings(panel){
   const schoolSelect=$('#feeStructureSchool');
   const scopeSelect=$('#feePricingScope');
   const form=$('#createFeeStructure');
-  const classField=$('#feeClassTargetsField'),sectionField=$('#feeSectionField'),studentField=$('#feeIndividualStudentField');
+  const classField=$('#feeClassTargetsField'),studentField=$('#feeIndividualStudentField');
   const updateScopeFields=()=>{
    const scope=scopeSelect.value;
    classField.hidden=scope!=='class';
-   sectionField.hidden=scope!=='class';
    studentField.hidden=scope!=='student';
    form.elements.class_names.required=scope==='class';
    form.elements.target_student_id.required=scope==='student';
@@ -460,7 +458,7 @@ async function renderPaymentSettings(panel){
    form.elements.change_source_id.value=old.id;
    form.elements.pricing_scope.value=old.pricing_scope||'class';
    form.elements.class_names.value=old.pricing_scope==='class'?old.class_name:'';
-   form.elements.section_name.value=old.section_name||'';
+   
    form.elements.target_student_id.value=old.target_student_id||'';
    form.elements.fee_type.value=old.fee_type;
    form.elements.amount.value=old.amount;
@@ -505,7 +503,7 @@ async function renderPaymentSettings(panel){
    const submit=form.querySelector('[type="submit"]');submit.disabled=true;
    const rows=targets.map(class_name=>({
     school_id:targetSchoolId,class_name,pricing_scope:scope,
-    section_name:scope==='class'?(d.section_name||null):null,
+    
     target_student_id:scope==='student'?targetStudent.id:null,
     fee_type:String(d.fee_type).trim(),amount,billing_frequency:d.billing_frequency,
     academic_session:d.academic_session||null,due_day:d.due_day?Number(d.due_day):null,
