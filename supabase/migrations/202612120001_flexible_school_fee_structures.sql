@@ -195,7 +195,22 @@ begin
         or (v_structure.discount_type = 'percent' and v_structure.discount_value = 100)
         or (v_structure.discount_type = 'fixed' and v_structure.discount_value >= v_structure.amount and v_structure.late_fee_amount = 0)
       then 'waived'
-      when coalesce(p_due_date, v_period_start) < current_date then 'overdue'
+      when (
+        case
+          when v_structure.billing_frequency = 'monthly' then coalesce(
+            p_due_date,
+            make_date(
+              extract(year from v_period_start)::integer,
+              extract(month from v_period_start)::integer,
+              least(
+                coalesce(v_structure.due_day, 1),
+                extract(day from (date_trunc('month', v_period_start) + interval '1 month - 1 day'))::integer
+              )
+            )
+          )
+          else p_due_date
+        end
+      ) < current_date then 'overdue'
       else 'pending'
     end,
     auth.uid(),
