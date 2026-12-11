@@ -175,4 +175,6 @@ set monthly_amount=case when plan is null then 0 else greatest(student_count*pri
 alter table public.school_subscriptions
   drop constraint if exists school_subscriptions_minimum_monthly_fee_nonnegative;
 alter table public.school_subscriptions
+  drop constraint if exists school_subscriptions_minimum_monthly_fee_fixed;
+alter table public.school_subscriptions
   add constraint school_subscriptions_minimum_monthly_fee_fixed check (minimum_monthly_fee=1500);
