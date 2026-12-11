@@ -606,13 +606,22 @@ export type Database = {
           class_name: string
           created_at: string
           created_by: string | null
+          discount_type: string
+          discount_value: number
           due_day: number | null
+          effective_from: string
+          effective_until: string | null
           fee_type: string
+          first_payment_timing: string
           id: string
           is_active: boolean
+          is_admission_free: boolean
           late_fee_amount: number
           notes: string | null
+          pricing_scope: string
           school_id: string
+          section_name: string | null
+          target_student_id: string | null
           updated_at: string
         }
         Insert: {
@@ -622,13 +631,22 @@ export type Database = {
           class_name: string
           created_at?: string
           created_by?: string | null
+          discount_type?: string
+          discount_value?: number
           due_day?: number | null
+          effective_from?: string
+          effective_until?: string | null
           fee_type: string
+          first_payment_timing?: string
           id?: string
           is_active?: boolean
+          is_admission_free?: boolean
           late_fee_amount?: number
           notes?: string | null
+          pricing_scope?: string
           school_id: string
+          section_name?: string | null
+          target_student_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -638,18 +656,89 @@ export type Database = {
           class_name?: string
           created_at?: string
           created_by?: string | null
+          discount_type?: string
+          discount_value?: number
           due_day?: number | null
+          effective_from?: string
+          effective_until?: string | null
           fee_type?: string
+          first_payment_timing?: string
           id?: string
           is_active?: boolean
+          is_admission_free?: boolean
           late_fee_amount?: number
           notes?: string | null
+          pricing_scope?: string
           school_id?: string
+          section_name?: string | null
+          target_student_id?: string | null
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "fee_structures_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structures_target_student_id_fkey"
+            columns: ["target_student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_structure_change_history: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string | null
+          fee_structure_id: string | null
+          id: string
+          new_data: Json | null
+          old_data: Json | null
+          school_id: string
+        }
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by?: string | null
+          fee_structure_id?: string | null
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          school_id: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string | null
+          fee_structure_id?: string | null
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_structure_change_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structure_change_history_fee_structure_id_fkey"
+            columns: ["fee_structure_id"]
+            isOneToOne: false
+            referencedRelation: "fee_structures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structure_change_history_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
