@@ -31,18 +31,60 @@ begin
     alter table public.fee_structures add constraint fee_structures_student_scope_check
       check ((pricing_scope = 'student' and target_student_id is not null) or (pricing_scope <> 'student' and target_student_id is null)) not valid;
   end if;
-end $$;
+  if not exists (select 1 from pg_constraint where conname='fee_structures_fixed_discount_check') then
+    alter table public.fee_structures add constraint fee_structures_fixed_discount_check
+      check (discount_type <> 'fixed' or discount_value <= amount) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname='fee_structures_admission_free_check') then
+    alter table public.fee_structures add constraint fee_structures_admission_free_check
+      check (not is_admission_free or fee_type ilike '%admission%') not valid;
+  end if;
+end $;
 
 alter table public.fee_structures validate constraint fee_structures_pricing_scope_check;
 alter table public.fee_structures validate constraint fee_structures_discount_type_check;
 alter table public.fee_structures validate constraint fee_structures_discount_value_check;
 alter table public.fee_structures validate constraint fee_structures_effective_dates_check;
 alter table public.fee_structures validate constraint fee_structures_student_scope_check;
+alter table public.fee_structures validate constraint fee_structures_fixed_discount_check;
+alter table public.fee_structures validate constraint fee_structures_admission_free_check;
 
 create index if not exists fee_structures_school_scope_active_idx
   on public.fee_structures (school_id, pricing_scope, is_active, effective_from);
 create index if not exists fee_structures_target_student_idx
   on public.fee_structures (target_student_id) where target_student_id is not null;
+
+create or replace function public.validate_fee_structure_target()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_student_school uuid;
+begin
+  if new.pricing_scope = 'all_classes' then
+    new.class_name := '*';
+    new.target_student_id := null;
+  elsif new.pricing_scope = 'student' then
+    select s.school_id into v_student_school
+    from public.students s
+    where s.id = new.target_student_id;
+    if v_student_school is null or v_student_school <> new.school_id then
+      raise exception 'The selected student must belong to the same institution as this fee plan';
+    end if;
+  else
+    new.target_student_id := null;
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists fee_structure_target_school_guard on public.fee_structures;
+create trigger fee_structure_target_school_guard
+before insert or update of school_id, pricing_scope, target_student_id, class_name
+on public.fee_structures
+for each row execute function public.validate_fee_structure_target();
 
 alter table public.fee_structures enable row level security;
 grant select, insert, update, delete on public.fee_structures to authenticated;
