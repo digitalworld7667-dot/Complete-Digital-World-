@@ -1,9 +1,9 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v58";
+const CACHE_NAME = "ms-digital-tech-pwa-v52";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/styles.css?v=20261210-captcha-cachefix2",
-  "/app.js?v=20261212-session-restore3",
+  "/app.js?v=20261212-boot-failsafe2",
   "/favicon.svg?v=20261126-1",
   "/app-icon.svg",
   "/manifest.webmanifest"
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(new Request(request, { cache: "no-store" }));
+        const fresh = await fetch(request);
         const cache = await caches.open(CACHE_NAME);
         cache.put("/", fresh.clone());
         return fresh;
