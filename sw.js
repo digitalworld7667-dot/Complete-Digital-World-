@@ -1,4 +1,4 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v53";
+const CACHE_NAME = "ms-digital-tech-pwa-v54";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(request);
+        const fresh = await fetch(new Request(request, { cache: "no-store" }));
         const cache = await caches.open(CACHE_NAME);
         cache.put("/", fresh.clone());
         return fresh;
