@@ -1,4 +1,4 @@
-const CACHE_NAME = "ms-digital-tech-pwa-v49";
+const CACHE_NAME = "ms-digital-tech-pwa-v50";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -46,7 +46,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (/.(?:js|css|svg|webmanifest)$/.test(url.pathname)) {
+  if (/\.(?:js|css|svg|webmanifest)$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
