@@ -5362,3 +5362,83 @@ input,select,textarea,button,a{
     min-width:38px !important;
   }
 }
+
+
+/* Match the authenticated top header and bottom navigation as one shell. */
+#appView:not([hidden]) ~ .primary-app-nav,
+body:has(#appView:not([hidden])) > header.top,
+body:has(#appView:not([hidden])) #primaryAppNav {
+  background:linear-gradient(180deg,#211d17 0%,#15130f 100%) !important;
+  color:#f0d99f !important;
+  border-color:#b99550 !important;
+  box-shadow:0 4px 16px rgba(0,0,0,.12) !important;
+}
+body:has(#appView:not([hidden])) > header.top {
+  min-height:64px !important;
+  height:64px !important;
+  border-bottom:1px solid #b99550 !important;
+  padding-left:clamp(16px,5vw,64px) !important;
+  padding-right:clamp(16px,5vw,64px) !important;
+}
+body:has(#appView:not([hidden])) > header.top .brand,
+body:has(#appView:not([hidden])) > header.top .brand b,
+body:has(#appView:not([hidden])) > header.top .brand span,
+body:has(#appView:not([hidden])) > header.top .brand small,
+body:has(#appView:not([hidden])) > header.top .top-user {
+  color:#f0d99f !important;
+  -webkit-text-fill-color:#f0d99f !important;
+}
+body:has(#appView:not([hidden])) > header.top .brand small,
+body:has(#appView:not([hidden])) > header.top .top-user {
+  color:#d8c9a7 !important;
+  -webkit-text-fill-color:#d8c9a7 !important;
+}
+body:has(#appView:not([hidden])) > header.top .logo {
+  border:1px solid #d6b568 !important;
+  box-shadow:0 3px 12px rgba(0,0,0,.25) !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav {
+  min-height:64px !important;
+  padding:8px 18px !important;
+  border-top:1px solid #b99550 !important;
+  border-bottom:0 !important;
+  border-radius:0 !important;
+  box-shadow:0 -4px 16px rgba(0,0,0,.12) !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item {
+  color:#f0d99f !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item:hover {
+  color:#fff1c9 !important;
+  background:rgba(214,181,104,.12) !important;
+  border-color:rgba(214,181,104,.45) !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
+  color:#17130d !important;
+  background:linear-gradient(135deg,#f0d99f,#b99550) !important;
+  border-color:#e5c77d !important;
+  box-shadow:0 3px 12px rgba(185,149,80,.22) !important;
+}
+@media(max-width:760px) {
+  body:has(#appView:not([hidden])) > header.top {
+    height:58px !important;
+    min-height:58px !important;
+    padding:0 10px !important;
+  }
+  body:has(#appView:not([hidden])) #primaryAppNav {
+    min-height:64px !important;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom)) !important;
+    border-top:1px solid #b99550 !important;
+    border-radius:0 !important;
+  }
+  body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item {
+    color:#f0d99f !important;
+    border-radius:10px !important;
+  }
+  body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
+    color:#17130d !important;
+    background:linear-gradient(135deg,#f0d99f,#b99550) !important;
+  }
+}
