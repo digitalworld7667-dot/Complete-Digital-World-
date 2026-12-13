@@ -3405,3 +3405,6 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .event-calendar-legend{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:#81748f;font-size:11px}
 .event-calendar-legend i{width:7px;height:7px;border-radius:50%;background:#c99b42}
 @media(max-width:760px){.event-calendar{padding:13px!important}.event-calendar-day,.event-calendar-empty{min-height:36px}.event-calendar-weekdays,.event-calendar-grid{gap:4px}.event-calendar-day{font-size:12px}}
+
+/* Use the shared Home / Messages / Calendar / Profile app navigation instead of a second role-specific dock. */
+#appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav{display:none!important}
