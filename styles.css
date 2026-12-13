@@ -5327,3 +5327,38 @@ input,select,textarea,button,a{
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+
+
+/* Brand mark visibility: use the real MS Digital Tech favicon artwork. */
+.brand .logo,
+.site-nav .brand .logo,
+.top .brand .logo,
+.landing-footer .brand .logo {
+  display:block !important;
+  flex:0 0 46px !important;
+  width:46px !important;
+  height:46px !important;
+  min-width:46px !important;
+  padding:0 !important;
+  object-fit:cover !important;
+  object-position:center !important;
+  border:1px solid #b99550 !important;
+  border-radius:12px !important;
+  background:#111d30 !important;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  box-shadow:0 4px 14px rgba(0,0,0,.18) !important;
+}
+.site-nav .brand .logo,
+.landing-footer .brand .logo {
+  flex-basis:46px !important;
+}
+@media(max-width:650px) {
+  .site-nav .brand .logo,
+  .landing-footer .brand .logo {
+    flex-basis:38px !important;
+    width:38px !important;
+    height:38px !important;
+    min-width:38px !important;
+  }
+}
