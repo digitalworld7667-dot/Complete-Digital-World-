@@ -3956,3 +3956,75 @@ input,select,textarea,button,a{
  #appView:not([hidden]) .premium-stat-card strong{font-size:23px!important}
  #appView:not([hidden]) .premium-dashboard-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* FIX 2026-12-13: keep the desktop admin page fixed; scroll only feature panes.
+   This intentionally overrides the legacy CLEAN ADMIN WORKSPACE overflow reset. */
+@media (min-width: 761px) {
+  html:has(#appView:not([hidden])),
+  body:has(#appView:not([hidden])) {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  body:has(#appView:not([hidden])) {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap {
+    position: fixed !important;
+    inset: 0 0 64px 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 18px 24px 12px !important;
+    overflow: hidden !important;
+  }
+  #appView:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  #appView:not([hidden]) .welcome {
+    flex: 0 0 auto !important;
+    margin: 0 0 14px !important;
+  }
+  #appView:not([hidden]) .dashboard-shell {
+    display: grid !important;
+    grid-template-columns: 235px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+  #appView:not([hidden]) .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+  #appView:not([hidden]) #panel {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
