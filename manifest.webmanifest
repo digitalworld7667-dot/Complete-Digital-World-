@@ -7,7 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "display_override": [
-    "standalone"
+    "standalone",
+    "minimal-ui"
   ],
   "orientation": "any",
   "background_color": "#101d31",
@@ -22,13 +23,6 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Open login",
-      "short_name": "Login",
-      "url": "/"
     }
   ]
 }
