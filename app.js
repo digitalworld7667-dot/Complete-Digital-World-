@@ -189,7 +189,7 @@ let authMessageTimer=null,appMessageTimer=null;function showTimedMessage(el,text
   primarySection=section;syncPrimaryNav(section);
   const featureBack=$('#primaryFeatureBack');if(featureBack)featureBack.hidden=true;
   if(section==='home'){$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;$('#primaryAppNav').hidden=false;window.scrollTo(0,0);return;}
-  $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;
+  $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;setupMobileAppShell();
   if(section==='profile'){renderProfileHub();return;}
   const tab=section==='messages'?'Notifications':'School Events';
   if(!authorizedTabs.includes(tab)){
