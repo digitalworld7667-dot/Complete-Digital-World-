@@ -2,8 +2,8 @@
   "name": "MS Digital Tech | Education Platform",
   "short_name": "MS Digital",
   "description": "A connected education platform for schools, colleges, coaching centres, students, parents, teachers and transport teams.",
-  "id": "/?app=1",
-  "start_url": "/?app=1",
+  "id": "/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": [
@@ -24,14 +24,11 @@
       "purpose": "any maskable"
     }
   ],
-  "launch_handler": {
-    "client_mode": "navigate-existing"
-  },
   "shortcuts": [
     {
       "name": "Open login",
       "short_name": "Login",
-      "url": "/?app=1"
+      "url": "/"
     }
   ]
 }
