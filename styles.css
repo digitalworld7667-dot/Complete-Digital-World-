@@ -5648,169 +5648,39 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
 }
 
 
-/* FULL BLACK + GOLD ADMIN WORKSPACE SURFACES.
-   Shared #appView selectors apply consistently to Super Admin, School,
-   College, Coaching, Teacher, Student, Parent and Bus Driver. */
-#appView:not([hidden]) .dashboard-shell {
-  background:#fff !important;
-}
-#appView:not([hidden]) .sidebar {
-  background:linear-gradient(160deg,#211d17 0%,#15130f 100%) !important;
-  border:1px solid #b99550 !important;
-  border-radius:16px !important;
-  box-shadow:0 10px 26px rgba(20,16,10,.14) !important;
-  color:#e8cd8c !important;
-}
-#appView:not([hidden]) .sidebar .nav {
-  background:transparent !important;
-}
+
+
+/* Restore original admin panel and card backgrounds; apply gold to text only. */
 #appView:not([hidden]) .sidebar .nav button,
 #appView:not([hidden]) .sidebar .nav a,
-#appView:not([hidden]) .sidebar .nav [role="button"] {
-  color:#e8cd8c !important;
-  background:linear-gradient(145deg,#30291e,#1b1813) !important;
-  border:1px solid rgba(185,149,80,.48) !important;
-  border-radius:10px !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
+#appView:not([hidden]) .sidebar .nav [role="button"],
 #appView:not([hidden]) .sidebar .nav button *,
 #appView:not([hidden]) .sidebar .nav a *,
-#appView:not([hidden]) .sidebar .nav [role="button"] * {
-  color:inherit !important;
-}
-#appView:not([hidden]) .sidebar .nav button.active,
-#appView:not([hidden]) .sidebar .nav a.active,
-#appView:not([hidden]) .sidebar .nav [aria-current="page"] {
-  color:#17130d !important;
-  background:linear-gradient(135deg,#f0d99f,#b99550) !important;
-  border-color:#f0d99f !important;
-  box-shadow:0 4px 14px rgba(185,149,80,.2) !important;
-}
-#appView:not([hidden]) .sidebar .nav button.active *,
-#appView:not([hidden]) .sidebar .nav a.active *,
-#appView:not([hidden]) .sidebar .nav [aria-current="page"] * {
-  color:#17130d !important;
-}
-#appView:not([hidden]) .sidebar .nav button:hover,
-#appView:not([hidden]) .sidebar .nav a:hover,
-#appView:not([hidden]) .sidebar .nav [role="button"]:hover {
-  color:#fff0c5 !important;
-  border-color:#e1c17a !important;
-  background:linear-gradient(145deg,#403522,#282116) !important;
-}
-/* Main workspace canvas and every dashboard tile/card/panel. */
-#appView:not([hidden]) #panel {
-  background:linear-gradient(160deg,#211d17 0%,#15130f 100%) !important;
-  color:#eee4ce !important;
-  border:1px solid #b99550 !important;
-  border-radius:16px !important;
-  box-shadow:0 10px 28px rgba(20,16,10,.12) !important;
-}
-#appView:not([hidden]) #panel .card,
-#appView:not([hidden]) #panel article,
-#appView:not([hidden]) #panel [class*="card"],
-#appView:not([hidden]) #panel [class*="stat"],
-#appView:not([hidden]) #panel [class*="metric"],
-#appView:not([hidden]) #panel [class*="summary"],
-#appView:not([hidden]) #panel [class*="widget"],
-#appView:not([hidden]) #panel [class*="overview"],
-#appView:not([hidden]) #panel [class*="distribution"],
-#appView:not([hidden]) #panel [class*="chart"],
-#appView:not([hidden]) #panel [class*="table-wrap"],
-#appView:not([hidden]) #panel [class*="table-container"] {
-  color:#eee4ce !important;
-  background:linear-gradient(145deg,#30291e 0%,#1b1813 62%,#292218 100%) !important;
-  border-color:#a98745 !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 6px 18px rgba(0,0,0,.12) !important;
-}
+#appView:not([hidden]) .sidebar .nav [role="button"] *,
 #appView:not([hidden]) #panel h1,
 #appView:not([hidden]) #panel h2,
 #appView:not([hidden]) #panel h3,
 #appView:not([hidden]) #panel h4,
 #appView:not([hidden]) #panel h5,
-#appView:not([hidden]) #panel legend,
 #appView:not([hidden]) #panel strong,
 #appView:not([hidden]) #panel b,
-#appView:not([hidden]) #panel th {
-  color:#e8c77e !important;
-  -webkit-text-fill-color:#e8c77e !important;
-}
 #appView:not([hidden]) #panel p,
 #appView:not([hidden]) #panel label,
 #appView:not([hidden]) #panel li,
 #appView:not([hidden]) #panel td,
+#appView:not([hidden]) #panel th,
 #appView:not([hidden]) #panel span,
 #appView:not([hidden]) #panel small,
+#appView:not([hidden]) #panel legend,
+#appView:not([hidden]) #panel a,
 #appView:not([hidden]) #panel .muted,
 #appView:not([hidden]) #panel .subtle {
-  color:#e5dcc9 !important;
-  -webkit-text-fill-color:#e5dcc9 !important;
-}
-#appView:not([hidden]) #panel .eyebrow,
-#appView:not([hidden]) #panel .section-kicker,
-#appView:not([hidden]) #panel .label,
-#appView:not([hidden]) #panel .stat-label,
-#appView:not([hidden]) #panel .card-label {
-  color:#c5a15b !important;
-  -webkit-text-fill-color:#c5a15b !important;
-}
-#appView:not([hidden]) #panel a,
-#appView:not([hidden]) #panel .text-link {
-  color:#e8c77e !important;
-}
-#appView:not([hidden]) #panel table {
-  color:#eee4ce !important;
-  background:#1b1813 !important;
-  border-color:#a98745 !important;
-}
-#appView:not([hidden]) #panel thead,
-#appView:not([hidden]) #panel thead tr {
-  background:#3a3020 !important;
-}
-#appView:not([hidden]) #panel tbody tr {
-  background:#211d17 !important;
-  border-color:rgba(185,149,80,.32) !important;
-}
-#appView:not([hidden]) #panel tbody tr:nth-child(even) {
-  background:#292319 !important;
+  color:#a77b2d !important;
+  -webkit-text-fill-color:#a77b2d !important;
 }
 #appView:not([hidden]) #panel input,
 #appView:not([hidden]) #panel select,
 #appView:not([hidden]) #panel textarea {
   color:#211d16 !important;
-  background:#fffdf8 !important;
-  border-color:#c5a15b !important;
-}
-#appView:not([hidden]) #panel input::placeholder,
-#appView:not([hidden]) #panel textarea::placeholder {
-  color:#8b806c !important;
-}
-#appView:not([hidden]) #panel button:not(.primary):not(.danger):not(.success) {
-  color:#e8c77e !important;
-  background:linear-gradient(145deg,#30291e,#1b1813) !important;
-  border:1px solid #a98745 !important;
-}
-#appView:not([hidden]) #panel button.primary,
-#appView:not([hidden]) #panel .primary {
-  color:#19150f !important;
-  background:linear-gradient(135deg,#f0d99f,#b99550) !important;
-  border:1px solid #e8c77e !important;
-}
-#appView:not([hidden]) #panel button.danger,
-#appView:not([hidden]) #panel .danger {
-  color:#fff !important;
-  background:#8e3028 !important;
-  border-color:#c65b50 !important;
-}
-#appView:not([hidden]) .sidebar,
-#appView:not([hidden]) #panel {
-  scrollbar-color:#c5a15b #211d17 !important;
-}
-@media(max-width:760px) {
-  #appView:not([hidden]) .sidebar {
-    background:linear-gradient(160deg,#211d17,#15130f) !important;
-  }
-  #appView:not([hidden]) #panel {
-    border-radius:13px !important;
-  }
+  -webkit-text-fill-color:#211d16 !important;
 }
