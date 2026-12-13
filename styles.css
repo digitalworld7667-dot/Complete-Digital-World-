@@ -3015,3 +3015,393 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .notification-device-controls button{min-height:38px;font-size:12px}
 .notification-device-controls span{flex-basis:100%;font-size:11px;color:#c5cfdb}
 @media(max-width:600px){.notification-device-controls{display:grid;grid-template-columns:1fr}.notification-device-controls button{width:100%}}
+
+
+/* Student mobile dashboard: light lavender reference design.
+   Scoped to the student role and phone widths only; desktop is unchanged. */
+@media screen and (max-width:760px){
+ #appView:not([hidden]) .role-student-layout{
+  --role-gold:#8d62d6;--role-ink:#302641;--role-panel:#fff;
+  color:#302641;background:linear-gradient(180deg,#f1e8ff 0%,#f8f5ff 245px,#f7f6fb 100%);
+  border-radius:20px;padding:10px 10px 94px;gap:12px;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-brand{padding:5px 4px 9px}
+ #appView:not([hidden]) .role-student-layout .role-dash-brand>b{
+  background:linear-gradient(145deg,#a984eb,#7952c5);color:#fff;border:0;border-radius:12px;
+  box-shadow:0 5px 14px #8056c52b;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-brand>span{color:#352b49}
+ #appView:not([hidden]) .role-student-layout .role-dash-brand>span small{color:#887a9e}
+ #appView:not([hidden]) .role-student-layout .role-dash-brand>i{color:#8960d0}
+ #appView:not([hidden]) .role-student-layout .student-welcome{
+  padding:18px 16px;border:1px solid #e4d7fa;border-radius:19px;
+  background:linear-gradient(120deg,#fff 0%,#f4edff 100%);
+  box-shadow:0 8px 22px #7551aa12;
+ }
+ #appView:not([hidden]) .role-student-layout .student-welcome small{color:#8b61d0}
+ #appView:not([hidden]) .role-student-layout .student-welcome h2{color:#302641;font-size:24px}
+ #appView:not([hidden]) .role-student-layout .student-welcome p{color:#7d718e}
+ #appView:not([hidden]) .role-student-layout .student-progress{
+  padding:14px;border:1px solid #ebe3f6;border-radius:18px;background:#fff;
+  box-shadow:0 6px 18px #4a35690b;
+ }
+ #appView:not([hidden]) .role-student-layout .student-progress>div:first-child small{color:#9169d4}
+ #appView:not([hidden]) .role-student-layout .student-progress>div:first-child b{color:#332943}
+ #appView:not([hidden]) .role-student-layout .student-progress-grid{gap:9px}
+ #appView:not([hidden]) .role-student-layout .role-dash-stat{
+  background:#fbfaff;border:1px solid #eee7f8;border-radius:14px;box-shadow:none;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-stat-icon{
+  background:#f0e8ff;color:#875bcf;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-stat small{color:#82758f}
+ #appView:not([hidden]) .role-student-layout .role-dash-stat strong{color:#3b2e50}
+ #appView:not([hidden]) .role-student-layout .role-dash-stat em{color:#978ba4}
+ #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-section-head small{color:#936bd3}
+ #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-section-head h3{color:#302641}
+ #appView:not([hidden]) .role-student-layout .student-study-panel .role-dash-action{
+  min-height:57px;background:#fff;border:1px solid #eee7f8;border-radius:14px;
+  color:#382d49;box-shadow:0 4px 14px #4a356908;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-action-icon{
+  background:#f0e8ff;color:#8a5fd1;border-radius:11px;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-action b{color:#382d49;font-size:12px}
+ #appView:not([hidden]) .role-student-layout .role-dash-action small{color:#8b8098}
+ #appView:not([hidden]) .role-student-layout .role-dash-action>i{color:#956bd4}
+ #appView:not([hidden]) .role-student-layout .role-dash-section{
+  background:#fff;border:1px solid #eee7f8;border-radius:15px;color:#382d49;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-section-head small{color:#936bd3}
+ #appView:not([hidden]) .role-student-layout .role-dash-section-head h3{color:#302641}
+ #appView:not([hidden]) .role-student-layout .role-dash-row{border-bottom-color:#f0ebf6}
+ #appView:not([hidden]) .role-student-layout .role-dash-row b{color:#895fcf}
+ #appView:not([hidden]) .role-student-layout .role-dash-row span{color:#453951}
+ #appView:not([hidden]) .role-student-layout .role-dash-row small{color:#94899f}
+ #appView:not([hidden]) .role-student-layout .role-dash-notice{border-bottom-color:#f0ebf6}
+ #appView:not([hidden]) .role-student-layout .role-dash-notice b{color:#382d49}
+ #appView:not([hidden]) .role-student-layout .role-dash-notice p{color:#81758e}
+ #appView:not([hidden]) .role-student-layout .role-dash-footer{color:#9a8eaa}
+ #appView:not([hidden]) .role-student-layout .role-dash-bottom-nav{
+  left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));
+  border:1px solid #e8def5;border-radius:17px;background:rgba(255,255,255,.97);
+  box-shadow:0 7px 24px #4a35691c;
+ }
+ #appView:not([hidden]) .role-student-layout .role-dash-bottom-nav button{color:#94899f}
+ #appView:not([hidden]) .role-student-layout .role-dash-bottom-nav button.active{
+  background:#eee5ff;color:#8055c6;
+ }
+}
+
+
+/* APP-LIKE MOBILE SHELL
+   Phone-only layout replacement. Existing feature markup, handlers and role permissions are preserved.
+   Desktop styles and layout are not affected. */
+@media screen and (max-width:760px){
+ body:has(#appView:not([hidden])){background:#f4f1fa!important}
+ body:has(#appView:not([hidden]))>header.top{display:none!important}
+ body:has(#appView:not([hidden]))>main.wrap{
+  position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;
+  height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#f6f3fb!important;
+ }
+ #appView:not([hidden]){
+  position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;
+  background:#f7f5fb!important;
+ }
+ #appView:not([hidden]) .mobile-app-header{
+  position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+  z-index:100!important;flex:0 0 58px!important;width:100%!important;height:58px!important;min-height:58px!important;
+  display:flex!important;align-items:center!important;gap:8px!important;padding:6px 12px!important;
+  background:rgba(255,255,255,.98)!important;border:0!important;border-bottom:1px solid #ebe5f3!important;
+  box-shadow:0 3px 16px rgba(44,30,73,.06)!important;
+ }
+ #appView:not([hidden]) .mobile-app-brand{flex:1 1 auto!important;min-width:0!important}
+ #appView:not([hidden]) .mobile-app-brand .logo{border-radius:11px!important}
+ #appView:not([hidden]) .mobile-app-brand b{font-size:12px!important}
+ #appView:not([hidden]) .mobile-app-brand small{font-size:8px!important}
+ #appView:not([hidden]) .mobile-header-icon{
+  flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  border-radius:12px!important;background:#f4effb!important;color:#7653a8!important;
+  border:1px solid #e9e0f4!important;
+ }
+ #appView:not([hidden]) .mobile-pwa-install{font-size:20px!important;font-weight:800!important}
+ #appView:not([hidden]) .welcome{
+  flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;gap:4px 10px!important;margin:0!important;padding:10px 14px!important;
+  border:0!important;border-bottom:1px solid #eee8f5!important;border-radius:0!important;
+  background:linear-gradient(110deg,#f4edff,#fff)!important;box-shadow:none!important;
+ }
+ #appView:not([hidden]) .welcome-identity{min-width:0!important}
+ #appView:not([hidden]) .welcome .eyebrow{font-size:8px!important;letter-spacing:1.4px!important;color:#916bd1!important}
+ #appView:not([hidden]) .welcome h2{font-size:17px!important;line-height:1.15!important;margin:3px 0!important;color:#342a45!important}
+ #appView:not([hidden]) .welcome #schoolLabel{font-size:9px!important;margin:0!important;color:#82768f!important}
+ #appView:not([hidden]) #logoutBtn{display:none!important}
+ #appView:not([hidden]) .mobile-workspace-area{display:none!important}
+ #appView:not([hidden]) #notice{flex:0 0 auto!important;margin:7px 10px!important;max-height:110px!important;overflow:auto!important}
+ #appView:not([hidden]) .dashboard-shell{
+  display:block!important;position:relative!important;flex:1 1 auto!important;min-height:0!important;
+  width:100%!important;padding:0 0 0!important;overflow:hidden!important;background:#f7f5fb!important;
+ }
+ #appView:not([hidden]) .sidebar{
+  position:fixed!important;z-index:180!important;top:0!important;left:0!important;bottom:0!important;
+  width:min(86vw,340px)!important;max-width:340px!important;height:100dvh!important;max-height:none!important;
+  padding:17px 14px calc(18px + env(safe-area-inset-bottom))!important;
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  background:linear-gradient(180deg,#17263d,#0d192a)!important;
+  border:0!important;border-right:1px solid rgba(218,186,120,.4)!important;border-radius:0 20px 20px 0!important;
+  box-shadow:12px 0 40px rgba(7,13,24,.25)!important;
+  transform:translateX(-110%)!important;visibility:hidden!important;pointer-events:none!important;
+  transition:transform .24s ease,visibility .24s ease!important;
+ }
+ #appView:not([hidden]).mobile-drawer-open .sidebar{
+  transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+ }
+ #appView:not([hidden]) .mobile-drawer-backdrop{
+  position:fixed!important;inset:0!important;z-index:170!important;display:block!important;
+  background:rgba(9,14,25,.55)!important;opacity:0!important;visibility:hidden!important;
+ }
+ #appView:not([hidden]).mobile-drawer-open .mobile-drawer-backdrop{opacity:1!important;visibility:visible!important}
+ #appView:not([hidden]) #nav{display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important}
+ #appView:not([hidden]) #nav .nav-overview,
+ #appView:not([hidden]) #nav .nav-group summary,
+ #appView:not([hidden]) #nav .nav-group-items button{
+  min-height:43px!important;padding:10px 12px!important;border-radius:10px!important;font-size:12px!important;
+ }
+ #appView:not([hidden]) #nav .nav-group{width:100%!important;background:rgba(255,255,255,.04)!important;border-color:rgba(218,186,120,.16)!important}
+ #appView:not([hidden]) #nav .nav-group summary{color:#f2e5c6!important}
+ #appView:not([hidden]) #nav .nav-group-items button{color:#e2e7ef!important}
+ #appView:not([hidden]) #nav .nav-group-items button.active,
+ #appView:not([hidden]) #nav .nav-overview.active{background:rgba(218,186,120,.18)!important;color:#f6d995!important;border-left:3px solid #d9b66f!important}
+ #appView:not([hidden]) .mobile-drawer-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;padding-bottom:12px!important;border-bottom:1px solid rgba(218,186,120,.35)!important;color:#efd18d!important}
+ #appView:not([hidden]) #mobileDrawerClose{width:34px!important;height:34px!important;border-radius:50%!important;background:transparent!important;color:#f4d992!important;border:1px solid #8d754b!important;font-size:22px!important}
+ #appView:not([hidden]) .mobile-drawer-account{margin-top:auto!important;padding-top:13px!important;border-top:1px solid rgba(218,186,120,.28)!important;color:#fff!important}
+ #appView:not([hidden]) .mobile-drawer-logout{width:100%!important;min-height:42px!important;border:1px solid #8d754b!important;border-radius:11px!important;background:#1c2b40!important;color:#f5d993!important}
+ #appView:not([hidden]) #panel{
+  position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;
+  margin:0!important;padding:12px 12px 18px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ }
+ #appView:not([hidden]) #panel .premium-dashboard{gap:12px!important}
+ #appView:not([hidden]) #panel .premium-dashboard-heading{
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:space-between!important;
+  gap:8px!important;padding:15px!important;border:1px solid #e9e1f2!important;border-radius:17px!important;
+  background:linear-gradient(125deg,#fff,#f5efff)!important;box-shadow:0 5px 18px rgba(61,42,90,.06)!important;
+ }
+ #appView:not([hidden]) #panel .premium-dashboard-heading h2{font-size:19px!important;color:#332843!important}
+ #appView:not([hidden]) #panel .premium-dashboard-heading p{font-size:10px!important;color:#81758f!important}
+ #appView:not([hidden]) #panel .premium-stat-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #appView:not([hidden]) #panel .premium-stat-card,
+ #appView:not([hidden]) #panel .premium-widget,
+ #appView:not([hidden]) #panel .premium-fee-card{
+  min-width:0!important;padding:13px!important;border:1px solid #ebe4f3!important;border-radius:15px!important;
+  background:#fff!important;color:#342a45!important;box-shadow:0 4px 15px rgba(61,42,90,.045)!important;
+ }
+ #appView:not([hidden]) #panel .premium-stat-card strong,
+ #appView:not([hidden]) #panel .premium-fee-card strong{color:#8059bd!important}
+ #appView:not([hidden]) #panel .premium-stat-card small,
+ #appView:not([hidden]) #panel .premium-stat-card em{color:#8c819a!important}
+ #appView:not([hidden]) #panel .premium-dashboard-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #appView:not([hidden]) #panel .premium-widget-heading h3{color:#342a45!important}
+ #appView:not([hidden]) #panel .premium-widget-tag{background:#f1eaff!important;color:#8059bd!important}
+ #appView:not([hidden]) #panel .premium-chart-track{background:#eee8f5!important}
+ #appView:not([hidden]) #panel .premium-chart-track i{background:linear-gradient(90deg,#b99be9,#8b62d1)!important}
+ #appView:not([hidden]) #panel .premium-summary-number{color:#8059bd!important}
+ #appView:not([hidden]) #panel .premium-secure-note{background:#f5f0fc!important;border-radius:12px!important}
+ #appView:not([hidden]) #panel .premium-fee-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #appView:not([hidden]) #panel .table-wrap{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+ #appView:not([hidden]) #panel table{min-width:560px!important}
+ #mobileAppBottomNav{
+  position:fixed!important;z-index:120!important;left:0!important;right:0!important;bottom:0!important;
+  display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:3px!important;
+  min-height:66px!important;padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.97)!important;border-top:1px solid #e9e1f3!important;
+  box-shadow:0 -5px 22px rgba(52,37,79,.08)!important;backdrop-filter:blur(14px)!important;
+ }
+ #mobileAppBottomNav[hidden]{display:none!important}
+ #mobileAppBottomNav .mobile-app-dock-item{
+  flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;
+  color:#92879f!important;touch-action:manipulation!important;
+ }
+ #mobileAppBottomNav .mobile-app-dock-item span{font-size:20px!important;line-height:1!important}
+ #mobileAppBottomNav .mobile-app-dock-item small{font-size:9px!important;font-weight:700!important;white-space:nowrap!important}
+ #mobileAppBottomNav .mobile-app-dock-item.active{background:#f0e8ff!important;color:#8055c6!important}
+ #appView:not([hidden]) #panel{padding-bottom:84px!important}
+ #appView:not([hidden]) #panel:has(.role-mobile-dashboard){padding:0 0 84px!important}
+ #appView:not([hidden]) #mobileAppBottomNav:has(~ .dashboard-shell .role-mobile-dashboard){display:none!important}
+}
+@media screen and (min-width:761px){
+ #mobileAppBottomNav,#appView .mobile-pwa-install{display:none!important}
+}
+@media screen and (max-width:380px){
+ #appView:not([hidden]) .mobile-app-brand b{font-size:11px!important}
+ #mobileAppBottomNav .mobile-app-dock-item small{font-size:8px!important}
+ #appView:not([hidden]) #panel .premium-stat-card{padding:10px!important}
+}
+
+
+/* FINAL PURPLE + GOLD MOBILE APP THEME — scoped to phone role dashboards only.
+   Existing role-specific content and interactions remain intact. */
+@media screen and (max-width:760px){
+ #appView:not([hidden]) .role-mobile-dashboard{
+  --app-purple:#6f2bd5;--app-purple-dark:#4d159f;--app-lilac:#f2eaff;
+  --app-gold:#c99b42;--app-ink:#261d36;--app-muted:#81768f;
+  color:var(--app-ink)!important;
+  background:linear-gradient(180deg,#eee3ff 0,#f7f3ff 210px,#f8f7fb 100%)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand> b,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>b{
+  background:linear-gradient(145deg,#8a4ce4,#5721b0)!important;
+  color:#fff!important;border:1px solid rgba(201,155,66,.65)!important;
+  box-shadow:0 5px 16px rgba(93,40,171,.2)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>span{color:#302443!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>span small{color:#887b99!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>i{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section,
+ #appView:not([hidden]) .role-mobile-dashboard .student-progress,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-child-card,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-workload,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-trip-status,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-vehicle-focus>.role-dash-section,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-class-focus>.role-dash-section{
+  color:#302641!important;background:#fff!important;
+  border:1px solid #e9e0f4!important;border-radius:17px!important;
+  box-shadow:0 5px 18px rgba(55,35,87,.055)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome{
+  color:#302641!important;
+  background:linear-gradient(120deg,#fff 0%,#f0e7ff 100%)!important;
+  border:1px solid #dfd0f4!important;border-left:4px solid #8050c8!important;
+  border-radius:19px!important;box-shadow:0 8px 22px rgba(93,40,171,.09)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome h2{color:#2c213e!important}
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome p{color:#7c708d!important}
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome small{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section-head h3,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section h3{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section-head small{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action{
+  color:#302641!important;background:#fff!important;
+  border:1px solid #e9e1f3!important;border-radius:15px!important;
+  box-shadow:0 4px 14px rgba(55,35,87,.045)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat strong,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action b{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat small,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action small{color:#82768f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat-icon,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action-icon{
+  color:#7134c7!important;background:#f0e7ff!important;border-radius:12px!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row{border-bottom-color:#eee8f5!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row b{color:#7134c7!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row span{color:#41364f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row small,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-footer{color:#9489a1!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice{border-bottom-color:#eee8f5!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice b{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice p{color:#82768f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav{
+  background:rgba(255,255,255,.98)!important;border:1px solid #e8def4!important;
+  box-shadow:0 7px 24px rgba(55,35,87,.12)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button{color:#887d96!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button.active{
+  color:#6d2fc5!important;background:#efe6ff!important;border-radius:12px!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button.active span{color:#6d2fc5!important}
+ #appView:not([hidden]) .role-mobile-dashboard button:focus-visible,
+ #appView:not([hidden]) .role-mobile-dashboard a:focus-visible{outline:2px solid #c99b42!important;outline-offset:2px!important}
+}
+
+
+
+
+/* Unified Home / Messages / Calendar / Profile navigation for desktop and phone. */
+.site-links{display:none!important}
+.primary-app-nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:10px 18px;background:rgba(20,12,42,.97);border-bottom:1px solid rgba(201,155,66,.4);box-shadow:0 8px 24px rgba(23,12,47,.12);backdrop-filter:blur(14px)}
+.primary-app-nav[hidden]{display:none!important}
+.primary-nav-item{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:132px;padding:11px 20px;border:1px solid transparent;border-radius:999px;background:transparent;color:#f3edf9;font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.primary-nav-item:hover{background:rgba(255,255,255,.09);border-color:rgba(201,155,66,.3)}
+.primary-nav-item.active{color:#25153f;background:linear-gradient(135deg,#f0d99c,#c99b42);box-shadow:0 5px 16px rgba(201,155,66,.2)}
+.primary-nav-icon{font-size:19px;line-height:1}
+.primary-nav-item .nav-lock{font-size:10px;margin-left:1px}
+.primary-nav-item .nav-lock[hidden]{display:none}
+.primary-feature-back{padding:10px 0}
+.primary-feature-back[hidden]{display:none!important}
+.primary-feature-back button{border:1px solid #d8c7ef;background:#f4edff;color:#6530a8;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.profile-hub{display:flex;flex-direction:column;gap:22px}
+.profile-hub-card{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;background:linear-gradient(120deg,#241047,#51228c);color:#fff;border:1px solid rgba(201,155,66,.45);box-shadow:0 12px 28px rgba(39,16,70,.16)}
+.profile-hub-avatar{width:58px;height:58px;display:grid;place-items:center;flex:0 0 58px;border-radius:18px;background:linear-gradient(145deg,#f3dfa7,#c99b42);color:#321b52;font-size:28px}
+.profile-hub-eyebrow{display:block;color:#c99b42;font-size:10px;letter-spacing:1.8px;font-weight:800}
+.profile-hub-card h2{margin:4px 0;color:#fff;font-size:22px}
+.profile-hub-card p{margin:0;color:#e2d7ef;font-size:13px}
+.profile-hub-logout{margin-left:auto;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;padding:10px 14px;cursor:pointer}
+.profile-hub-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.profile-hub-heading h2{margin:4px 0;color:#2f1c4b;font-size:25px}
+.profile-hub-heading p{margin:0;color:#81748f;font-size:13px}
+.profile-hub-count{padding:7px 11px;border-radius:999px;background:#f0e7ff;color:#6934b4;font-size:12px;font-weight:800;white-space:nowrap}
+.profile-feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+.profile-feature-tile{display:flex;min-height:116px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:16px;border:1px solid #e9e0f4;border-radius:17px;background:#fff;color:#302641;text-align:left;box-shadow:0 5px 16px rgba(55,35,87,.055);cursor:pointer}
+.profile-feature-tile:hover{border-color:#b997e5;transform:translateY(-2px);box-shadow:0 10px 22px rgba(93,40,171,.1)}
+.profile-feature-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#f0e7ff;color:#7134c7;font-size:20px}
+.profile-feature-tile b{font-size:13px}
+.profile-feature-tile small{color:#8a7d98;font-size:11px}
+@media(max-width:760px){
+ .site-nav{height:68px;padding:0 14px}
+ .primary-app-nav{position:fixed;top:auto;bottom:0;left:0;right:0;justify-content:space-around;gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e8def4;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.98);box-shadow:0 -7px 24px rgba(55,35,87,.12);backdrop-filter:blur(16px)}
+ .primary-nav-item{min-width:0;flex:1;flex-direction:column;gap:3px;padding:7px 3px;border-radius:12px;color:#756a84;font-size:10px}
+ .primary-nav-icon{font-size:20px}
+ .primary-nav-item.active{color:#6d2fc5;background:#efe6ff;box-shadow:none}
+ .primary-nav-item .nav-lock{position:absolute;top:1px;right:calc(50% - 21px);font-size:8px}
+ body{padding-bottom:78px}
+ #mobileAppBottomNav,.mobile-workspace-area{display:none!important}
+ .dashboard-shell{padding-bottom:12px}
+ .profile-hub-card{padding:15px;gap:11px}
+ .profile-hub-avatar{width:48px;height:48px;flex-basis:48px}
+ .profile-hub-card h2{font-size:18px}
+ .profile-hub-card p{font-size:11px}
+ .profile-hub-logout{padding:8px 10px;font-size:11px}
+ .profile-hub-heading{align-items:flex-start;flex-direction:column}
+ .profile-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .profile-feature-tile{min-height:104px;padding:13px}
+}
+@media(min-width:761px){.primary-app-nav{margin-bottom:0}.profile-feature-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+
+
+/* Monthly event calendar shown inside the authenticated Calendar destination. */
+.event-calendar{margin:18px 0;padding:18px!important;border:1px solid #e8def4!important;border-radius:20px!important;background:linear-gradient(150deg,#fff,#faf7ff)!important}
+.event-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.event-calendar-heading h3{margin:4px 0 0;color:#302641;font-size:21px}
+.event-calendar-controls{display:flex;gap:7px}
+.event-calendar-controls button{width:36px;height:36px;border:1px solid #e6d9f5;border-radius:11px;background:#f1e9ff;color:#6e35bc;font-size:23px;line-height:1;cursor:pointer}
+.event-calendar-weekdays,.event-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.event-calendar-weekdays{margin-bottom:7px}
+.event-calendar-weekdays span{text-align:center;color:#8a7e98;font-size:11px;font-weight:800;padding:6px 0}
+.event-calendar-day,.event-calendar-empty{min-height:42px}
+.event-calendar-day{position:relative;display:grid;place-items:center;border:1px solid transparent;border-radius:11px;background:#f7f3fc;color:#35294a;font-size:13px;cursor:pointer}
+.event-calendar-day:hover{border-color:#b994e5;background:#f0e7ff}
+.event-calendar-day.has-event{background:#efe6ff;color:#642cb2;font-weight:800}
+.event-calendar-day i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#c99b42}
+.event-calendar-legend{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:#81748f;font-size:11px}
+.event-calendar-legend i{width:7px;height:7px;border-radius:50%;background:#c99b42}
+@media(max-width:760px){.event-calendar{padding:13px!important}.event-calendar-day,.event-calendar-empty{min-height:36px}.event-calendar-weekdays,.event-calendar-grid{gap:4px}.event-calendar-day{font-size:12px}}
