@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const installedAppMode=false; const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}):null;
+ const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-buzmpikgfdnmsukmgnkz-auth-token'}}):null;
  let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25,authorizedTabs=[],primarySection='home',pendingPrimarySection=null;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
@@ -2195,7 +2195,35 @@ async function renderAccounts(panel){
  $('#logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;profile=null;studentLink=null;$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;$('#primaryAppNav').hidden=false;primarySection='home';pendingPrimarySection=null;syncPrimaryNav('home');$('#topUser').textContent='';window.scrollTo(0,0)};
  $('#year').textContent=new Date().getFullYear();
  if(!client){message('Supabase SDK or configuration missing. Check supabase-config.js.','error');$('#appView').hidden=true;$('#authView').hidden=!installedAppMode;$('#marketingHome').hidden=installedAppMode;document.documentElement.classList.remove('session-checking');console.error('Session restore skipped: Supabase client is unavailable.');return}
- (async()=>{let restoreTimer;try{const restoreTask=(async()=>{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user){await loadIdentity(data.session.user)}else{$('#appView').hidden=true;$('#authView').hidden=false;$('#marketingHome').hidden=installedAppMode;if(installedAppMode){$('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;chooser.hidden=true;requestForm.hidden=true;renderCaptcha('login');}}})();await Promise.race([restoreTask,new Promise((_,reject)=>{restoreTimer=setTimeout(()=>reject(new Error('Session restoration timed out. Please check your connection and refresh.')),12000)})]);}catch(e){user=null;profile=null;studentLink=null;$('#appView').hidden=true;$('#authView').hidden=!installedAppMode;$('#marketingHome').hidden=installedAppMode;if(installedAppMode){$('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;renderCaptcha('login');}console.error('Session restoration failed.',e);}finally{clearTimeout(restoreTimer);document.documentElement.classList.remove('session-checking');}})();
+ (async()=>{
+  let restored=false,lastRestoreError=null;
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  try{
+   for(let attempt=0;attempt<4;attempt++){
+    try{
+     const {data,error}=await client.auth.getSession();
+     if(error)throw error;
+     if(!data.session?.user){
+      $('#appView').hidden=true;$('#authView').hidden=false;$('#marketingHome').hidden=installedAppMode;
+      if(installedAppMode){$('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;chooser.hidden=true;requestForm.hidden=true;renderCaptcha('login');}
+      restored=true;break;
+     }
+     const {data:verified,error:verifyError}=await client.auth.getUser();
+     if(verifyError)throw verifyError;
+     if(!verified?.user)throw new Error('Saved login session could not be verified.');
+     await loadIdentity(verified.user);
+     restored=true;break;
+    }catch(error){lastRestoreError=error;console.warn('Saved session restore attempt '+(attempt+1)+' failed.',error);if(attempt<3)await wait(700*(attempt+1));}
+   }
+   if(!restored){
+    user=null;profile=null;studentLink=null;
+    $('#appView').hidden=true;$('#authView').hidden=false;$('#marketingHome').hidden=installedAppMode;
+    if(installedAppMode){$('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;renderCaptcha('login');}
+    console.error('Saved session could not be restored after retries. The saved token was not explicitly cleared.',lastRestoreError);
+    if(installedAppMode)message('Your saved session is still on this device, but the connection could not restore it. Check your internet and refresh.','error');
+   }
+  }finally{document.documentElement.classList.remove('session-checking');}
+ })();
  client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){document.documentElement.classList.remove('session-checking');$('#marketingHome').hidden=true;$('#authView').hidden=false;$('#appView').hidden=true;$('#primaryAppNav').hidden=true;$('#loginForm').hidden=true;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=false;message('Choose a new password for your account.','success');return;}if(event==='SIGNED_OUT'&&user?.id){window.location.reload();return;}if(event==='SIGNED_IN'&&session?.user?.id&&user?.id&&session.user.id!==user.id){window.location.reload();}});
  $('#newPasswordForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const password=String(new FormData(form).get('password')||'');const submit=form.querySelector('[type=submit]');if(password.length<10){message('Password must be at least 10 characters.','error');return}submit.disabled=true;try{const {data,error}=await client.functions.invoke('complete-first-login',{body:{password}});if(error||data?.error)throw new Error(data?.error||error.message);message('New password saved. Welcome to MS Digital Tech!','success');form.reset();form.hidden=true;await loadIdentity(user)}catch(err){let detail='';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();detail=String(payload?.error||payload?.message||'')}else if(response&&typeof response.json==='function'){const payload=await response.json();detail=String(payload?.error||payload?.message||'')}}catch{}message(detail||friendlyError(err),'error')}finally{submit.disabled=false}};
 })();
