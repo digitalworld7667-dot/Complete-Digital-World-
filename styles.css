@@ -5108,3 +5108,59 @@ input,select,textarea,button,a{
     background:#171512 !important;
   }
 }
+
+
+/* FIX: a legacy universal white-background reset was painting each text
+   element inside the hero mock dashboard white. Clear those inner strips. */
+#marketingHome .hero-visual,
+#marketingHome .hero-visual * {
+  background-color:transparent !important;
+  background-image:none !important;
+}
+#marketingHome .hero-visual .visual-window,
+#marketingHome .hero-visual .window-body,
+#marketingHome .hero-visual .mock-sidebar,
+#marketingHome .hero-visual .mock-main,
+#marketingHome .hero-visual .mock-stats > div,
+#marketingHome .hero-visual .mock-lower > div,
+#marketingHome .hero-visual .mock-notice,
+#marketingHome .hero-visual .visual-caption {
+  background-color:#1b1813 !important;
+  background-image:linear-gradient(145deg,#29251f 0%,#171512 58%,#302719 100%) !important;
+}
+#marketingHome .hero-visual .window-top {
+  background-color:#171512 !important;
+  background-image:none !important;
+}
+#marketingHome .hero-visual .mock-sidebar .selected {
+  background-color:#d6b568 !important;
+  background-image:linear-gradient(135deg,#ead28f,#b68a3d) !important;
+}
+#marketingHome .hero-visual .mock-bars i {
+  background-color:#c59a48 !important;
+  background-image:linear-gradient(180deg,#f0d58d,#a77b2d) !important;
+}
+#marketingHome .hero-visual .visual-glow {
+  background-color:transparent !important;
+  background-image:radial-gradient(circle,rgba(190,151,72,.16),transparent 70%) !important;
+}
+#marketingHome .hero-visual .window-brand i {
+  background-color:#d6b568 !important;
+  background-image:linear-gradient(135deg,#ead28f,#b68a3d) !important;
+}
+#marketingHome .hero-visual .mock-stats small,
+#marketingHome .hero-visual .mock-stats b,
+#marketingHome .hero-visual .mock-stats i,
+#marketingHome .hero-visual .mock-lower b,
+#marketingHome .hero-visual .mock-lower span,
+#marketingHome .hero-visual .mock-greeting,
+#marketingHome .hero-visual .mock-greeting small,
+#marketingHome .hero-visual .mock-sidebar b,
+#marketingHome .hero-visual .mock-sidebar span,
+#marketingHome .hero-visual .window-brand,
+#marketingHome .hero-visual .window-live,
+#marketingHome .hero-visual .visual-caption b,
+#marketingHome .hero-visual .visual-caption small {
+  background-color:transparent !important;
+  background-image:none !important;
+}
