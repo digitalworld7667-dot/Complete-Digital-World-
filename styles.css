@@ -5650,20 +5650,84 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
 
 
 
-/* Restore original admin panel and card backgrounds; apply gold to text only. */
+
+
+/* Restore clean WHITE admin workspace surfaces; keep gold as typography/accent only. */
+#appView:not([hidden]) .dashboard-shell,
+#appView:not([hidden]) .sidebar,
+#appView:not([hidden]) #panel,
+#appView:not([hidden]) .panel {
+  background:#fff !important;
+  background-image:none !important;
+  color:#211d16 !important;
+  border-color:#e4dccb !important;
+  box-shadow:0 4px 18px rgba(35,28,16,.06) !important;
+}
+#appView:not([hidden]) .sidebar .nav,
+#appView:not([hidden]) .sidebar .nav-group,
+#appView:not([hidden]) .sidebar .nav-group-items {
+  background:transparent !important;
+}
 #appView:not([hidden]) .sidebar .nav button,
 #appView:not([hidden]) .sidebar .nav a,
-#appView:not([hidden]) .sidebar .nav [role="button"],
+#appView:not([hidden]) .sidebar .nav [role="button"] {
+  color:#211d16 !important;
+  -webkit-text-fill-color:#211d16 !important;
+  background:#fff !important;
+  border:1px solid #e5dcc9 !important;
+  box-shadow:none !important;
+}
 #appView:not([hidden]) .sidebar .nav button *,
 #appView:not([hidden]) .sidebar .nav a *,
-#appView:not([hidden]) .sidebar .nav [role="button"] *,
+#appView:not([hidden]) .sidebar .nav [role="button"] * {
+  color:inherit !important;
+  -webkit-text-fill-color:inherit !important;
+  background:transparent !important;
+}
+#appView:not([hidden]) .sidebar .nav button.active,
+#appView:not([hidden]) .sidebar .nav a.active,
+#appView:not([hidden]) .sidebar .nav [aria-current="page"] {
+  color:#8b6829 !important;
+  -webkit-text-fill-color:#8b6829 !important;
+  background:#fffaf0 !important;
+  border:1px solid #c5a15b !important;
+  box-shadow:inset 3px 0 0 #c5a15b !important;
+}
+#appView:not([hidden]) #panel .card,
+#appView:not([hidden]) #panel article,
+#appView:not([hidden]) #panel [class*="card"],
+#appView:not([hidden]) #panel [class*="stat"],
+#appView:not([hidden]) #panel [class*="metric"],
+#appView:not([hidden]) #panel [class*="summary"],
+#appView:not([hidden]) #panel [class*="widget"],
+#appView:not([hidden]) #panel [class*="overview"],
+#appView:not([hidden]) #panel [class*="distribution"],
+#appView:not([hidden]) #panel [class*="chart"],
+#appView:not([hidden]) #panel [class*="table-wrap"],
+#appView:not([hidden]) #panel [class*="table-container"] {
+  color:#211d16 !important;
+  background:#fff !important;
+  background-image:none !important;
+  border-color:#e5dcc9 !important;
+  box-shadow:0 3px 14px rgba(35,28,16,.05) !important;
+}
 #appView:not([hidden]) #panel h1,
 #appView:not([hidden]) #panel h2,
 #appView:not([hidden]) #panel h3,
 #appView:not([hidden]) #panel h4,
 #appView:not([hidden]) #panel h5,
+#appView:not([hidden]) #panel legend,
 #appView:not([hidden]) #panel strong,
 #appView:not([hidden]) #panel b,
+#appView:not([hidden]) #panel .eyebrow,
+#appView:not([hidden]) #panel .section-kicker,
+#appView:not([hidden]) #panel .label,
+#appView:not([hidden]) #panel .stat-label,
+#appView:not([hidden]) #panel .card-label {
+  color:#98702a !important;
+  -webkit-text-fill-color:#98702a !important;
+  background:transparent !important;
+}
 #appView:not([hidden]) #panel p,
 #appView:not([hidden]) #panel label,
 #appView:not([hidden]) #panel li,
@@ -5671,16 +5735,42 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
 #appView:not([hidden]) #panel th,
 #appView:not([hidden]) #panel span,
 #appView:not([hidden]) #panel small,
-#appView:not([hidden]) #panel legend,
-#appView:not([hidden]) #panel a,
 #appView:not([hidden]) #panel .muted,
 #appView:not([hidden]) #panel .subtle {
-  color:#a77b2d !important;
-  -webkit-text-fill-color:#a77b2d !important;
+  color:#28231a !important;
+  -webkit-text-fill-color:#28231a !important;
+  background:transparent !important;
+}
+#appView:not([hidden]) #panel a,
+#appView:not([hidden]) #panel .text-link {
+  color:#98702a !important;
+  -webkit-text-fill-color:#98702a !important;
+  background:transparent !important;
+}
+#appView:not([hidden]) #panel table,
+#appView:not([hidden]) #panel thead,
+#appView:not([hidden]) #panel tbody,
+#appView:not([hidden]) #panel tr,
+#appView:not([hidden]) #panel th,
+#appView:not([hidden]) #panel td {
+  background-color:#fff !important;
+  color:#28231a !important;
+  border-color:#e5dcc9 !important;
+}
+#appView:not([hidden]) #panel th,
+#appView:not([hidden]) #panel thead th {
+  color:#98702a !important;
+  -webkit-text-fill-color:#98702a !important;
+  background:#fbf7ed !important;
 }
 #appView:not([hidden]) #panel input,
 #appView:not([hidden]) #panel select,
 #appView:not([hidden]) #panel textarea {
   color:#211d16 !important;
   -webkit-text-fill-color:#211d16 !important;
+  background:#fff !important;
+  border-color:#d9c89f !important;
+}
+#appView:not([hidden]) .sidebar-heading {
+  color:#98702a !important;
 }
