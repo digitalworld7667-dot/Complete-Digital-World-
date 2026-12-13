@@ -48,11 +48,29 @@
   const remaining=tabs.filter(item=>!used.has(item));
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+extra;
-  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;renderNav();renderPanel();});
+  $('#nav').querySelectorAll('button[data-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.tab;$('#appView .sidebar')?.classList.remove('mobile-menu-open');renderNav();renderPanel();});renderMobileBottomNav();
  }
 
 
- const planFeatureLevels={basic:1,advanced:2,premium:3};
+ function renderMobileBottomNav(){
+ const config={
+  super_admin:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['Schools','▣','Schools'],['Plans','◇','Subscription Management']],
+  school_admin:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['Attendance','◷','Attendance'],['Calendar','▦','Timetable']],
+  teacher:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['Calendar','▦','Timetable'],['Homework','▤','Homework']],
+  parent:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['Calendar','▦','Timetable'],['Homework','▤','Homework']],
+  student:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['Calendar','▦','Timetable'],['Homework','▤','Homework']],
+  bus_driver:[['Home','⌂','Overview'],['Messages','✉','Notifications'],['My Bus','🚌','My Bus'],['Trips','◷','Bus Logs']]
+ };
+ const host=$('#mobileBottomNav');if(!host||!profile)return;
+ const available=roleTabs[profile.role]||[];
+ const items=(config[profile.role]||config.student).filter(item=>available.includes(item[2]));
+ host.innerHTML=items.map(([label,icon,tab])=>'<button type="button" class="mobile-nav-item '+(active===tab?'active':'')+'" data-mobile-tab="'+esc(tab)+'"><span class="mobile-nav-icon" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></button>').join('')+
+  '<button type="button" class="mobile-nav-item mobile-more-button" data-mobile-more aria-expanded="false"><span class="mobile-nav-icon" aria-hidden="true">☰</span><span>More</span></button>';
+ host.querySelectorAll('[data-mobile-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.mobileTab;$('#appView .sidebar')?.classList.remove('mobile-menu-open');renderNav();renderPanel();});
+ const more=host.querySelector('[data-mobile-more]');
+ if(more)more.onclick=()=>{const sidebar=$('#appView .sidebar');const opened=sidebar.classList.toggle('mobile-menu-open');more.setAttribute('aria-expanded',String(opened));};
+}
+const planFeatureLevels={basic:1,advanced:2,premium:3};
  const tabPlanFeature={ 'Homework':'advanced','Homework Submissions':'advanced','Fee Structures':'advanced','Teacher Attendance':'advanced','School Events':'advanced','Buses':'advanced','Bus Logs':'advanced','Biometric Setup':'premium','GPS Tracking':'premium','Advanced Reports':'premium' };
  let schoolPlanCache=null;
  async function getSchoolPlan(){if(profile.role==='super_admin'||!profile.school_id)return {plan:'premium',level:3,valid:true};if(schoolPlanCache)return schoolPlanCache;const {data,error}=await client.from('school_subscriptions').select('plan,status,trial_ends_at,paid_until').eq('school_id',profile.school_id).maybeSingle();if(error)throw error;const now=Date.now();const valid=!!(data&&((data.status==='trialing'&&data.trial_ends_at&&new Date(data.trial_ends_at).getTime()>now)||(data.status==='active'&&data.paid_until&&new Date(data.paid_until).getTime()>now)));const plan=data?.plan||'basic';schoolPlanCache={plan,level:planFeatureLevels[plan]||1,valid};return schoolPlanCache;}
