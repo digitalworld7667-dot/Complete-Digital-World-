@@ -5525,3 +5525,124 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
     line-height:1.2 !important;
   }
 }
+
+
+/* FINAL ADMIN-WORKSPACE PALETTE — shared by Super Admin, School Admin,
+   College, Coaching, Teacher, Student, Parent and Driver workspaces.
+   Light welcome surface; black readable text with restrained gold accents. */
+#appView:not([hidden]) .welcome {
+  color:#19150f !important;
+  background:linear-gradient(115deg,#fffdf8 0%,#f8f3e8 58%,#fff 100%) !important;
+  border:1px solid #c6a45b !important;
+  box-shadow:0 8px 24px rgba(40,30,12,.08) !important;
+}
+#appView:not([hidden]) .welcome::after {
+  background:radial-gradient(circle,rgba(198,164,91,.14),transparent 70%) !important;
+}
+#appView:not([hidden]) .welcome h1,
+#appView:not([hidden]) .welcome h2 {
+  color:#17130d !important;
+  -webkit-text-fill-color:#17130d !important;
+}
+#appView:not([hidden]) .welcome p,
+#appView:not([hidden]) .welcome small,
+#appView:not([hidden]) .welcome .muted {
+  color:#76602f !important;
+  -webkit-text-fill-color:#76602f !important;
+}
+#appView:not([hidden]) .welcome .eyebrow {
+  color:#a77b2d !important;
+  -webkit-text-fill-color:#a77b2d !important;
+}
+#appView:not([hidden]) .welcome button,
+#appView:not([hidden]) .welcome .outline,
+#appView:not([hidden]) .welcome a {
+  color:#21190d !important;
+  background:linear-gradient(135deg,#f0d99f,#c29a4d) !important;
+  border:1px solid #b99550 !important;
+}
+/* Dashboard content typography, across every admin and portal role. */
+#appView:not([hidden]) #panel {
+  color:#211d16 !important;
+}
+#appView:not([hidden]) #panel h1,
+#appView:not([hidden]) #panel h2,
+#appView:not([hidden]) #panel h3,
+#appView:not([hidden]) #panel h4,
+#appView:not([hidden]) #panel h5,
+#appView:not([hidden]) #panel legend,
+#appView:not([hidden]) #panel strong,
+#appView:not([hidden]) #panel b {
+  color:#19150f !important;
+  -webkit-text-fill-color:#19150f !important;
+}
+#appView:not([hidden]) #panel .eyebrow,
+#appView:not([hidden]) #panel .section-kicker,
+#appView:not([hidden]) #panel .muted,
+#appView:not([hidden]) #panel .subtle,
+#appView:not([hidden]) #panel .label,
+#appView:not([hidden]) #panel .stat-label,
+#appView:not([hidden]) #panel .card-label {
+  color:#94702e !important;
+  -webkit-text-fill-color:#94702e !important;
+}
+#appView:not([hidden]) #panel p,
+#appView:not([hidden]) #panel label,
+#appView:not([hidden]) #panel li,
+#appView:not([hidden]) #panel td,
+#appView:not([hidden]) #panel th,
+#appView:not([hidden]) #panel span,
+#appView:not([hidden]) #panel small {
+  color:#28231a;
+}
+#appView:not([hidden]) #panel a,
+#appView:not([hidden]) #panel .text-link {
+  color:#98702a !important;
+  text-decoration-color:rgba(152,112,42,.4) !important;
+}
+#appView:not([hidden]) #panel button:not(.primary):not(.danger):not(.success) {
+  border-color:#c8ad72;
+}
+#appView:not([hidden]) #panel .card,
+#appView:not([hidden]) #panel .stat,
+#appView:not([hidden]) #panel .metric,
+#appView:not([hidden]) #panel .summary-card,
+#appView:not([hidden]) #panel .overview-card {
+  border-color:#dfd1b2;
+}
+#appView:not([hidden]) #panel .stat b,
+#appView:not([hidden]) #panel .metric b,
+#appView:not([hidden]) #panel .summary-card strong,
+#appView:not([hidden]) #panel .overview-card strong {
+  color:#9a742f !important;
+  -webkit-text-fill-color:#9a742f !important;
+}
+#appView:not([hidden]) .sidebar .nav button,
+#appView:not([hidden]) #mobileNav button {
+  color:#211d16 !important;
+}
+#appView:not([hidden]) .sidebar .nav button.active,
+#appView:not([hidden]) #mobileNav button.active {
+  color:#fff !important;
+  background:#19150f !important;
+  border-color:#c6a45b !important;
+}
+#appView:not([hidden]) .sidebar .nav button:hover,
+#appView:not([hidden]) #mobileNav button:hover {
+  color:#8c6828 !important;
+  border-color:#c6a45b !important;
+}
+#appView:not([hidden]) .sidebar,
+#appView:not([hidden]) #panel {
+  scrollbar-color:#c6a45b #f3eee4;
+}
+#appView:not([hidden]) .mobile-app-header,
+#appView:not([hidden]) .mobile-drawer-heading,
+#appView:not([hidden]) .mobile-app-bottom-nav {
+  color:#211d16;
+  border-color:#c6a45b;
+}
+#appView:not([hidden]) .mobile-app-header b,
+#appView:not([hidden]) .mobile-drawer-heading b {
+  color:#19150f !important;
+}
