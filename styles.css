@@ -3629,3 +3629,51 @@ tr:nth-child(even) td{background:#fafafa!important}
  .primary-nav-item.active{background:#111!important;color:#fff!important}
  .profile-hub-card{background:#fff!important;color:#111!important}
 }
+
+
+/* STRICT REQUESTED PALETTE: pure white surfaces + pure black text everywhere. */
+:root{color-scheme:light!important;--navy:#000!important;--blue:#000!important;--pale:#fff!important;--ink:#000!important;--muted:#000!important;--line:#000!important;--white:#fff!important}
+html,body,body>*{background:#fff!important;background-image:none!important;color:#000!important}
+#marketingHome,#authView,#appView,#marketingHome *,
+#authView *,#appView *,#marketingHome *::before,#marketingHome *::after,
+#authView *::before,#authView *::after,#appView *::before,#appView *::after{
+ color:#000!important;
+ background-color:#fff!important;
+ background-image:none!important;
+ text-shadow:none!important;
+}
+#marketingHome,#authView,#appView,main,main.wrap,.wrap,.top,header.top,
+.site-nav,.site-header,.dashboard-shell,.sidebar,#panel,.panel,footer,
+.card,.auth-card,.profile-hub-card,.profile-feature-tile,
+.primary-app-nav,.primary-nav-item,.role-mobile-dashboard,
+.role-mobile-dashboard *,.event-calendar,.event-calendar-day,
+input,select,textarea,button,a{
+ color:#000!important;background-color:#fff!important;background-image:none!important;
+}
+#marketingHome button,#authView button,#appView button,
+#marketingHome a,#authView a,#appView a,
+.primary,.primary-nav-item.active,.nav button.active,
+.profile-hub-logout,.primary-feature-back button{
+ color:#000!important;background:#fff!important;border:1px solid #000!important;
+ box-shadow:none!important;
+}
+#marketingHome svg,#authView svg,#appView svg,
+#marketingHome svg * ,#authView svg * ,#appView svg *{
+ color:#000!important;
+}
+#marketingHome input,#marketingHome select,#marketingHome textarea,
+#authView input,#authView select,#authView textarea,
+#appView input,#appView select,#appView textarea{
+ color:#000!important;background:#fff!important;border:1px solid #000!important;
+}
+#marketingHome input::placeholder,#authView input::placeholder,
+#appView input::placeholder,#marketingHome textarea::placeholder,
+#authView textarea::placeholder,#appView textarea::placeholder{
+ color:#000!important;opacity:1!important;
+}
+#marketingHome table,#authView table,#appView table,
+#marketingHome th,#marketingHome td,#authView th,#authView td,
+#appView th,#appView td{
+ color:#000!important;background:#fff!important;border-color:#000!important;
+}
+#marketingHome [hidden],#authView [hidden],#appView [hidden]{display:none!important}
