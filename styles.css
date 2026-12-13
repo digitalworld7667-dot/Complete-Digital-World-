@@ -4028,3 +4028,238 @@ input,select,textarea,button,a{
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Phone app refresh for Student, Parent, Teacher and Bus Driver only.
+   Super Admin and School Admin dashboards are intentionally untouched. */
+@media (max-width: 760px) {
+  #appView:not([hidden]) #panel:has(.role-mobile-dashboard) {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #f7f3ff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  #appView:not([hidden]) .role-mobile-dashboard {
+    --role-purple: #6b22c8;
+    --role-purple-dark: #351064;
+    --role-lavender: #f1e8ff;
+    --role-ink: #201632;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 13px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px 12px 26px !important;
+    color: var(--role-ink) !important;
+    background: #f7f3ff !important;
+    box-sizing: border-box !important;
+  }
+  #appView:not([hidden]) .role-dash-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    border-radius: 16px !important;
+    color: #fff !important;
+    background: linear-gradient(120deg,#351064,#7027ca) !important;
+    box-shadow: 0 6px 18px rgba(75,31,130,.16) !important;
+  }
+  #appView:not([hidden]) .role-dash-brand > b {
+    display: grid !important;
+    place-items: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(255,255,255,.45) !important;
+    border-radius: 12px !important;
+    color: #fff !important;
+    background: rgba(255,255,255,.13) !important;
+    font-size: 17px !important;
+  }
+  #appView:not([hidden]) .role-dash-brand span,
+  #appView:not([hidden]) .role-dash-brand small,
+  #appView:not([hidden]) .role-dash-brand i {
+    color: #fff !important;
+  }
+  #appView:not([hidden]) .role-dash-brand span {
+    display: flex !important;
+    flex-direction: column !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+  }
+  #appView:not([hidden]) .role-dash-brand small {
+    margin-top: 3px !important;
+    font-size: 9px !important;
+    letter-spacing: 1.2px !important;
+    opacity: .85 !important;
+  }
+  #appView:not([hidden]) .student-welcome,
+  #appView:not([hidden]) .parent-welcome,
+  #appView:not([hidden]) .teacher-welcome,
+  #appView:not([hidden]) .driver-welcome {
+    padding: 19px 17px !important;
+    border: 0 !important;
+    border-radius: 19px !important;
+    color: #fff !important;
+    background: linear-gradient(135deg,#6e28c7,#9c63e7) !important;
+    box-shadow: 0 8px 20px rgba(105,42,190,.18) !important;
+  }
+  #appView:not([hidden]) .student-welcome *,
+  #appView:not([hidden]) .parent-welcome *,
+  #appView:not([hidden]) .teacher-welcome *,
+  #appView:not([hidden]) .driver-welcome * {
+    color: #fff !important;
+  }
+  #appView:not([hidden]) .student-welcome h2,
+  #appView:not([hidden]) .parent-welcome h2,
+  #appView:not([hidden]) .teacher-welcome h2,
+  #appView:not([hidden]) .driver-welcome h2 {
+    margin: 6px 0 !important;
+    font-size: 23px !important;
+    line-height: 1.15 !important;
+  }
+  #appView:not([hidden]) .student-progress,
+  #appView:not([hidden]) .parent-child-card,
+  #appView:not([hidden]) .parent-monitoring,
+  #appView:not([hidden]) .parent-services,
+  #appView:not([hidden]) .teacher-class-focus,
+  #appView:not([hidden]) .teacher-workload,
+  #appView:not([hidden]) .teacher-actions,
+  #appView:not([hidden]) .teacher-schedule,
+  #appView:not([hidden]) .driver-vehicle-focus,
+  #appView:not([hidden]) .driver-trip-status,
+  #appView:not([hidden]) .driver-controls,
+  #appView:not([hidden]) .driver-history,
+  #appView:not([hidden]) .role-all-features {
+    padding: 14px !important;
+    border: 1px solid #eadff8 !important;
+    border-radius: 17px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 15px rgba(63,35,98,.055) !important;
+  }
+  #appView:not([hidden]) .role-dash-section-head small,
+  #appView:not([hidden]) .role-dash-section-head h3,
+  #appView:not([hidden]) .role-dash-section-head p {
+    color: #392057 !important;
+  }
+  #appView:not([hidden]) .role-dash-section-head h3 {
+    margin: 4px 0 5px !important;
+    font-size: 17px !important;
+  }
+  #appView:not([hidden]) .role-dash-stat {
+    min-width: 0 !important;
+    border: 1px solid #eee5fa !important;
+    border-radius: 13px !important;
+    background: #fbf9ff !important;
+    box-shadow: none !important;
+  }
+  #appView:not([hidden]) .role-dash-stat small,
+  #appView:not([hidden]) .role-dash-stat em {
+    color: #756783 !important;
+  }
+  #appView:not([hidden]) .role-dash-stat strong {
+    color: #351064 !important;
+  }
+  #appView:not([hidden]) .role-dash-stat-icon {
+    color: #6b22c8 !important;
+    background: #f0e5ff !important;
+  }
+  #appView:not([hidden]) .role-dash-action {
+    min-height: 62px !important;
+    border: 1px solid #eee5fa !important;
+    border-radius: 12px !important;
+    color: #241633 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  #appView:not([hidden]) .role-dash-action b,
+  #appView:not([hidden]) .role-dash-action i {
+    color: #351064 !important;
+  }
+  #appView:not([hidden]) .role-dash-action small {
+    color: #81748f !important;
+  }
+  #appView:not([hidden]) .role-dash-action-icon {
+    color: #6b22c8 !important;
+    background: #f1e8ff !important;
+    border-radius: 11px !important;
+  }
+  #appView:not([hidden]) .role-all-features {
+    margin-top: 1px !important;
+  }
+  #appView:not([hidden]) .role-all-feature-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: 9px !important;
+    margin-top: 12px !important;
+  }
+  #appView:not([hidden]) .role-all-feature-tile {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 88px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 5px !important;
+    border: 1px solid #eee5fa !important;
+    border-radius: 13px !important;
+    color: #26163b !important;
+    background: #fff !important;
+    box-shadow: 0 3px 10px rgba(63,35,98,.045) !important;
+    text-align: center !important;
+  }
+  #appView:not([hidden]) .role-all-feature-tile > span {
+    display: grid !important;
+    place-items: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    color: #6825bd !important;
+    background: #f1e8ff !important;
+    font-size: 19px !important;
+  }
+  #appView:not([hidden]) .role-all-feature-tile > b {
+    color: #342046 !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #appView:not([hidden]) .role-dash-row,
+  #appView:not([hidden]) .role-dash-notice,
+  #appView:not([hidden]) .role-dash-child {
+    border-color: #eee5fa !important;
+    color: #281a3a !important;
+    background: #fff !important;
+  }
+  #appView:not([hidden]) .role-dash-row *,
+  #appView:not([hidden]) .role-dash-notice *,
+  #appView:not([hidden]) .role-dash-child * {
+    color: #281a3a !important;
+  }
+  #appView:not([hidden]) .role-dash-bottom-nav {
+    position: sticky !important;
+    bottom: 8px !important;
+    z-index: 5 !important;
+    margin: 4px 0 0 !important;
+    border: 1px solid #e8def5 !important;
+    border-radius: 16px !important;
+    background: rgba(255,255,255,.97) !important;
+    box-shadow: 0 5px 20px rgba(48,24,77,.12) !important;
+    backdrop-filter: blur(12px) !important;
+  }
+  #appView:not([hidden]) .role-dash-bottom-nav button {
+    color: #6d6378 !important;
+    background: transparent !important;
+  }
+  #appView:not([hidden]) .role-dash-bottom-nav button.active {
+    color: #6825bd !important;
+    background: #f1e8ff !important;
+    border-radius: 11px !important;
+  }
+  #appView:not([hidden]) .role-dash-footer {
+    color: #8a7b9b !important;
+  }
+}
