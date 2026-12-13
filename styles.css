@@ -5442,3 +5442,15 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
     background:linear-gradient(135deg,#f0d99f,#b99550) !important;
   }
 }
+
+
+/* Remove the redundant outer brand/account strip from authenticated desktop
+   workspaces. The welcome panel remains the single page heading. */
+@media (min-width:761px) {
+  body:has(#appView:not([hidden])) > header.top {
+    display:none !important;
+  }
+  body:has(#appView:not([hidden])) > main.wrap {
+    inset:0 !important;
+  }
+}
