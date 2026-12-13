@@ -3386,3 +3386,22 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
  .profile-feature-tile{min-height:104px;padding:13px}
 }
 @media(min-width:761px){.primary-app-nav{margin-bottom:0}.profile-feature-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+
+
+/* Monthly event calendar shown inside the authenticated Calendar destination. */
+.event-calendar{margin:18px 0;padding:18px!important;border:1px solid #e8def4!important;border-radius:20px!important;background:linear-gradient(150deg,#fff,#faf7ff)!important}
+.event-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.event-calendar-heading h3{margin:4px 0 0;color:#302641;font-size:21px}
+.event-calendar-controls{display:flex;gap:7px}
+.event-calendar-controls button{width:36px;height:36px;border:1px solid #e6d9f5;border-radius:11px;background:#f1e9ff;color:#6e35bc;font-size:23px;line-height:1;cursor:pointer}
+.event-calendar-weekdays,.event-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.event-calendar-weekdays{margin-bottom:7px}
+.event-calendar-weekdays span{text-align:center;color:#8a7e98;font-size:11px;font-weight:800;padding:6px 0}
+.event-calendar-day,.event-calendar-empty{min-height:42px}
+.event-calendar-day{position:relative;display:grid;place-items:center;border:1px solid transparent;border-radius:11px;background:#f7f3fc;color:#35294a;font-size:13px;cursor:pointer}
+.event-calendar-day:hover{border-color:#b994e5;background:#f0e7ff}
+.event-calendar-day.has-event{background:#efe6ff;color:#642cb2;font-weight:800}
+.event-calendar-day i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#c99b42}
+.event-calendar-legend{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:#81748f;font-size:11px}
+.event-calendar-legend i{width:7px;height:7px;border-radius:50%;background:#c99b42}
+@media(max-width:760px){.event-calendar{padding:13px!important}.event-calendar-day,.event-calendar-empty{min-height:36px}.event-calendar-weekdays,.event-calendar-grid{gap:4px}.event-calendar-day{font-size:12px}}
