@@ -4418,3 +4418,300 @@ input,select,textarea,button,a{
     line-height:1.6 !important;
   }
 }
+
+
+/* Full MS Digital Tech public homepage visual system:
+   replace remaining plain white sections/cards with a consistent premium night,
+   purple and champagne-gold theme. Scope is public homepage only. */
+#marketingHome {
+  color:#f6f0ff !important;
+  background:#100b1d !important;
+  background-image:linear-gradient(180deg,#100b1d 0%,#171026 48%,#100b1d 100%) !important;
+}
+#marketingHome .landing-hero,
+#marketingHome .landing-section,
+#marketingHome .capability-section,
+#marketingHome .founder-section,
+#marketingHome .landing-cta,
+#marketingHome .public-sections {
+  color:#f6f0ff !important;
+  background:transparent !important;
+  background-image:none !important;
+}
+#marketingHome .landing-hero {
+  position:relative !important;
+  overflow:hidden !important;
+  background:
+    radial-gradient(ellipse at 78% 18%,rgba(117,65,170,.27),transparent 42%),
+    radial-gradient(ellipse at 8% 85%,rgba(172,130,64,.10),transparent 36%),
+    linear-gradient(135deg,#120c20,#1d1430 58%,#100b1d) !important;
+}
+#marketingHome .landing-hero::before,
+#marketingHome .landing-section::before {
+  pointer-events:none !important;
+}
+#marketingHome .landing-container {
+  position:relative !important;
+  z-index:1 !important;
+}
+#marketingHome .hero-copy h1,
+#marketingHome .hero-copy h2,
+#marketingHome .section-intro h2,
+#marketingHome .capability-layout h2,
+#marketingHome .landing-cta h2,
+#marketingHome .founder-section h2 {
+  color:#fff !important;
+}
+#marketingHome .hero-copy h1 em,
+#marketingHome .hero-copy h2 em,
+#marketingHome .section-intro h2 em,
+#marketingHome .capability-layout h2 em,
+#marketingHome .landing-cta h2 em {
+  color:#dfc184 !important;
+  background:none !important;
+  -webkit-text-fill-color:#dfc184 !important;
+}
+#marketingHome .hero-copy p,
+#marketingHome .section-intro p,
+#marketingHome .capability-layout p,
+#marketingHome .landing-cta p,
+#marketingHome .founder-section p {
+  color:#c9bfd8 !important;
+}
+#marketingHome .hero-kicker,
+#marketingHome .hero-proof span,
+#marketingHome .section-kicker {
+  color:#e1c58f !important;
+}
+#marketingHome .hero-proof span,
+#marketingHome .trust span {
+  border:1px solid rgba(211,177,112,.3) !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.045) !important;
+  color:#e7d8b7 !important;
+}
+#marketingHome .hero-visual .visual-window,
+#marketingHome .hero-visual .visual-caption,
+#marketingHome .mock-sidebar,
+#marketingHome .mock-main,
+#marketingHome .mock-greeting,
+#marketingHome .mock-stats > *,
+#marketingHome .mock-lower > *,
+#marketingHome .mock-notice {
+  border-color:rgba(218,187,132,.25) !important;
+  color:#f8f2ff !important;
+  background:linear-gradient(145deg,#251a37,#191226) !important;
+  box-shadow:0 14px 35px rgba(0,0,0,.22) !important;
+}
+#marketingHome .mock-greeting *,
+#marketingHome .mock-stats *,
+#marketingHome .mock-lower *,
+#marketingHome .visual-caption * {
+  color:#f5edff !important;
+}
+#marketingHome .visual-caption small,
+#marketingHome .mock-lower span {
+  color:#c9bfd8 !important;
+}
+#marketingHome .visual-glow {
+  background:radial-gradient(circle,rgba(158,104,207,.28),transparent 68%) !important;
+}
+#marketingHome .landing-section {
+  position:relative !important;
+  padding-top:clamp(58px,7vw,94px) !important;
+  padding-bottom:clamp(58px,7vw,94px) !important;
+}
+#marketingHome #platforms,
+#marketingHome #capabilities,
+#marketingHome #institution-solutions {
+  background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,0)) !important;
+}
+#marketingHome #platforms .section-intro h2,
+#marketingHome #platforms .section-intro h2 em {
+  color:#fff !important;
+  -webkit-text-fill-color:#dfc184 !important;
+}
+#marketingHome .landing-card,
+#marketingHome .role-grid article,
+#marketingHome .capability-list > div,
+#marketingHome .feature-card,
+#marketingHome .seo-detail,
+#marketingHome .seo-columns > div,
+#marketingHome .public-card,
+#marketingHome .marketing-card,
+#marketingHome .dashboard-card,
+#marketingHome .premium-widget,
+#marketingHome .registration-type-card,
+#marketingHome .trust-card,
+#marketingHome .founder-card,
+#marketingHome .cap-table-card,
+#marketingHome .cap-visual-card {
+  color:#f6f0ff !important;
+  border:1px solid rgba(211,177,112,.32) !important;
+  border-radius:18px !important;
+  background:linear-gradient(145deg,#241a35 0%,#191226 62%,#211832 100%) !important;
+  box-shadow:0 14px 36px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+#marketingHome .role-grid article,
+#marketingHome .capability-list > div,
+#marketingHome .feature-card,
+#marketingHome .seo-detail,
+#marketingHome .seo-columns > div,
+#marketingHome .public-card,
+#marketingHome .marketing-card,
+#marketingHome .dashboard-card,
+#marketingHome .premium-widget,
+#marketingHome .registration-type-card {
+  padding:22px !important;
+}
+#marketingHome .role-grid article:hover,
+#marketingHome .feature-card:hover,
+#marketingHome .registration-type-card:hover,
+#marketingHome .public-card:hover {
+  transform:translateY(-5px) !important;
+  border-color:rgba(225,193,132,.72) !important;
+  box-shadow:0 22px 44px rgba(0,0,0,.28) !important;
+}
+#marketingHome .role-grid article > span,
+#marketingHome .feature-number,
+#marketingHome .capability-list > div > b {
+  color:#e1c184 !important;
+}
+#marketingHome .role-grid h3,
+#marketingHome .feature-card h3,
+#marketingHome .seo-detail h3,
+#marketingHome .seo-columns h3,
+#marketingHome .capability-list h3,
+#marketingHome .landing-card h3 {
+  color:#fff !important;
+}
+#marketingHome .role-grid p,
+#marketingHome .feature-card p,
+#marketingHome .seo-detail p,
+#marketingHome .seo-columns p,
+#marketingHome .capability-list p {
+  color:#c9bfd8 !important;
+}
+#marketingHome .card,
+#marketingHome .public-sections .card,
+#marketingHome .public-sections article {
+  color:#f6f0ff !important;
+  border-color:rgba(211,177,112,.28) !important;
+  background:linear-gradient(145deg,#241a35,#191226) !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.18) !important;
+}
+#marketingHome .capability-list > div {
+  align-items:center !important;
+  border:1px solid rgba(211,177,112,.24) !important;
+  border-radius:15px !important;
+  padding:18px 20px !important;
+}
+#marketingHome .capability-list > div span,
+#marketingHome .capability-list > div small {
+  color:#d0c5dd !important;
+}
+#marketingHome .founder-section {
+  padding:70px 0 !important;
+  background:radial-gradient(ellipse at 50% 0,rgba(123,75,169,.2),transparent 65%) !important;
+}
+#marketingHome .founder-section .card,
+#marketingHome .founder-section article,
+#marketingHome .founder-card {
+  border:1px solid rgba(211,177,112,.35) !important;
+  border-radius:22px !important;
+  background:linear-gradient(145deg,#251a37,#171123) !important;
+  color:#fff !important;
+}
+#marketingHome .landing-cta {
+  padding:70px 0 !important;
+  border-top:1px solid rgba(211,177,112,.18) !important;
+  background:linear-gradient(120deg,#241632,#151020 65%,#2b1b3b) !important;
+}
+#marketingHome .landing-cta .primary,
+#marketingHome .hero-actions .primary,
+#marketingHome a.primary {
+  border:1px solid #e0c181 !important;
+  border-radius:12px !important;
+  color:#21162e !important;
+  background:linear-gradient(135deg,#f0d79e,#bd9654) !important;
+  box-shadow:0 9px 24px rgba(191,151,79,.2) !important;
+  font-weight:850 !important;
+}
+#marketingHome .landing-cta .outline,
+#marketingHome .hero-actions .outline,
+#marketingHome a.outline {
+  border:1px solid rgba(224,193,129,.55) !important;
+  border-radius:12px !important;
+  color:#f0d79e !important;
+  background:rgba(255,255,255,.045) !important;
+}
+#marketingHome a,
+#marketingHome .text-link {
+  color:#e4c58d !important;
+}
+#marketingHome .section-intro .section-kicker {
+  background:rgba(208,170,103,.08) !important;
+  border-color:rgba(211,177,112,.35) !important;
+  color:#e4c58d !important;
+}
+#marketingHome .landing-card {
+  min-height:270px !important;
+}
+#marketingHome .landing-card h3 {
+  color:#fff !important;
+  background:transparent !important;
+  -webkit-text-fill-color:#fff !important;
+}
+#marketingHome .landing-card p {
+  color:#d0c5dd !important;
+  background:transparent !important;
+  -webkit-text-fill-color:#d0c5dd !important;
+}
+#marketingHome .landing-card .card-index {
+  color:#e6cb98 !important;
+}
+#marketingHome .landing-card .card-symbol {
+  color:#e5c17a !important;
+}
+#marketingHome .section-intro h2,
+#marketingHome .section-intro h2 em,
+#marketingHome .landing-card h3,
+#marketingHome .landing-card p {
+  text-shadow:none !important;
+}
+#marketingHome footer {
+  border-color:rgba(211,177,112,.18) !important;
+  color:#bfb3d0 !important;
+  background:#100b1d !important;
+}
+@media (max-width:760px) {
+  #marketingHome .landing-section {
+    padding-top:48px !important;
+    padding-bottom:48px !important;
+  }
+  #marketingHome .landing-cards,
+  #marketingHome .role-grid,
+  #marketingHome .feature-grid,
+  #marketingHome .seo-columns {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+  #marketingHome .landing-card,
+  #marketingHome .role-grid article,
+  #marketingHome .feature-card,
+  #marketingHome .seo-detail,
+  #marketingHome .seo-columns > div,
+  #marketingHome .registration-type-card {
+    min-width:0 !important;
+    padding:16px !important;
+    border-radius:15px !important;
+  }
+}
+@media (max-width:420px) {
+  #marketingHome .landing-cards,
+  #marketingHome .role-grid,
+  #marketingHome .feature-grid,
+  #marketingHome .seo-columns {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
