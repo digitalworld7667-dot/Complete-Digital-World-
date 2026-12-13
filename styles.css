@@ -3334,8 +3334,6 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 }
 
 
- html.installed-app-mode #authView .auth-card{padding:19px!important;border-radius:20px!important}
-}
 
 
 /* Unified Home / Messages / Calendar / Profile navigation for desktop and phone. */
