@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const installedAppMode=false; const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}):null;
  let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25,authorizedTabs=[],primarySection='home',pendingPrimarySection=null;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
