@@ -5800,3 +5800,53 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
     padding-bottom: calc(124px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* Improve action-button contrast and make both empty ends of bottom bar white. */
+#appView:not([hidden]) #panel button,
+#appView:not([hidden]) #panel [role="button"],
+#appView:not([hidden]) #panel input[type="button"],
+#appView:not([hidden]) #panel input[type="submit"] {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  background:#171512 !important;
+  border:1px solid #b99550 !important;
+}
+#appView:not([hidden]) #panel button *,
+#appView:not([hidden]) #panel [role="button"] * {
+  color:inherit !important;
+  -webkit-text-fill-color:inherit !important;
+}
+#appView:not([hidden]) #panel button:hover,
+#appView:not([hidden]) #panel [role="button"]:hover {
+  color:#171512 !important;
+  -webkit-text-fill-color:#171512 !important;
+  background:linear-gradient(135deg,#f0d99f,#c29a4d) !important;
+}
+#appView:not([hidden]) #panel button:disabled,
+#appView:not([hidden]) #panel [role="button"][aria-disabled="true"] {
+  color:#777 !important;
+  -webkit-text-fill-color:#777 !important;
+  background:#eee !important;
+  border-color:#ddd !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav {
+  background:#fff !important;
+  background-image:none !important;
+  border-top:1px solid #e2d6bd !important;
+  box-shadow:0 -3px 12px rgba(25,20,12,.06) !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item {
+  color:#28231a !important;
+  background:transparent !important;
+}
+body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
+  color:#21190d !important;
+  background:linear-gradient(135deg,#f0d99f,#c29a4d) !important;
+  border-color:#b99550 !important;
+}
+@media(max-width:760px) {
+  body:has(#appView:not([hidden])) #primaryAppNav {
+    background:#fff !important;
+  }
+}
