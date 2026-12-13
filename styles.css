@@ -3408,3 +3408,224 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 
 /* Use the shared Home / Messages / Calendar / Profile app navigation instead of a second role-specific dock. */
 #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav{display:none!important}
+
+
+/* =========================================================
+   MS DIGITAL TECH — PURE WHITE & BLACK PREMIUM THEME
+   Global visual-only refresh. Existing layout, modules,
+   permissions, responsive behavior and feature logic stay intact.
+   ========================================================= */
+:root{
+ --navy:#111111!important;
+ --blue:#111111!important;
+ --pale:#f5f5f5!important;
+ --ink:#111111!important;
+ --muted:#666666!important;
+ --line:#dedede!important;
+ --white:#ffffff!important;
+ --green:#333333!important;
+ --red:#333333!important;
+ color-scheme:light;
+}
+html,body{background:#fff!important;color:#111!important}
+body{background:#fff!important;color:#111!important}
+body::before,body::after{background-image:none!important}
+#marketingHome,#authView,#appView,main,main.wrap,.wrap,.dashboard-shell,
+#panel,.panel,.sidebar,.top,header.top,footer{
+ background:#fff!important;color:#111!important;
+}
+#marketingHome * ,#authView * ,#appView *{
+ color:inherit;
+}
+#marketingHome h1,#marketingHome h2,#marketingHome h3,#marketingHome h4,
+#authView h1,#authView h2,#authView h3,#appView h1,#appView h2,#appView h3,
+#appView .welcome,#appView .welcome h1,#appView .welcome h2,
+#appView .panel-head h2,#appView .profile-hub-heading h2{
+ color:#111!important;
+}
+#marketingHome p,#marketingHome small,#marketingHome .muted,
+#authView p,#authView small,#authView .muted,
+#appView p,#appView small,#appView .muted,
+#appView .top-user,#appView .sidebar-heading{color:#666!important}
+.top,.site-nav,header.top,.site-header{
+ background:#fff!important;color:#111!important;
+ border-color:#dedede!important;box-shadow:none!important;
+}
+.brand,.brand b,.brand strong,.brand span,.brand small,
+.site-nav a,.site-nav button,.top-user{color:#111!important}
+.logo,.brand-logo,.site-logo{
+ background:#111!important;color:#fff!important;border-color:#111!important;
+}
+.card,.auth-card,.stat,.grid-two>.card,.profile-feature-tile,
+.profile-hub-card,.event-calendar,.role-dash-stat,.role-dash-action,
+.role-dash-child,.role-dash-section,.role-dash-notice,
+.request-success,.feature-card,.feature-tile,.public-card,
+.marketing-card,.dashboard-card,.premium-widget{
+ background:#fff!important;background-image:none!important;
+ color:#111!important;border:1px solid #dedede!important;
+ box-shadow:0 3px 14px rgba(0,0,0,.045)!important;
+}
+.profile-hub-card,.role-dash-hero,.role-dash-child,
+.role-mobile-dashboard .role-dash-hero,.teacher-welcome,
+.driver-welcome,.student-welcome,.parent-welcome{
+ background:#fff!important;background-image:none!important;
+ color:#111!important;border:1px solid #dedede!important;
+}
+.profile-hub-card h2,.profile-hub-card p,.profile-hub-eyebrow,
+.profile-hub-heading h2,.profile-hub-heading p,
+.profile-feature-tile b,.profile-feature-tile small,
+.profile-feature-icon{color:#111!important}
+.profile-hub-avatar,.profile-feature-icon,
+.role-dash-stat-icon,.role-dash-action-icon{
+ background:#f1f1f1!important;color:#111!important;border:1px solid #e3e3e3!important;
+}
+.profile-hub-logout{
+ background:#111!important;color:#fff!important;border:1px solid #111!important;
+}
+.primary-app-nav,.primary-app-nav[hidden],
+#primaryAppNav{
+ background:#fff!important;color:#111!important;
+ border-color:#dedede!important;box-shadow:0 3px 12px rgba(0,0,0,.06)!important;
+}
+.primary-nav-item{background:transparent!important;color:#111!important;border-color:transparent!important}
+.primary-nav-item:hover{background:#f2f2f2!important;color:#111!important;border-color:#ddd!important}
+.primary-nav-item.active{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important}
+.primary-feature-back button,.outline{
+ background:#fff!important;color:#111!important;border:1px solid #111!important;
+}
+.nav button,.sidebar .nav button,.mobile-feature-card{
+ background:#fff!important;color:#111!important;border-color:#dedede!important;
+}
+.nav button:hover,.mobile-feature-card:hover{background:#f3f3f3!important;color:#111!important}
+.nav button.active,.mobile-feature-card.active{
+ background:#111!important;color:#fff!important;border-color:#111!important;
+}
+button.primary,.primary,button[data-primary-section].active,
+#appView button.primary,#marketingHome .primary,
+#authView button.primary{
+ background:#111!important;color:#fff!important;border:1px solid #111!important;
+ box-shadow:none!important;
+}
+button.primary:hover,.primary:hover,#marketingHome .primary:hover{
+ background:#333!important;color:#fff!important;
+}
+button:not(.primary):not(.nav button):not(.primary-nav-item):not(.profile-feature-tile),
+input,select,textarea{
+ border-color:#d6d6d6;
+}
+input,select,textarea{
+ background:#fff!important;color:#111!important;
+}
+input::placeholder,textarea::placeholder{color:#888!important}
+a,.eyebrow,.intro h1 em,.intro h2 em,.section-eyebrow,
+.event-calendar-heading h3,.event-calendar-day.has-event,
+.event-calendar-controls button,.role-dash-row b{
+ color:#111!important;
+}
+a:hover{color:#444!important}
+.tabs{border-color:#dedede!important}
+.tabs button{color:#666!important}
+.tabs button.active{color:#111!important;border-bottom-color:#111!important}
+table th{background:#f3f3f3!important;color:#111!important}
+table td,table th{border-color:#e3e3e3!important;color:#111!important}
+tr:nth-child(even) td{background:#fafafa!important}
+.message,.message.success,.message.error,.request-success,.request-next-step,
+.request-pending,.event-calendar-day,.event-calendar-day.has-event,
+.event-calendar-controls button,.event-calendar-legend{
+ background:#f5f5f5!important;color:#111!important;border-color:#dedede!important;
+}
+.request-success-icon{background:#111!important;color:#fff!important}
+.danger{color:#111!important}
+.badge,.pill,.status-badge,.tag,.premium-widget-tag,.premium-live{
+ background:#f1f1f1!important;color:#111!important;border-color:#ddd!important;
+}
+.role-mobile-dashboard,.role-mobile-dashboard *{
+ color:#111!important;
+}
+.role-mobile-dashboard .role-dash-hero,
+.role-mobile-dashboard .role-dash-section,
+.role-mobile-dashboard .role-dash-section-head,
+.role-mobile-dashboard .role-dash-stat,
+.role-mobile-dashboard .role-dash-action,
+.role-mobile-dashboard .role-dash-row,
+.role-mobile-dashboard .role-dash-notice,
+.role-mobile-dashboard .role-dash-footer,
+.role-mobile-dashboard .role-dash-child,
+.role-mobile-dashboard .teacher-class-focus,
+.role-mobile-dashboard .teacher-workload,
+.role-mobile-dashboard .teacher-actions,
+.role-mobile-dashboard .teacher-schedule,
+.role-mobile-dashboard .driver-vehicle-focus,
+.role-mobile-dashboard .driver-trip-status,
+.role-mobile-dashboard .driver-controls,
+.role-mobile-dashboard .driver-history{
+ background:#fff!important;background-image:none!important;color:#111!important;
+ border-color:#dedede!important;box-shadow:none!important;
+}
+.role-mobile-dashboard .role-dash-hero h2,
+.role-mobile-dashboard .role-dash-hero p,
+.role-mobile-dashboard .role-dash-hero small,
+.role-mobile-dashboard .role-dash-section h3,
+.role-mobile-dashboard .role-dash-section-head h3,
+.role-mobile-dashboard .role-dash-stat strong,
+.role-mobile-dashboard .role-dash-stat small,
+.role-mobile-dashboard .role-dash-action b,
+.role-mobile-dashboard .role-dash-action small,
+.role-mobile-dashboard .role-dash-row b,
+.role-mobile-dashboard .role-dash-row span,
+.role-mobile-dashboard .role-dash-row small,
+.role-mobile-dashboard .role-dash-notice b,
+.role-mobile-dashboard .role-dash-notice p,
+.role-mobile-dashboard .role-dash-footer{
+ color:#111!important;
+}
+.role-mobile-dashboard .role-dash-bottom-nav{
+ background:rgba(255,255,255,.98)!important;border:1px solid #dedede!important;
+ box-shadow:0 -3px 14px rgba(0,0,0,.07)!important;
+}
+.role-mobile-dashboard .role-dash-bottom-nav button,
+.role-mobile-dashboard .role-dash-bottom-nav button.active{
+ color:#111!important;background:#fff!important;
+}
+.role-mobile-dashboard .role-dash-bottom-nav button.active{
+ background:#111!important;color:#fff!important;
+}
+.event-calendar{background:#fff!important;border-color:#dedede!important}
+.event-calendar-day{background:#f5f5f5!important;color:#111!important}
+.event-calendar-day.has-event{background:#e9e9e9!important;color:#111!important}
+.event-calendar-controls button{background:#111!important;color:#fff!important;border-color:#111!important}
+#marketingHome [style*="background"],
+#authView [style*="background"],
+#appView [style*="background"]{
+ background-color:#fff!important;background-image:none!important;
+}
+#marketingHome [style*="linear-gradient"],
+#authView [style*="linear-gradient"],
+#appView [style*="linear-gradient"]{
+ background:#fff!important;background-image:none!important;
+}
+#marketingHome .hero,#marketingHome .hero-section,
+#marketingHome .public-hero,#marketingHome .hero-content,
+#marketingHome .public-cta,#marketingHome .feature-section,
+#marketingHome .public-sections,#marketingHome .section-heading{
+ background:#fff!important;background-image:none!important;color:#111!important;
+}
+#marketingHome .hero h1,#marketingHome .hero h2,
+#marketingHome .hero p,#marketingHome .hero small,
+#marketingHome .public-hero h1,#marketingHome .public-hero p,
+#marketingHome .public-cta h2,#marketingHome .public-cta p{
+ color:#111!important;
+}
+#marketingHome .hero button,#marketingHome .public-cta button,
+#marketingHome a.button,#marketingHome .primary{
+ background:#111!important;color:#fff!important;border-color:#111!important;
+}
+#marketingHome svg,#authView svg,#appView svg{color:inherit}
+*:focus-visible{outline-color:#111!important}
+::selection{background:#111!important;color:#fff!important}
+@media(max-width:760px){
+ .primary-app-nav{background:rgba(255,255,255,.98)!important;border-top:1px solid #dedede!important}
+ .primary-nav-item{color:#111!important}
+ .primary-nav-item.active{background:#111!important;color:#fff!important}
+ .profile-hub-card{background:#fff!important;color:#111!important}
+}
