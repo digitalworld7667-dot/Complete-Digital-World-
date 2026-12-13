@@ -3694,3 +3694,26 @@ input,select,textarea,button,a{
   margin:0!important;
  }
 }
+
+
+/* Desktop/laptop: pin the complete four-item navigation to the bottom edge. */
+@media(min-width:761px){
+ #primaryAppNav.primary-app-nav{
+  position:fixed!important;
+  top:auto!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  min-height:64px!important;
+  margin:0!important;
+  padding:10px 18px!important;
+  z-index:1000!important;
+  background:#fff!important;
+  border-top:1px solid #000!important;
+  border-bottom:0!important;
+  box-shadow:0 -3px 14px rgba(0,0,0,.08)!important;
+ }
+ #marketingHome{padding-bottom:82px!important}
+ #appView{padding-bottom:82px!important}
+}
