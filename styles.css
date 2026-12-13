@@ -3243,3 +3243,92 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
  #mobileAppBottomNav .mobile-app-dock-item small{font-size:8px!important}
  #appView:not([hidden]) #panel .premium-stat-card{padding:10px!important}
 }
+
+
+/* FINAL PURPLE + GOLD MOBILE APP THEME — scoped to phone role dashboards only.
+   Existing role-specific content and interactions remain intact. */
+@media screen and (max-width:760px){
+ #appView:not([hidden]) .role-mobile-dashboard{
+  --app-purple:#6f2bd5;--app-purple-dark:#4d159f;--app-lilac:#f2eaff;
+  --app-gold:#c99b42;--app-ink:#261d36;--app-muted:#81768f;
+  color:var(--app-ink)!important;
+  background:linear-gradient(180deg,#eee3ff 0,#f7f3ff 210px,#f8f7fb 100%)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand> b,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>b{
+  background:linear-gradient(145deg,#8a4ce4,#5721b0)!important;
+  color:#fff!important;border:1px solid rgba(201,155,66,.65)!important;
+  box-shadow:0 5px 16px rgba(93,40,171,.2)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>span{color:#302443!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>span small{color:#887b99!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-brand>i{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section,
+ #appView:not([hidden]) .role-mobile-dashboard .student-progress,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-child-card,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-workload,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-trip-status,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-vehicle-focus>.role-dash-section,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-class-focus>.role-dash-section{
+  color:#302641!important;background:#fff!important;
+  border:1px solid #e9e0f4!important;border-radius:17px!important;
+  box-shadow:0 5px 18px rgba(55,35,87,.055)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome{
+  color:#302641!important;
+  background:linear-gradient(120deg,#fff 0%,#f0e7ff 100%)!important;
+  border:1px solid #dfd0f4!important;border-left:4px solid #8050c8!important;
+  border-radius:19px!important;box-shadow:0 8px 22px rgba(93,40,171,.09)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome h2,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome h2{color:#2c213e!important}
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome p,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome p{color:#7c708d!important}
+ #appView:not([hidden]) .role-mobile-dashboard .student-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .parent-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .teacher-welcome small,
+ #appView:not([hidden]) .role-mobile-dashboard .driver-welcome small{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section-head h3,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section h3{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-section-head small{color:#8050c8!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action{
+  color:#302641!important;background:#fff!important;
+  border:1px solid #e9e1f3!important;border-radius:15px!important;
+  box-shadow:0 4px 14px rgba(55,35,87,.045)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat strong,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action b{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat small,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action small{color:#82768f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-stat-icon,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-action-icon{
+  color:#7134c7!important;background:#f0e7ff!important;border-radius:12px!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row{border-bottom-color:#eee8f5!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row b{color:#7134c7!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row span{color:#41364f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-row small,
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-footer{color:#9489a1!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice{border-bottom-color:#eee8f5!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice b{color:#302641!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-notice p{color:#82768f!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav{
+  background:rgba(255,255,255,.98)!important;border:1px solid #e8def4!important;
+  box-shadow:0 7px 24px rgba(55,35,87,.12)!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button{color:#887d96!important}
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button.active{
+  color:#6d2fc5!important;background:#efe6ff!important;border-radius:12px!important;
+ }
+ #appView:not([hidden]) .role-mobile-dashboard .role-dash-bottom-nav button.active span{color:#6d2fc5!important}
+ #appView:not([hidden]) .role-mobile-dashboard button:focus-visible,
+ #appView:not([hidden]) .role-mobile-dashboard a:focus-visible{outline:2px solid #c99b42!important;outline-offset:2px!important}
+}
