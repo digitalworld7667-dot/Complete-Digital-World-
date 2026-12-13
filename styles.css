@@ -3334,51 +3334,57 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 }
 
 
-/* Installed PWA launch: skip the marketing website and open the secure app entry point.
-   Browser visitors and the desktop website keep the public homepage unchanged. */
-html.installed-app-mode body>.site-nav,
-html.installed-app-mode body>#marketingHome,
-html.installed-app-mode body>footer,
-html.installed-app-mode body>header.top{display:none!important}
-html.installed-app-mode body>main.wrap{
- display:block!important;width:100%!important;max-width:100%!important;
- min-height:100dvh!important;margin:0!important;padding:0!important;
- background:#101d31!important;
-}
-html.installed-app-mode #authView:not([hidden]){
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-height:100dvh!important;padding:24px 16px!important;
- background:linear-gradient(155deg,#101d31 0%,#172943 55%,#101d31 100%)!important;
-}
-html.installed-app-mode #authView .back-home,
-html.installed-app-mode #authView .intro,
-html.installed-app-mode #authView>.section-heading,
-html.installed-app-mode #authView>.public-cta,
-html.installed-app-mode #authView>.company-note{display:none!important}
-html.installed-app-mode #authView .auth-layout{
- display:flex!important;width:100%!important;max-width:480px!important;margin:0 auto!important;
- align-items:center!important;justify-content:center!important;
-}
-html.installed-app-mode #authView .auth-card{
- width:100%!important;max-width:480px!important;margin:0!important;padding:24px!important;
- border:1px solid rgba(213,177,104,.38)!important;border-radius:24px!important;
- background:#fff!important;box-shadow:0 22px 70px rgba(0,0,0,.28)!important;
-}
-html.installed-app-mode #authView .auth-card h2{color:#172943!important}
-html.installed-app-mode #authView .auth-card .tabs button.active{
- color:#fff!important;background:#172943!important;border-color:#c99b42!important;
-}
-html.installed-app-mode #authView .auth-card .primary,
-html.installed-app-mode #authView .auth-card button[type=submit]{
- color:#17243a!important;background:linear-gradient(135deg,#f1d89a,#c99b42)!important;
- border-color:#c99b42!important;
-}
-html.installed-app-mode #authView .auth-card .muted{color:#71677c!important}
-html.installed-app-mode #authView .auth-card label{color:#3a304a!important}
-html.installed-app-mode #authView .auth-card input{
- min-height:46px!important;border-radius:12px!important;border-color:#ddd4e8!important;
-}
-@media(max-width:600px){
- html.installed-app-mode #authView:not([hidden]){padding:18px 14px!important}
  html.installed-app-mode #authView .auth-card{padding:19px!important;border-radius:20px!important}
 }
+
+
+/* Unified Home / Messages / Calendar / Profile navigation for desktop and phone. */
+.site-links{display:none!important}
+.primary-app-nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:10px 18px;background:rgba(20,12,42,.97);border-bottom:1px solid rgba(201,155,66,.4);box-shadow:0 8px 24px rgba(23,12,47,.12);backdrop-filter:blur(14px)}
+.primary-app-nav[hidden]{display:none!important}
+.primary-nav-item{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:132px;padding:11px 20px;border:1px solid transparent;border-radius:999px;background:transparent;color:#f3edf9;font:600 14px inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.primary-nav-item:hover{background:rgba(255,255,255,.09);border-color:rgba(201,155,66,.3)}
+.primary-nav-item.active{color:#25153f;background:linear-gradient(135deg,#f0d99c,#c99b42);box-shadow:0 5px 16px rgba(201,155,66,.2)}
+.primary-nav-icon{font-size:19px;line-height:1}
+.primary-nav-item .nav-lock{font-size:10px;margin-left:1px}
+.primary-nav-item .nav-lock[hidden]{display:none}
+.primary-feature-back{padding:10px 0}
+.primary-feature-back[hidden]{display:none!important}
+.primary-feature-back button{border:1px solid #d8c7ef;background:#f4edff;color:#6530a8;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.profile-hub{display:flex;flex-direction:column;gap:22px}
+.profile-hub-card{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;background:linear-gradient(120deg,#241047,#51228c);color:#fff;border:1px solid rgba(201,155,66,.45);box-shadow:0 12px 28px rgba(39,16,70,.16)}
+.profile-hub-avatar{width:58px;height:58px;display:grid;place-items:center;flex:0 0 58px;border-radius:18px;background:linear-gradient(145deg,#f3dfa7,#c99b42);color:#321b52;font-size:28px}
+.profile-hub-eyebrow{display:block;color:#c99b42;font-size:10px;letter-spacing:1.8px;font-weight:800}
+.profile-hub-card h2{margin:4px 0;color:#fff;font-size:22px}
+.profile-hub-card p{margin:0;color:#e2d7ef;font-size:13px}
+.profile-hub-logout{margin-left:auto;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;padding:10px 14px;cursor:pointer}
+.profile-hub-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.profile-hub-heading h2{margin:4px 0;color:#2f1c4b;font-size:25px}
+.profile-hub-heading p{margin:0;color:#81748f;font-size:13px}
+.profile-hub-count{padding:7px 11px;border-radius:999px;background:#f0e7ff;color:#6934b4;font-size:12px;font-weight:800;white-space:nowrap}
+.profile-feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+.profile-feature-tile{display:flex;min-height:116px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:16px;border:1px solid #e9e0f4;border-radius:17px;background:#fff;color:#302641;text-align:left;box-shadow:0 5px 16px rgba(55,35,87,.055);cursor:pointer}
+.profile-feature-tile:hover{border-color:#b997e5;transform:translateY(-2px);box-shadow:0 10px 22px rgba(93,40,171,.1)}
+.profile-feature-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#f0e7ff;color:#7134c7;font-size:20px}
+.profile-feature-tile b{font-size:13px}
+.profile-feature-tile small{color:#8a7d98;font-size:11px}
+@media(max-width:760px){
+ .site-nav{height:68px;padding:0 14px}
+ .primary-app-nav{position:fixed;top:auto;bottom:0;left:0;right:0;justify-content:space-around;gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e8def4;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.98);box-shadow:0 -7px 24px rgba(55,35,87,.12);backdrop-filter:blur(16px)}
+ .primary-nav-item{min-width:0;flex:1;flex-direction:column;gap:3px;padding:7px 3px;border-radius:12px;color:#756a84;font-size:10px}
+ .primary-nav-icon{font-size:20px}
+ .primary-nav-item.active{color:#6d2fc5;background:#efe6ff;box-shadow:none}
+ .primary-nav-item .nav-lock{position:absolute;top:1px;right:calc(50% - 21px);font-size:8px}
+ body{padding-bottom:78px}
+ #mobileAppBottomNav,.mobile-workspace-area{display:none!important}
+ .dashboard-shell{padding-bottom:12px}
+ .profile-hub-card{padding:15px;gap:11px}
+ .profile-hub-avatar{width:48px;height:48px;flex-basis:48px}
+ .profile-hub-card h2{font-size:18px}
+ .profile-hub-card p{font-size:11px}
+ .profile-hub-logout{padding:8px 10px;font-size:11px}
+ .profile-hub-heading{align-items:flex-start;flex-direction:column}
+ .profile-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .profile-feature-tile{min-height:104px;padding:13px}
+}
+@media(min-width:761px){.primary-app-nav{margin-bottom:0}.profile-feature-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
