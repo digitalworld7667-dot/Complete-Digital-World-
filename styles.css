@@ -3015,3 +3015,126 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
 .notification-device-controls button{min-height:38px;font-size:12px}
 .notification-device-controls span{flex-basis:100%;font-size:11px;color:#c5cfdb}
 @media(max-width:600px){.notification-device-controls{display:grid;grid-template-columns:1fr}.notification-device-controls button{width:100%}}
+
+
+/* FINAL DASHBOARD THEME ALIGNMENT — shared desktop + mobile navy/champagne surfaces.
+   Scoped to the signed-in app only; public pages, dashboard structure and features are unchanged. */
+html:has(#appView:not([hidden])),
+body:has(#appView:not([hidden])){
+  background:#0b1422!important;
+}
+body:has(#appView:not([hidden])){color:#f3efe6!important}
+body:has(#appView:not([hidden]))>main.wrap{background:transparent!important}
+#appView:not([hidden]){
+  color:#f3efe6!important;
+  background:transparent!important;
+}
+#appView:not([hidden]) .mobile-app-header{
+  background:linear-gradient(115deg,#101d30 0%,#17263b 58%,#101a2a 100%)!important;
+  border:0!important;
+  border-bottom:1px solid rgba(205,169,99,.55)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.22)!important;
+}
+#appView:not([hidden]) .mobile-app-brand{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:#fff!important;
+  text-decoration:none!important;
+}
+#appView:not([hidden]) .mobile-app-brand b{color:#fff!important}
+#appView:not([hidden]) .mobile-app-brand small{color:#bdc6d2!important}
+#appView:not([hidden]) .mobile-header-icon{
+  background:linear-gradient(145deg,#1b2b42,#111e31)!important;
+  border:1px solid rgba(205,169,99,.55)!important;
+  color:#e8cf98!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18)!important;
+}
+#appView:not([hidden]) .welcome{
+  background:linear-gradient(115deg,#17263b 0%,#101a2a 100%)!important;
+  border:1px solid rgba(205,169,99,.62)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.22)!important;
+  color:#f3efe6!important;
+}
+#appView:not([hidden]) .welcome h1,
+#appView:not([hidden]) .welcome h2{color:#fff!important}
+#appView:not([hidden]) .welcome .muted,
+#appView:not([hidden]) .welcome #schoolLabel{color:#bdc6d2!important}
+#appView:not([hidden]) .dashboard-shell{background:transparent!important}
+#appView:not([hidden]) .sidebar{
+  background:linear-gradient(180deg,#18263a 0%,#111c2d 100%)!important;
+  border:1px solid rgba(205,169,99,.55)!important;
+  color:#f3efe6!important;
+}
+#appView:not([hidden]) #panel,
+#appView:not([hidden]) .panel{
+  background:linear-gradient(145deg,#172438 0%,#111d30 100%)!important;
+  border:1px solid rgba(205,169,99,.62)!important;
+  color:#f3efe6!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.24)!important;
+}
+#appView:not([hidden]) .premium-dashboard,
+#appView:not([hidden]) .premium-dashboard-heading{background:transparent!important;color:#f3efe6!important}
+#appView:not([hidden]) .premium-dashboard-heading h2,
+#appView:not([hidden]) .premium-widget-heading h3{color:#fff!important}
+#appView:not([hidden]) .premium-dashboard-heading p{color:#bdc6d2!important}
+#appView:not([hidden]) .premium-stat-card,
+#appView:not([hidden]) .stat,
+#appView:not([hidden]) .card,
+#appView:not([hidden]) .dashboard-card,
+#appView:not([hidden]) .form-card,
+#appView:not([hidden]) .section-card,
+#appView:not([hidden]) .content-card{
+  background:linear-gradient(145deg,#202d40 0%,#172438 100%)!important;
+  border:1px solid rgba(205,169,99,.58)!important;
+  color:#f3efe6!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.2)!important;
+}
+#appView:not([hidden]) .premium-widget,
+#appView:not([hidden]) .premium-summary-widget{
+  background:linear-gradient(145deg,#18283e 0%,#111e31 100%)!important;
+  border:1px solid rgba(205,169,99,.5)!important;
+  color:#f3efe6!important;
+}
+#appView:not([hidden]) .premium-stat-card small,
+#appView:not([hidden]) .stat span{color:#bdc6d2!important}
+#appView:not([hidden]) .premium-stat-card strong,
+#appView:not([hidden]) .stat b{color:#e8ca86!important}
+#appView:not([hidden]) .premium-stat-card em{color:#9eacbd!important}
+#appView:not([hidden]) h2,
+#appView:not([hidden]) h3,
+#appView:not([hidden]) h4{color:#fff}
+#appView:not([hidden]) p,
+#appView:not([hidden]) .muted{color:#bdc6d2}
+#appView:not([hidden]) .outline{
+  background:#17263b!important;
+  border:1px solid #c5a15b!important;
+  color:#f0dcae!important;
+}
+#appView:not([hidden]) input,
+#appView:not([hidden]) select,
+#appView:not([hidden]) textarea{
+  background:#0d1a2b!important;
+  color:#f5f1e8!important;
+  border-color:#806d49!important;
+}
+#appView:not([hidden]) input::placeholder,
+#appView:not([hidden]) textarea::placeholder{color:#9eacbd!important}
+#appView:not([hidden]) table th{
+  background:#29384d!important;
+  color:#f0d69e!important;
+}
+#appView:not([hidden]) table td{
+  background:#172438!important;
+  color:#e0e6ee!important;
+  border-color:rgba(205,169,99,.3)!important;
+}
+@media screen and (max-width:760px){
+  html:has(#appView:not([hidden])),
+  body:has(#appView:not([hidden])){background:#0b1422!important}
+  body:has(#appView:not([hidden]))>main.wrap{background:transparent!important}
+  #appView:not([hidden]) .mobile-app-header{padding-left:12px!important;padding-right:12px!important}
+  #appView:not([hidden]) .welcome{border-radius:14px!important}
+  #appView:not([hidden]) #panel{border-radius:16px!important}
+}
