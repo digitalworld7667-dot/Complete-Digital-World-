@@ -4263,3 +4263,158 @@ input,select,textarea,button,a{
     color: #8a7b9b !important;
   }
 }
+
+
+/* Premium luxury treatment for the four homepage platform cards only. */
+#marketingHome #platforms .section-intro .section-kicker {
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:9px !important;
+  padding:7px 12px !important;
+  border:1px solid rgba(183,145,76,.38) !important;
+  border-radius:999px !important;
+  color:#9d783e !important;
+  background:#fbf6eb !important;
+  font-size:10px !important;
+  font-weight:850 !important;
+  letter-spacing:2px !important;
+}
+#marketingHome #platforms .section-intro h2 {
+  color:#20152f !important;
+  letter-spacing:-1.8px !important;
+}
+#marketingHome #platforms .section-intro h2 em {
+  color:#8755bd !important;
+  background:linear-gradient(90deg,#6b35a5,#bd9650) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+}
+#marketingHome #platforms .landing-cards {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:18px !important;
+  align-items:stretch !important;
+  margin-top:34px !important;
+}
+#marketingHome #platforms .landing-cards .landing-card {
+  position:relative !important;
+  isolation:isolate !important;
+  display:flex !important;
+  min-width:0 !important;
+  min-height:270px !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  padding:25px 23px 23px !important;
+  overflow:hidden !important;
+  border:1px solid rgba(205,174,116,.48) !important;
+  border-radius:20px !important;
+  color:#fff !important;
+  background:linear-gradient(148deg,#211632 0%,#171226 58%,#302044 100%) !important;
+  box-shadow:0 15px 34px rgba(34,20,54,.16),inset 0 1px 0 rgba(255,255,255,.09) !important;
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease !important;
+}
+#marketingHome #platforms .landing-cards .landing-card::before {
+  content:"" !important;
+  position:absolute !important;
+  z-index:-1 !important;
+  width:190px !important;
+  height:190px !important;
+  top:-105px !important;
+  right:-75px !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,rgba(190,151,83,.28),rgba(190,151,83,0) 70%) !important;
+  pointer-events:none !important;
+}
+#marketingHome #platforms .landing-cards .landing-card::after {
+  content:"" !important;
+  position:absolute !important;
+  left:23px !important;
+  right:23px !important;
+  bottom:0 !important;
+  height:2px !important;
+  border-radius:2px !important;
+  background:linear-gradient(90deg,transparent,#c8a15d,transparent) !important;
+  opacity:.75 !important;
+}
+#marketingHome #platforms .landing-cards .landing-card:hover {
+  transform:translateY(-8px) !important;
+  border-color:#d9b66f !important;
+  box-shadow:0 24px 48px rgba(34,20,54,.24),0 0 0 1px rgba(205,174,116,.12) !important;
+}
+#marketingHome #platforms .landing-card .card-index {
+  display:inline-flex !important;
+  align-items:center !important;
+  min-height:27px !important;
+  padding:0 10px !important;
+  border:1px solid rgba(213,181,120,.35) !important;
+  border-radius:999px !important;
+  color:#e2c58f !important;
+  background:rgba(210,177,112,.09) !important;
+  font-size:9px !important;
+  font-weight:850 !important;
+  letter-spacing:1.35px !important;
+}
+#marketingHome #platforms .landing-card .card-symbol {
+  display:grid !important;
+  place-items:center !important;
+  width:52px !important;
+  height:52px !important;
+  margin:23px 0 17px !important;
+  border:1px solid rgba(213,181,120,.38) !important;
+  border-radius:16px !important;
+  color:#e5c17a !important;
+  background:linear-gradient(145deg,rgba(189,149,79,.2),rgba(119,76,158,.18)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 7px 18px rgba(0,0,0,.15) !important;
+  font-size:25px !important;
+}
+#marketingHome #platforms .landing-card h3 {
+  margin:0 0 10px !important;
+  color:#fff !important;
+  font-size:17px !important;
+  font-weight:800 !important;
+  line-height:1.35 !important;
+  letter-spacing:-.25px !important;
+}
+#marketingHome #platforms .landing-card p {
+  margin:0 !important;
+  color:#c9c0d5 !important;
+  font-size:12px !important;
+  line-height:1.75 !important;
+}
+@media (max-width:1050px) {
+  #marketingHome #platforms .landing-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:600px) {
+  #marketingHome #platforms .landing-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:11px !important;
+    margin-top:23px !important;
+  }
+  #marketingHome #platforms .landing-cards .landing-card {
+    min-height:245px !important;
+    padding:16px 14px 18px !important;
+    border-radius:16px !important;
+  }
+  #marketingHome #platforms .landing-card .card-index {
+    padding:0 7px !important;
+    font-size:8px !important;
+    letter-spacing:.8px !important;
+  }
+  #marketingHome #platforms .landing-card .card-symbol {
+    width:43px !important;
+    height:43px !important;
+    margin:18px 0 13px !important;
+    border-radius:13px !important;
+    font-size:21px !important;
+  }
+  #marketingHome #platforms .landing-card h3 {
+    font-size:14px !important;
+  }
+  #marketingHome #platforms .landing-card p {
+    font-size:11px !important;
+    line-height:1.6 !important;
+  }
+}
