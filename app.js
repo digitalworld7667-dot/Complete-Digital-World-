@@ -2209,10 +2209,9 @@ async function renderAccounts(panel){
       if(installedAppMode){$('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;chooser.hidden=true;requestForm.hidden=true;renderCaptcha('login');}
       restored=true;break;
      }
-     const {data:verified,error:verifyError}=await client.auth.getUser();
-     if(verifyError)throw verifyError;
-     if(!verified?.user)throw new Error('Saved login session could not be verified.');
-     await loadIdentity(verified.user);
+     const restoredUser=data.session.user;
+     if(!restoredUser?.id)throw new Error('Saved login session has no user identity.');
+     await loadIdentity(restoredUser);
      restored=true;break;
     }catch(error){lastRestoreError=error;console.warn('Saved session restore attempt '+(attempt+1)+' failed.',error);if(attempt<3)await wait(700*(attempt+1));}
    }
