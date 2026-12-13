@@ -3332,3 +3332,53 @@ html{background:#101a2a;scroll-behavior:smooth}body{background:#101a2a!important
  #appView:not([hidden]) .role-mobile-dashboard button:focus-visible,
  #appView:not([hidden]) .role-mobile-dashboard a:focus-visible{outline:2px solid #c99b42!important;outline-offset:2px!important}
 }
+
+
+/* Installed PWA launch: skip the marketing website and open the secure app entry point.
+   Browser visitors and the desktop website keep the public homepage unchanged. */
+html.installed-app-mode body>.site-nav,
+html.installed-app-mode body>#marketingHome,
+html.installed-app-mode body>footer,
+html.installed-app-mode body>header.top{display:none!important}
+html.installed-app-mode body>main.wrap{
+ display:block!important;width:100%!important;max-width:100%!important;
+ min-height:100dvh!important;margin:0!important;padding:0!important;
+ background:#101d31!important;
+}
+html.installed-app-mode #authView:not([hidden]){
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:100dvh!important;padding:24px 16px!important;
+ background:linear-gradient(155deg,#101d31 0%,#172943 55%,#101d31 100%)!important;
+}
+html.installed-app-mode #authView .back-home,
+html.installed-app-mode #authView .intro,
+html.installed-app-mode #authView>.section-heading,
+html.installed-app-mode #authView>.public-cta,
+html.installed-app-mode #authView>.company-note{display:none!important}
+html.installed-app-mode #authView .auth-layout{
+ display:flex!important;width:100%!important;max-width:480px!important;margin:0 auto!important;
+ align-items:center!important;justify-content:center!important;
+}
+html.installed-app-mode #authView .auth-card{
+ width:100%!important;max-width:480px!important;margin:0!important;padding:24px!important;
+ border:1px solid rgba(213,177,104,.38)!important;border-radius:24px!important;
+ background:#fff!important;box-shadow:0 22px 70px rgba(0,0,0,.28)!important;
+}
+html.installed-app-mode #authView .auth-card h2{color:#172943!important}
+html.installed-app-mode #authView .auth-card .tabs button.active{
+ color:#fff!important;background:#172943!important;border-color:#c99b42!important;
+}
+html.installed-app-mode #authView .auth-card .primary,
+html.installed-app-mode #authView .auth-card button[type=submit]{
+ color:#17243a!important;background:linear-gradient(135deg,#f1d89a,#c99b42)!important;
+ border-color:#c99b42!important;
+}
+html.installed-app-mode #authView .auth-card .muted{color:#71677c!important}
+html.installed-app-mode #authView .auth-card label{color:#3a304a!important}
+html.installed-app-mode #authView .auth-card input{
+ min-height:46px!important;border-radius:12px!important;border-color:#ddd4e8!important;
+}
+@media(max-width:600px){
+ html.installed-app-mode #authView:not([hidden]){padding:18px 14px!important}
+ html.installed-app-mode #authView .auth-card{padding:19px!important;border-radius:20px!important}
+}
