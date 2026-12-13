@@ -3677,3 +3677,20 @@ input,select,textarea,button,a{
  color:#000!important;background:#fff!important;border-color:#000!important;
 }
 #marketingHome [hidden],#authView [hidden],#appView [hidden]{display:none!important}
+
+
+/* Give the four main navigation links more breathing room below the site header. */
+#primaryAppNav.primary-app-nav{
+ position:relative!important;
+ top:auto!important;
+ margin-top:22px!important;
+ margin-bottom:24px!important;
+}
+@media(max-width:760px){
+ #primaryAppNav.primary-app-nav{
+  position:fixed!important;
+  top:auto!important;
+  bottom:0!important;
+  margin:0!important;
+ }
+}
