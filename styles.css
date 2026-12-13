@@ -5774,3 +5774,29 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
 #appView:not([hidden]) .sidebar-heading {
   color:#98702a !important;
 }
+
+
+/* Ensure the last rows and form actions remain reachable above the fixed
+   bottom app navigation in every authenticated workspace. */
+#appView:not([hidden]) #panel {
+  padding-bottom: 124px !important;
+  scroll-padding-bottom: 124px !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#appView:not([hidden]) .sidebar {
+  padding-bottom: 36px !important;
+  scroll-padding-bottom: 36px !important;
+}
+@media (min-width: 761px) {
+  #appView:not([hidden]) #panel {
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+}
+@media (max-width: 760px) {
+  #appView:not([hidden]) #panel {
+    padding-bottom: calc(124px + env(safe-area-inset-bottom)) !important;
+  }
+}
