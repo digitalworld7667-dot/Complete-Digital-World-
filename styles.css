@@ -4929,3 +4929,182 @@ input,select,textarea,button,a{
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+
+
+/* Correct the mixed white patches in the homepage hero preview.
+   Keep the page canvas white; make every dashboard-preview surface charcoal
+   with gold labels and readable black/gold public-page typography. */
+#marketingHome {
+  background:#fff !important;
+  color:#17130d !important;
+}
+#marketingHome .landing-hero,
+#marketingHome .landing-section,
+#marketingHome .capability-section,
+#marketingHome .founder-section,
+#marketingHome .landing-cta,
+#marketingHome #platforms,
+#marketingHome #solutions,
+#marketingHome #capabilities,
+#marketingHome #institution-solutions {
+  background:#fff !important;
+  color:#17130d !important;
+}
+#marketingHome .hero-copy h1,
+#marketingHome .hero-copy h1 span,
+#marketingHome .hero-copy h1 em,
+#marketingHome .section-intro h2,
+#marketingHome .capability-layout h2,
+#marketingHome .landing-cta h2,
+#marketingHome .founder-section h2 {
+  color:#17130d !important;
+  -webkit-text-fill-color:#17130d !important;
+}
+#marketingHome .hero-copy h1 span,
+#marketingHome .hero-copy h1 em,
+#marketingHome .section-intro h2 em,
+#marketingHome .capability-layout h2 em,
+#marketingHome .landing-cta h2 em {
+  color:#a77b2d !important;
+  -webkit-text-fill-color:#a77b2d !important;
+}
+#marketingHome .hero-copy p,
+#marketingHome .section-intro p,
+#marketingHome .capability-layout p,
+#marketingHome .landing-cta p,
+#marketingHome .founder-section p {
+  color:#29241b !important;
+}
+#marketingHome .hero-kicker,
+#marketingHome .section-kicker,
+#marketingHome .hero-proof b {
+  color:#9b742d !important;
+}
+#marketingHome .hero-proof span {
+  color:#17130d !important;
+  background:#fff !important;
+  border:1px solid #d4b56e !important;
+}
+/* Main hero laptop/dashboard mockup: no white panels inside the preview. */
+#marketingHome .hero-visual .visual-window,
+#marketingHome .hero-visual .window-top,
+#marketingHome .hero-visual .window-body,
+#marketingHome .hero-visual .mock-sidebar,
+#marketingHome .hero-visual .mock-main,
+#marketingHome .hero-visual .mock-greeting,
+#marketingHome .hero-visual .mock-stats,
+#marketingHome .hero-visual .mock-stats > div,
+#marketingHome .hero-visual .mock-lower,
+#marketingHome .hero-visual .mock-lower > div,
+#marketingHome .hero-visual .mock-notice,
+#marketingHome .hero-visual .visual-caption {
+  color:#e7c77e !important;
+  background:linear-gradient(145deg,#29251f 0%,#171512 58%,#302719 100%) !important;
+  border-color:#b99550 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+#marketingHome .hero-visual .window-top {
+  border-bottom:1px solid #8c6d36 !important;
+}
+#marketingHome .hero-visual .window-brand,
+#marketingHome .hero-visual .window-live,
+#marketingHome .hero-visual .mock-sidebar b,
+#marketingHome .hero-visual .mock-sidebar span,
+#marketingHome .hero-visual .mock-greeting,
+#marketingHome .hero-visual .mock-stats small,
+#marketingHome .hero-visual .mock-stats b,
+#marketingHome .hero-visual .mock-lower b,
+#marketingHome .hero-visual .visual-caption b,
+#marketingHome .hero-visual .caption-mark {
+  color:#e7c77e !important;
+  -webkit-text-fill-color:#e7c77e !important;
+}
+#marketingHome .hero-visual .mock-sidebar .selected {
+  color:#17130d !important;
+  background:linear-gradient(135deg,#e6cb8d,#b68a3d) !important;
+  border:1px solid #e6cb8d !important;
+}
+#marketingHome .hero-visual .mock-stats i,
+#marketingHome .hero-visual .mock-lower span,
+#marketingHome .hero-visual .mock-greeting small,
+#marketingHome .hero-visual .visual-caption small {
+  color:#d8d0c0 !important;
+  -webkit-text-fill-color:#d8d0c0 !important;
+}
+#marketingHome .hero-visual .mock-bars i {
+  background:linear-gradient(90deg,#b99550,#e6cb8d) !important;
+}
+#marketingHome .hero-visual .mock-notice {
+  border:1px solid #8c6d36 !important;
+}
+#marketingHome .hero-visual .visual-glow {
+  background:radial-gradient(circle,rgba(190,151,72,.16),transparent 70%) !important;
+}
+/* All public information cards: dark surface, gold headings/icons, warm readable copy. */
+#marketingHome .landing-card,
+#marketingHome .role-grid article,
+#marketingHome .capability-list > div,
+#marketingHome .feature-card,
+#marketingHome .seo-detail,
+#marketingHome .seo-columns > div,
+#marketingHome .public-card,
+#marketingHome .marketing-card,
+#marketingHome .dashboard-card,
+#marketingHome .premium-widget,
+#marketingHome .registration-type-card,
+#marketingHome .trust-card,
+#marketingHome .founder-card,
+#marketingHome .cap-table-card,
+#marketingHome .cap-visual-card,
+#marketingHome .founder-section .card,
+#marketingHome .founder-section article {
+  background:linear-gradient(145deg,#29251f 0%,#171512 58%,#302719 100%) !important;
+  color:#e7c77e !important;
+  border:1px solid #b99550 !important;
+}
+#marketingHome .landing-card h3,
+#marketingHome .role-grid h3,
+#marketingHome .feature-card h3,
+#marketingHome .seo-detail h3,
+#marketingHome .seo-columns h3,
+#marketingHome .capability-list strong,
+#marketingHome .registration-type-card h3,
+#marketingHome .public-card h3 {
+  color:#e7c77e !important;
+  -webkit-text-fill-color:#e7c77e !important;
+}
+#marketingHome .landing-card p,
+#marketingHome .role-grid p,
+#marketingHome .feature-card p,
+#marketingHome .seo-detail p,
+#marketingHome .seo-columns p,
+#marketingHome .capability-list small,
+#marketingHome .registration-type-card p,
+#marketingHome .public-card p {
+  color:#e3ddcf !important;
+  -webkit-text-fill-color:#e3ddcf !important;
+}
+#marketingHome .landing-card .card-index,
+#marketingHome .landing-card .card-symbol,
+#marketingHome .role-grid article > span,
+#marketingHome .feature-number,
+#marketingHome .capability-list > div > b {
+  color:#e7c77e !important;
+  -webkit-text-fill-color:#e7c77e !important;
+}
+#marketingHome .landing-cta {
+  background:#fff !important;
+}
+#marketingHome .landing-cta h2,
+#marketingHome .landing-cta p {
+  color:#17130d !important;
+}
+#marketingHome footer {
+  background:#fff !important;
+  color:#29241b !important;
+}
+@media(max-width:760px) {
+  #marketingHome .hero-visual .window-body {
+    background:#171512 !important;
+  }
+}
