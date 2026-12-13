@@ -76,6 +76,21 @@
   const extra=remaining.length?'<details class="nav-group" open><summary>Other</summary><div class="nav-group-items">'+remaining.map(item=>'<button type="button" data-tab="'+esc(item)+'" class="'+(item===active?'active':'')+'">'+esc(item)+'</button>').join('')+'</div></details>':'';
   $('#nav').innerHTML=overview+sections+financialHistoryButton+extra;
   const mobileName=$('#mobileAccountName'),mobileRole=$('#mobileAccountRole');if(mobileName)mobileName.textContent=$('#welcomeName')?.textContent||'Account';if(mobileRole)mobileRole.textContent=$('#roleLabel')?.textContent||'Workspace';
+  const appDock=$('#mobileAppBottomNav');
+  if(appDock){
+   const dockConfig={
+    super_admin:[['Home','⌂','Overview'],['Alerts','♧','Notifications'],['Schools','▣','Schools'],['Plans','◇','Subscription Management']],
+    school_admin:[['Home','⌂','Overview'],['Alerts','♧','Notifications'],['Attendance','◷','Attendance'],['Fees','₹','Fees']]
+   };
+   const dock=(dockConfig[profile.role]||[]).filter(item=>tabs.includes(item[2]));
+   const roleHasOwnMobile=['student','parent','teacher','bus_driver'].includes(profile.role);
+   appDock.innerHTML=dock.map(([label,icon,tab])=>'<button type="button" class="mobile-app-dock-item '+(active===tab?'active':'')+'" data-dock-tab="'+esc(tab)+'"><span aria-hidden="true">'+icon+'</span><small>'+esc(label)+'</small></button>').join('')+
+    (roleHasOwnMobile?'':'<button type="button" class="mobile-app-dock-item" data-dock-more aria-expanded="false"><span aria-hidden="true">☰</span><small>More</small></button>');
+   appDock.hidden=roleHasOwnMobile;
+   appDock.querySelectorAll('[data-dock-tab]').forEach(button=>button.onclick=()=>{active=button.dataset.dockTab;closeMobileDrawer();renderNav();renderPanel();});
+   const more=appDock.querySelector('[data-dock-more]');
+   if(more)more.onclick=()=>{const opened=!$('#appView')?.classList.contains('mobile-drawer-open');if(opened)openMobileDrawer();else closeMobileDrawer();more.setAttribute('aria-expanded',String(opened));};
+  }
   const mobileNav=$('#mobileNav');
   if(mobileNav){
    mobileNav.innerHTML=tabs.map(item=>'<button type="button" data-mobile-tab="'+esc(item)+'" class="mobile-feature-card '+(item===active?'active':'')+'" aria-current="'+(item===active?'page':'false')+'">'+esc(displayTabLabel(item))+'</button>').join('');
