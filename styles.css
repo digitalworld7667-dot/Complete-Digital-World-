@@ -5454,3 +5454,74 @@ body:has(#appView:not([hidden])) #primaryAppNav .primary-nav-item.active {
     inset:0 !important;
   }
 }
+
+
+/* Premium unified welcome banner for every authenticated dashboard role. */
+#appView:not([hidden]) .welcome {
+  position:relative !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:20px !important;
+  min-height:112px !important;
+  margin:0 0 14px !important;
+  padding:22px 26px !important;
+  overflow:hidden !important;
+  border:1px solid #b99550 !important;
+  border-radius:18px !important;
+  color:#f2e2b8 !important;
+  background:linear-gradient(115deg,#171512 0%,#29231a 52%,#171512 100%) !important;
+  box-shadow:0 10px 26px rgba(25,20,12,.15),inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+#appView:not([hidden]) .welcome::after {
+  content:"" !important;
+  position:absolute !important;
+  top:-65px !important;
+  right:10% !important;
+  width:220px !important;
+  height:220px !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,rgba(205,168,91,.17),transparent 70%) !important;
+  pointer-events:none !important;
+}
+#appView:not([hidden]) .welcome > * {
+  position:relative !important;
+  z-index:1 !important;
+}
+#appView:not([hidden]) .welcome h1,
+#appView:not([hidden]) .welcome h2 {
+  color:#e6c77f !important;
+  -webkit-text-fill-color:#e6c77f !important;
+  font-weight:850 !important;
+  letter-spacing:-.45px !important;
+}
+#appView:not([hidden]) .welcome p,
+#appView:not([hidden]) .welcome small,
+#appView:not([hidden]) .welcome .muted {
+  color:#e0d5bf !important;
+  -webkit-text-fill-color:#e0d5bf !important;
+}
+#appView:not([hidden]) .welcome button,
+#appView:not([hidden]) .welcome .outline,
+#appView:not([hidden]) .welcome a {
+  position:relative !important;
+  z-index:2 !important;
+  border:1px solid #c5a45e !important;
+  border-radius:10px !important;
+  color:#211a10 !important;
+  background:linear-gradient(135deg,#f0d99f,#bd9650) !important;
+  box-shadow:0 4px 12px rgba(0,0,0,.16) !important;
+}
+@media(max-width:760px) {
+  #appView:not([hidden]) .welcome {
+    min-height:88px !important;
+    padding:15px 16px !important;
+    border-radius:15px !important;
+    gap:12px !important;
+  }
+  #appView:not([hidden]) .welcome h1,
+  #appView:not([hidden]) .welcome h2 {
+    font-size:clamp(19px,5vw,25px) !important;
+    line-height:1.2 !important;
+  }
+}
