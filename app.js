@@ -2136,15 +2136,13 @@ async function renderAccounts(panel){
  $('#logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;profile=null;studentLink=null;$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;$('#topUser').textContent='';window.scrollTo(0,0)};
  $('#year').textContent=new Date().getFullYear();
  if(!client){message('Supabase SDK or configuration missing. Check supabase-config.js.','error');$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;document.documentElement.classList.remove('session-checking');console.error('Session restore skipped: Supabase client is unavailable.');return}
-  (async()=>{let restoreTimer;try{
-    const sessionResult=await Promise.race([
-      client.auth.getSession(),
-      new Promise((_,reject)=>{restoreTimer=setTimeout(()=>reject(new Error('Session check timed out. Please check your connection and refresh.')),12000)})
-    ]);
-    clearTimeout(restoreTimer);restoreTimer=null;
-    const {data,error}=sessionResult;if(error)throw error;
-    if(data.session?.user){
-      try{await loadIdentity(data.session.user);}
+ let initialSessionHandled=false;
+ function restoreInitialSession(session){
+  if(initialSessionHandled)return;
+  initialSessionHandled=true;
+  (async()=>{try{
+    if(session?.user){
+      try{await loadIdentity(session.user);}
       catch(restoreError){
         user=null;profile=null;studentLink=null;
         $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
@@ -2153,11 +2151,24 @@ async function renderAccounts(panel){
         message('Your saved session was found, but your workspace could not be loaded. Please sign in again. If this continues, contact Support.','error');
       }
     }else{$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;}
-  }catch(e){
+  }catch(restoreError){
     user=null;profile=null;studentLink=null;
-    $('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;
-    console.error('Session restoration failed; showing the public homepage.',e);
-  }finally{clearTimeout(restoreTimer);document.documentElement.classList.remove('session-checking');}})();
- client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){document.documentElement.classList.remove('session-checking');$('#marketingHome').hidden=true;$('#authView').hidden=false;$('#appView').hidden=true;$('#loginForm').hidden=true;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=false;message('Choose a new password for your account.','success');return;}if(event==='SIGNED_OUT'&&user?.id){window.location.reload();return;}if(event==='SIGNED_IN'&&session?.user?.id&&user?.id&&session.user.id!==user.id){window.location.reload();}});
+    $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
+    $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;
+    console.error('Saved session restoration failed.',restoreError);
+    message('We could not restore your saved session. Check your connection and try again.','error');
+  }finally{document.documentElement.classList.remove('session-checking');}})();
+ }
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='INITIAL_SESSION'){
+   // Wait until Supabase has finished reading its persisted browser session.
+   // Run dashboard loading after the auth callback returns to avoid auth-lock deadlocks.
+   queueMicrotask(()=>restoreInitialSession(session));
+   return;
+  }
+  if(event==='PASSWORD_RECOVERY'){document.documentElement.classList.remove('session-checking');$('#marketingHome').hidden=true;$('#authView').hidden=false;$('#appView').hidden=true;$('#loginForm').hidden=true;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=false;message('Choose a new password for your account.','success');return;}
+  if(event==='SIGNED_OUT'&&user?.id){window.location.reload();return;}
+  if(event==='SIGNED_IN'&&session?.user?.id&&user?.id&&session.user.id!==user.id){window.location.reload();}
+ });
  $('#newPasswordForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const password=String(new FormData(form).get('password')||'');const submit=form.querySelector('[type=submit]');if(password.length<10){message('Password must be at least 10 characters.','error');return}submit.disabled=true;try{const {data,error}=await client.functions.invoke('complete-first-login',{body:{password}});if(error||data?.error)throw new Error(data?.error||error.message);message('New password saved. Welcome to MS Digital Tech!','success');form.reset();form.hidden=true;await loadIdentity(user)}catch(err){let detail='';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();detail=String(payload?.error||payload?.message||'')}else if(response&&typeof response.json==='function'){const payload=await response.json();detail=String(payload?.error||payload?.message||'')}}catch{}message(detail||friendlyError(err),'error')}finally{submit.disabled=false}};
 })();
