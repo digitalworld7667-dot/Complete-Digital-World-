@@ -9,6 +9,7 @@
  if(authStorageKey)authOptions.storageKey=authStorageKey;
  const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:authOptions}):null;
  function hasSavedAuthSession(){try{const raw=authStorage&&authStorageKey?authStorage.getItem(authStorageKey):null;const saved=raw?JSON.parse(raw):null;return Boolean(saved?.refresh_token);}catch(storageError){console.warn('Could not verify the saved login session.',storageError);return false;}}
+ function readSavedAuthTokens(){try{const raw=authStorage&&authStorageKey?authStorage.getItem(authStorageKey):null;const saved=raw?JSON.parse(raw):null;const session=saved?.currentSession||saved;return session?.access_token&&session?.refresh_token?{access_token:session.access_token,refresh_token:session.refresh_token}:null;}catch(storageError){console.warn('Could not read the saved login tokens.',storageError);return null;}}
  async function requestDurableAuthStorage(){try{if(navigator.storage?.persist)await navigator.storage.persist();}catch(storageError){console.warn('Persistent browser storage permission was unavailable.',storageError);}}
  let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
@@ -2154,6 +2155,16 @@ async function renderAccounts(panel){
       const {data:stored,error:storedError}=await client.auth.getSession();
       if(storedError)throw storedError;
       restoredSession=stored?.session||null;
+      // Recover directly from the persisted token pair if the initial auth event
+      // arrived without a session and getSession has not hydrated it yet.
+      if(!restoredSession?.user){
+        const savedTokens=readSavedAuthTokens();
+        if(savedTokens){
+          const {data:recovered,error:recoverError}=await client.auth.setSession(savedTokens);
+          if(recoverError)throw recoverError;
+          restoredSession=recovered?.session||null;
+        }
+      }
     }
     if(restoredSession?.user){
       try{await loadIdentity(restoredSession.user);}
