@@ -145,6 +145,12 @@ let authMessageTimer=null,appMessageTimer=null;function showTimedMessage(el,text
  function roleKey(){return profile?.role||''} function isAdmin(){return ['super_admin','school_admin'].includes(roleKey())}
  let presenceHeartbeatTimer=null;
 let presenceSessionId=null;
+async function stopPresenceHeartbeat(){
+ if(presenceHeartbeatTimer){clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=null;}
+ if(presenceSessionId&&user?.id){try{await client.from('platform_user_sessions').delete().eq('session_id',presenceSessionId);}catch(error){console.warn('Presence cleanup unavailable',error);}}
+ try{sessionStorage.removeItem('msdt_presence_session_id');sessionStorage.removeItem('msdt_presence_started_at');}catch{}
+ presenceSessionId=null;
+}
 function startPresenceHeartbeat(){
  if(!user?.id||!profile?.role)return;
  if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);
@@ -2205,7 +2211,7 @@ async function renderAccounts(panel){
  $('#resetForm').onsubmit=async e=>{e.preventDefault();if(!ensureCaptcha('reset'))return;try{const email=new FormData(e.currentTarget).get('email');const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:captchaTokens.reset});if(error)throw error;message('Password reset email sent. Check your inbox.','success');resetCaptcha('reset')}catch(err){message(err.message,'error');resetCaptcha('reset')}};
 
  let captchaPollAttempts=0;const captchaPoll=setInterval(()=>{captchaPollAttempts++;renderVisibleCaptchas();const anyVisible=['login','reset','school','support'].some(kind=>{const mount=$('#'+kind+'Captcha');return mount&&!mount.closest('[hidden]')});if(!anyVisible||captchaPollAttempts>=120){clearInterval(captchaPoll);if(anyVisible){for(const kind of ['login','reset','school','support']){const mount=$('#'+kind+'Captcha');if(mount&&!mount.closest('[hidden]')&&captchaWidgets[kind]===null)captchaStatus(kind,'The security verification service did not load. Check your connection and retry.');}}}},250);
- $('#logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;profile=null;studentLink=null;$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;$('#topUser').textContent='';window.scrollTo(0,0)};
+ $('#logoutBtn').onclick=async()=>{await stopPresenceHeartbeat();await client.auth.signOut();user=null;profile=null;studentLink=null;$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;$('#topUser').textContent='';window.scrollTo(0,0)};
  $('#year').textContent=new Date().getFullYear();
  if(!client){message('Supabase SDK or configuration missing. Check supabase-config.js.','error');$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;document.documentElement.classList.remove('session-checking');console.error('Session restore skipped: Supabase client is unavailable.');return}
  let initialSessionHandled=false;
