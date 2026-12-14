@@ -1,7 +1,15 @@
 (() => {
  'use strict';
  const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ let authStorage=null,authStorageKey=null;
+ try{authStorage=window.localStorage;}catch(storageError){console.warn('Browser local storage is unavailable for persistent login.',storageError);}
+ try{if(cfg.url)authStorageKey='sb-'+new URL(cfg.url).hostname.split('.')[0]+'-auth-token';}catch(storageKeyError){console.warn('Could not determine the Supabase auth storage key.',storageKeyError);}
+ const authOptions={persistSession:true,autoRefreshToken:true,detectSessionInUrl:true};
+ if(authStorage)authOptions.storage=authStorage;
+ if(authStorageKey)authOptions.storageKey=authStorageKey;
+ const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:authOptions}):null;
+ function hasSavedAuthSession(){try{const raw=authStorage&&authStorageKey?authStorage.getItem(authStorageKey):null;const saved=raw?JSON.parse(raw):null;return Boolean(saved?.refresh_token);}catch(storageError){console.warn('Could not verify the saved login session.',storageError);return false;}}
+ async function requestDurableAuthStorage(){try{if(navigator.storage?.persist)await navigator.storage.persist();}catch(storageError){console.warn('Persistent browser storage permission was unavailable.',storageError);}}
  let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
@@ -142,7 +150,7 @@ let authMessageTimer=null,appMessageTimer=null;function showTimedMessage(el,text
   await renderApp();
  }
  // Bind secure login immediately after identity helpers, before the large dashboard module can fail.
- $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();hideMessage();if(!ensureCaptcha('login'))return;const b=e.submitter;b.disabled=true;try{const fd=new FormData(e.currentTarget);const {data,error}=await client.functions.invoke('secure-login',{body:{login_id:String(fd.get('login_id')).trim(),password:fd.get('password'),captchaToken:captchaTokens.login}});if(error){const response=error.context;let payload=null;try{if(response&&typeof response.json==='function')payload=await response.json()}catch{}const invokeError=new Error(payload?.error||error.message||'Login request failed.');invokeError.status=response?.status||error.status||0;throw invokeError}if(data?.error)throw new Error(data.error);if(!data?.session?.access_token)throw new Error('Secure login function returned no session.');const {data:s,error:se}=await client.auth.setSession(data.session);if(se)throw se;await loadIdentity(s.user||data.user)}catch(err){const status=Number(err?.status||err?.context?.status||0);const raw=String(err?.message||'');let friendly='We could not complete your login request. Please try again. If the issue continues, contact Support.';if(status===401||/login id\/email ya password galat|invalid login credentials|invalid credentials/i.test(raw)){friendly='The Login ID or password is incorrect. Check your details and try again.'}else if(status===429||/too many requests|24 hours|24 ghante|locked/i.test(raw)){friendly='Too many unsuccessful attempts. For your security, this account is temporarily locked for 24 hours. Contact your Super Admin for assistance.'}else if(status===403){friendly='Your account is inactive. Please contact your School Admin or Super Admin.'}else if(/captcha/i.test(raw)){friendly='CAPTCHA verification failed. Please complete the CAPTCHA again.'}else if(status===503||status>=500){friendly='The login or account security service is temporarily unavailable. Please try again shortly.'}else if(/failed to fetch|networkerror|network request failed|load failed|fetch failed|connection/i.test(raw)){friendly='We could not connect to the login service. Check your internet connection and try again.'}message(friendly,'error');resetCaptcha('login')}finally{b.disabled=false}});
+ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();hideMessage();if(!ensureCaptcha('login'))return;const b=e.submitter;b.disabled=true;try{const fd=new FormData(e.currentTarget);const {data,error}=await client.functions.invoke('secure-login',{body:{login_id:String(fd.get('login_id')).trim(),password:fd.get('password'),captchaToken:captchaTokens.login}});if(error){const response=error.context;let payload=null;try{if(response&&typeof response.json==='function')payload=await response.json()}catch{}const invokeError=new Error(payload?.error||error.message||'Login request failed.');invokeError.status=response?.status||error.status||0;throw invokeError}if(data?.error)throw new Error(data.error);if(!data?.session?.access_token)throw new Error('Secure login function returned no session.');const {data:s,error:se}=await client.auth.setSession(data.session);if(se)throw se;await requestDurableAuthStorage();if(!hasSavedAuthSession())throw new Error('Your browser did not save the persistent login session. Allow site storage for msdigitaltech.in.net and try again.');await loadIdentity(s.user||data.user)}catch(err){const status=Number(err?.status||err?.context?.status||0);const raw=String(err?.message||'');let friendly='We could not complete your login request. Please try again. If the issue continues, contact Support.';if(/did not save the persistent login session|allow site storage/i.test(raw)){friendly='Your browser is not saving the secure login session. Allow site storage for msdigitaltech.in.net, then sign in again.'}else if(status===401||/login id\/email ya password galat|invalid login credentials|invalid credentials/i.test(raw)){friendly='The Login ID or password is incorrect. Check your details and try again.'}else if(status===429||/too many requests|24 hours|24 ghante|locked/i.test(raw)){friendly='Too many unsuccessful attempts. For your security, this account is temporarily locked for 24 hours. Contact your Super Admin for assistance.'}else if(status===403){friendly='Your account is inactive. Please contact your School Admin or Super Admin.'}else if(/captcha/i.test(raw)){friendly='CAPTCHA verification failed. Please complete the CAPTCHA again.'}else if(status===503||status>=500){friendly='The login or account security service is temporarily unavailable. Please try again shortly.'}else if(/failed to fetch|networkerror|network request failed|load failed|fetch failed|connection/i.test(raw)){friendly='We could not connect to the login service. Check your internet connection and try again.'}message(friendly,'error');resetCaptcha('login')}finally{b.disabled=false}});
 
  async function renderApp(){ $('#marketingHome').hidden=true;$('#authView').hidden=true;$('#appView').hidden=false;$('#topUser').textContent=profile.full_name+' · '+displayRoleLabel(profile.role);startNotificationRealtime();refreshNotificationBadge();startSupportRealtime();$('#roleLabel').textContent=displayRoleLabel(profile.role).toUpperCase();$('#welcomeName').textContent='Welcome, '+profile.full_name;$('#schoolLabel').textContent=profile.school_id?(institutionInfo?.name||'Institution')+' · '+String(institutionInfo?.institution_type||'school').toUpperCase()+' · ID: '+profile.school_id:'Platform-wide administration';let allowedTabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();allowedTabs=allowedTabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}if(!allowedTabs.includes(active))active='Overview';setupMobileAppShell();renderSidebar(allowedTabs);renderPanel(); }
  async function renderNav(){setupMobileAppShell();let tabs=[...((roleTabs[profile.role]||[])),...(profile.role==='school_admin'&&institutionInfo?.institution_type==='coaching'?['Courses & Batches']:profile.role==='school_admin'&&institutionInfo?.institution_type==='college'?['Departments & Programs']:[])];if(profile.role==='school_admin'){const p=await getSchoolPlan();tabs=tabs.filter(t=>!tabPlanFeature[t]||p.level>=(tabPlanFeature[t]==='premium'?3:2));}renderSidebar(tabs);}
@@ -2141,8 +2149,14 @@ async function renderAccounts(panel){
   if(initialSessionHandled)return;
   initialSessionHandled=true;
   (async()=>{try{
-    if(session?.user){
-      try{await loadIdentity(session.user);}
+    let restoredSession=session;
+    if(!restoredSession?.user&&hasSavedAuthSession()){
+      const {data:stored,error:storedError}=await client.auth.getSession();
+      if(storedError)throw storedError;
+      restoredSession=stored?.session||null;
+    }
+    if(restoredSession?.user){
+      try{await loadIdentity(restoredSession.user);}
       catch(restoreError){
         user=null;profile=null;studentLink=null;
         $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
@@ -2159,6 +2173,7 @@ async function renderAccounts(panel){
     message('We could not restore your saved session. Check your connection and try again.','error');
   }finally{document.documentElement.classList.remove('session-checking');}})();
  }
+ void requestDurableAuthStorage();
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION'){
    // Wait until Supabase has finished reading its persisted browser session.
