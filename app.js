@@ -2146,42 +2146,57 @@ async function renderAccounts(panel){
  $('#year').textContent=new Date().getFullYear();
  if(!client){message('Supabase SDK or configuration missing. Check supabase-config.js.','error');$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;document.documentElement.classList.remove('session-checking');console.error('Session restore skipped: Supabase client is unavailable.');return}
  let initialSessionHandled=false;
+ const waitForAuthRestore=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function resolvePersistedSession(initialSession){
+  let restoredSession=initialSession?.user?initialSession:null;
+  let lastRestoreError=null;
+  let savedTokensAttempted=false;
+  for(let attempt=0;attempt<5&&!restoredSession?.user;attempt++){
+   try{
+    const {data,error}=await client.auth.getSession();
+    if(error)lastRestoreError=error;
+    else if(data?.session?.user)restoredSession=data.session;
+   }catch(error){lastRestoreError=error;}
+   if(restoredSession?.user)break;
+   if(!savedTokensAttempted){
+    savedTokensAttempted=true;
+    const savedTokens=readSavedAuthTokens();
+    if(savedTokens){
+     try{
+      const {data,error}=await client.auth.setSession(savedTokens);
+      if(error)lastRestoreError=error;
+      else if(data?.session?.user)restoredSession=data.session;
+     }catch(error){lastRestoreError=error;}
+    }
+   }
+   if(!restoredSession?.user&&attempt<4)await waitForAuthRestore(350*(attempt+1));
+  }
+  if(!restoredSession?.user&&lastRestoreError)throw lastRestoreError;
+  return restoredSession;
+ }
  function restoreInitialSession(session){
   if(initialSessionHandled)return;
   initialSessionHandled=true;
   (async()=>{try{
-    let restoredSession=session;
-    if(!restoredSession?.user&&hasSavedAuthSession()){
-      const {data:stored,error:storedError}=await client.auth.getSession();
-      if(storedError)throw storedError;
-      restoredSession=stored?.session||null;
-      // Recover directly from the persisted token pair if the initial auth event
-      // arrived without a session and getSession has not hydrated it yet.
-      if(!restoredSession?.user){
-        const savedTokens=readSavedAuthTokens();
-        if(savedTokens){
-          const {data:recovered,error:recoverError}=await client.auth.setSession(savedTokens);
-          if(recoverError)throw recoverError;
-          restoredSession=recovered?.session||null;
-        }
-      }
+   const restoredSession=await resolvePersistedSession(session);
+   if(restoredSession?.user){
+    try{await loadIdentity(restoredSession.user);}
+    catch(restoreError){
+     user=null;profile=null;studentLink=null;
+     $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
+     $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;
+     console.error('A saved session was found, but the dashboard could not be restored.',restoreError);
+     message('Your saved login is present, but the workspace could not finish loading. Check your connection and retry; sign in again only if the session has expired.','error');
     }
-    if(restoredSession?.user){
-      try{await loadIdentity(restoredSession.user);}
-      catch(restoreError){
-        user=null;profile=null;studentLink=null;
-        $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
-        $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;
-        console.error('A saved session was found, but the dashboard could not be restored.',restoreError);
-        message('Your saved session was found, but your workspace could not be loaded. Please sign in again. If this continues, contact Support.','error');
-      }
-    }else{$('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;}
+   }else{
+    $('#appView').hidden=true;$('#authView').hidden=true;$('#marketingHome').hidden=false;
+   }
   }catch(restoreError){
-    user=null;profile=null;studentLink=null;
-    $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
-    $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;
-    console.error('Saved session restoration failed.',restoreError);
-    message('We could not restore your saved session. Check your connection and try again.','error');
+   user=null;profile=null;studentLink=null;
+   $('#appView').hidden=true;$('#marketingHome').hidden=true;$('#authView').hidden=false;
+   $('#loginForm').hidden=false;$('#resetForm').hidden=true;$('#newPasswordForm').hidden=true;
+   console.error('Saved session restoration failed after retries.',restoreError);
+   message('We could not restore the saved login. Check your internet connection and site storage, then retry.','error');
   }finally{document.documentElement.classList.remove('session-checking');}})();
  }
  void requestDurableAuthStorage();
