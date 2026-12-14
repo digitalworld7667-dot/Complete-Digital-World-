@@ -3138,3 +3138,24 @@ body:has(#appView:not([hidden]))>main.wrap{background:transparent!important}
   #appView:not([hidden]) .welcome{border-radius:14px!important}
   #appView:not([hidden]) #panel{border-radius:16px!important}
 }
+
+
+/* Super Admin live usage monitor */
+.live-usage-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.live-usage-summary article,.live-usage-section{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;min-width:0}
+.live-usage-summary article{display:flex;flex-direction:column;gap:7px}
+.live-usage-summary small{font-size:11px;font-weight:800;letter-spacing:.07em;color:#64748b}
+.live-usage-summary strong{font-size:clamp(25px,3vw,34px);line-height:1.1;color:#111827;font-variant-numeric:tabular-nums}
+.live-usage-summary span,.live-usage-section .muted{font-size:12px;color:#64748b}
+.live-usage-section{margin:16px 0}
+.live-usage-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.live-usage-section-heading h3{margin:0 0 5px;font-size:17px;color:#111827}
+.live-usage-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.live-usage-role{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #edf0f3;border-radius:12px;padding:13px}
+.live-usage-role span{font-size:13px;color:#374151}
+.live-usage-role strong{font-size:20px;color:#111827;font-variant-numeric:tabular-nums}
+.live-usage-pulse{white-space:nowrap;color:#15803d;font-size:11px;font-weight:800;letter-spacing:.08em}
+.live-usage-updated{font-size:12px;color:#64748b;white-space:nowrap}
+.live-usage-footnote{font-size:12px;line-height:1.6;color:#64748b;margin:14px 2px}
+@media(max-width:760px){.live-usage-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.live-usage-summary article,.live-usage-section{padding:13px;border-radius:13px}.live-usage-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-usage-section-heading{flex-direction:column}.live-usage-updated{white-space:normal}}
+@media(max-width:380px){.live-usage-role-grid{grid-template-columns:1fr}.live-usage-summary strong{font-size:25px}}
