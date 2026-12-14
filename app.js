@@ -1415,7 +1415,6 @@ async function renderSecurityMonitoring(panel){
    '<p class="muted small">Snapshot generated: '+dt(s.generated_at)+'. For DDoS, firewall and bot events, connect Cloudflare Security Events and configure provider alerts separately.</p>';
   $('#refreshSecurityMonitoring')?.addEventListener('click',()=>renderSecurityMonitoring(panel).catch(e=>appMessage(friendlyError(e),'error')));
  }
- async 
 async function renderFinancialHistory(panel){
  const superAdmin=profile.role==='super_admin',schoolId=profile.school_id;
  if(!superAdmin&&!schoolId)throw new Error('School account mapping is missing.');
