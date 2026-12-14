@@ -1,7 +1,25 @@
 (() => {
  'use strict';
  const cfg=window.CDW_SUPABASE_CONFIG||{}; const $=s=>document.querySelector(s); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+ function createAuthStorage(){
+  let databasePromise;
+  const openDatabase=()=>databasePromise||(databasePromise=new Promise((resolve,reject)=>{
+   if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}
+   const request=indexedDB.open('ms-digital-tech-auth',1);
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('sessions'))request.result.createObjectStore('sessions');};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error('Could not open auth storage'));
+  }));
+  const readDatabase=async key=>{const db=await openDatabase();return await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readonly');const req=tx.objectStore('sessions').get(key);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error);});};
+  const writeDatabase=async(key,value,remove=false)=>{const db=await openDatabase();return await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readwrite');const store=tx.objectStore('sessions');const req=remove?store.delete(key):store.put(value,key);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error||new Error('Auth storage transaction failed'));});};
+  return {
+   async getItem(key){try{const saved=await readDatabase(key);if(saved!==null)return saved;}catch(error){console.warn('IndexedDB auth read unavailable; using browser storage.',error);}try{const saved=window.localStorage.getItem(key);if(saved!==null){try{await writeDatabase(key,saved);}catch{}return saved;}}catch(error){console.warn('Browser auth storage could not be read.',error);}return null;},
+   async setItem(key,value){let stored=false;try{await writeDatabase(key,value);stored=true;}catch(error){console.warn('IndexedDB auth write unavailable.',error);}try{window.localStorage.setItem(key,value);stored=true;}catch(error){console.warn('Browser auth storage write unavailable.',error);}if(!stored)throw new Error('Secure session storage is unavailable on this device.');},
+   async removeItem(key){try{await writeDatabase(key,null,true);}catch(error){console.warn('IndexedDB auth cleanup unavailable.',error);}try{window.localStorage.removeItem(key);}catch(error){console.warn('Browser auth cleanup unavailable.',error);}}
+  };
+ }
+ const authStorageKey=cfg.url?('sb-'+new URL(cfg.url).hostname.split('.')[0]+'-auth-token'):'ms-digital-tech-auth-token';
+ const client=(window.supabase&&cfg.url&&cfg.publishableKey)?window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:authStorageKey,storage:createAuthStorage()}}):null;
  let user=null,profile=null,studentLink=null,active='Overview',selectedSchool=null,institutionInfo=null,notificationChannel=null,supportChannel=null,notificationLimit=25;
  const HCAPTCHA_SITE_KEY='7b1a048a-fdb6-4c8e-a1b6-b1f8beb029d8';
  const captchaTokens={login:'',reset:'',school:'',support:''}; let captchaWidgets={login:null,reset:null,school:null,support:null};
