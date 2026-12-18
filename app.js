@@ -1882,7 +1882,7 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
    }catch(err){currentSummary=[];currentDetails=[];currentExportDetails=[];box.innerHTML='<p class="message error">'+esc(friendlyError(err))+'</p>';appMessage(friendlyError(err),'error');}
    finally{run.disabled=false;}
   };
-  $('#downloadAttendanceReport').onclick=()=>{
+  $('#downloadAttendanceReport').onclick=async()=>{
    if(!currentSummary.length){appMessage('Please load the report first.','error');return;}
    try{
     if(!window.XLSX){
