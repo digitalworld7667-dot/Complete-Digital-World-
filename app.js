@@ -1862,7 +1862,7 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
     const currentAvg=avg(currentSummary.filter(x=>x.marked>0).map(x=>x.rate)),hasPrevious=previousRates.length>0,previousAvg=avg(previousRates),delta=hasPrevious?Math.round((currentAvg-previousAvg)*10)/10:0;
     const first=currentSummary[0]?.rate||0,last=[...currentSummary].reverse().find(x=>x.marked>0)?.rate||0;
     const selectedDay=$('#reportSelectedDay')?.value||to;activeDay=selectedDay;
-    const makeDetails=day=>roster.map(st=>{const status=byStudentDate.get(day+'|'+st.id)||'not marked';return {date:day,name:st.student_name,class:st.class_name,section:st.section||'',roll:st.roll_number||'',status};});
+    const makeDetails=day=>roster.map(st=>{const status=byStudentDate.get(day+'|'+st.id)||'not marked';return {studentId:st.id,date:day,name:st.student_name,class:st.class_name,section:st.section||'',roll:st.roll_number||'',admission:st.admission_number||'',status};});
     currentExportDetails=currentSummary.flatMap(x=>makeDetails(x.date));currentDetails=makeDetails(to);
     const totals=currentSummary.reduce((o,x)=>{for(const k of ['present','late','absent','leave','unmarked','marked'])o[k]+=x[k];return o;},{present:0,late:0,absent:0,leave:0,unmarked:0,marked:0});
     const rateLabel=currentAvg.toFixed(1)+'%';
@@ -1895,15 +1895,20 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
       document.head.appendChild(script);
      });
     }
-    const summaryRows=[['MS DIGITAL TECH · SCHOOL ATTENDANCE REPORT'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Total Active Students','Present','Late','Absent','Leave','Not Marked','Attendance Rate'],...currentSummary.map(x=>[x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'])];
-    const detailRows=[['MS DIGITAL TECH · STUDENT-WISE ATTENDANCE'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Student Name','Class','Section','Roll Number','Status'],...currentExportDetails.map(x=>[x.date,x.name,x.class,x.section,x.roll,x.status])];
+    const term=($('#reportSearch')?.value||'').trim().toLowerCase();
+    const exportedDetails=currentExportDetails.filter(x=>!term||[x.name,x.class,x.section,x.roll,x.admission,x.status].join(' ').toLowerCase().includes(term));
+    const selectedStudentIds=new Set(exportedDetails.map(x=>x.studentId));
+    if(!exportedDetails.length){appMessage('No students match the current student search. Clear the search or try another name / roll number.','error');return;}
+    const filteredSummary=currentSummary.map(day=>{const rows=exportedDetails.filter(x=>x.date===day.date);const count=status=>rows.filter(x=>x.status===status).length;const leave=count('leave'),eligible=Math.max(0,selectedStudentIds.size-leave),present=count('present'),late=count('late');return {date:day.date,total:selectedStudentIds.size,present,late,absent:count('absent'),leave,unmarked:count('not marked'),rate:eligible?Math.round((present+late)/eligible*1000)/10:0};});
+    const summaryRows=[['MS DIGITAL TECH · SCHOOL ATTENDANCE REPORT'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],['Students included: '+selectedStudentIds.size],[],['Date','Students Included','Present','Late','Absent','Leave','Not Marked','Attendance Rate'],...filteredSummary.map(x=>[x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'])];
+    const detailRows=[['MS DIGITAL TECH · STUDENT-WISE ATTENDANCE'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],['Students included: '+selectedStudentIds.size],[],['Date','Student Name','Class','Section','Roll Number','Admission Number','Status'],...exportedDetails.map(x=>[x.date,x.name,x.class,x.section,x.roll,x.admission,x.status])];
     const wb=XLSX.utils.book_new(),summaryWs=XLSX.utils.aoa_to_sheet(summaryRows),detailsWs=XLSX.utils.aoa_to_sheet(detailRows);
-    summaryWs['!cols']=[{wch:14},{wch:23},{wch:12},{wch:10},{wch:12},{wch:12},{wch:16},{wch:18}];
-    detailsWs['!cols']=[{wch:14},{wch:30},{wch:16},{wch:16},{wch:16},{wch:16}];
+    summaryWs['!cols']=[{wch:14},{wch:20},{wch:12},{wch:10},{wch:12},{wch:12},{wch:16},{wch:18}];
+    detailsWs['!cols']=[{wch:14},{wch:30},{wch:16},{wch:16},{wch:16},{wch:22},{wch:16}];
     summaryWs['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
-    detailsWs['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:0},e:{r:1,c:5}}];
-    summaryWs['!autofilter']={ref:'A4:H'+summaryRows.length};detailsWs['!autofilter']={ref:'A4:F'+detailRows.length};
-    summaryWs['!freeze']={xSplit:0,ySplit:4};detailsWs['!freeze']={xSplit:0,ySplit:4};
+    detailsWs['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}}];
+    summaryWs['!autofilter']={ref:'A5:H'+summaryRows.length};detailsWs['!autofilter']={ref:'A5:G'+detailRows.length};
+    summaryWs['!freeze']={xSplit:0,ySplit:5};detailsWs['!freeze']={xSplit:0,ySplit:5};
     XLSX.utils.book_append_sheet(wb,summaryWs,'Daily Summary');XLSX.utils.book_append_sheet(wb,detailsWs,'Student Details');
     XLSX.writeFile(wb,'MS-Digital-Tech-Attendance-'+loadedFrom+'-to-'+loadedTo+'.xlsx');
     appMessage('Formatted Excel workbook downloaded successfully.','success');
