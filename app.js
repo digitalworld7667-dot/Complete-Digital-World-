@@ -1885,7 +1885,16 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
   $('#downloadAttendanceReport').onclick=()=>{
    if(!currentSummary.length){appMessage('Please load the report first.','error');return;}
    try{
-    if(!window.XLSX){appMessage('Excel export library is not ready. Refresh the page and try again.','error');return;}
+    if(!window.XLSX){
+     appMessage('Loading Excel export library…','info');
+     await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      script.onload=()=>window.XLSX?resolve():reject(new Error('Excel library did not initialize.'));
+      script.onerror=()=>reject(new Error('Could not load Excel library. Check your internet connection and try again.'));
+      document.head.appendChild(script);
+     });
+    }
     const summaryRows=[['MS DIGITAL TECH · SCHOOL ATTENDANCE REPORT'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Total Active Students','Present','Late','Absent','Leave','Not Marked','Attendance Rate'],...currentSummary.map(x=>[x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'])];
     const detailRows=[['MS DIGITAL TECH · STUDENT-WISE ATTENDANCE'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Student Name','Class','Section','Roll Number','Status'],...currentExportDetails.map(x=>[x.date,x.name,x.class,x.section,x.roll,x.status])];
     const wb=XLSX.utils.book_new(),summaryWs=XLSX.utils.aoa_to_sheet(summaryRows),detailsWs=XLSX.utils.aoa_to_sheet(detailRows);
