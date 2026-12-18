@@ -1818,7 +1818,7 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
   const shiftDate=(value,days)=>{const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+days);return d.toISOString().slice(0,10)};
   const today=isoToday();
   const schoolField=isSuper?'<label>School<select id="reportSchool" required><option value="">Select school</option>'+schools.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
-  panel.innerHTML='<div class="panel-head"><div><h2>School attendance & performance</h2><p class="muted">Review daily school attendance, missing records, and performance trends in one report.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="card"><div class="form-grid">'+schoolField+'<label>Quick period<select id="reportPreset"><option value="single">Single date</option><option value="today">Today</option><option value="10">Last 10 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="previousMonth">Previous month (full month)</option><option value="custom">Custom date range</option></select></label><label>From date<input id="reportFrom" type="date" value="'+today+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Load full school report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download CSV / Excel</button><button class="outline" id="printAttendanceReport" type="button" disabled>Print / Save PDF</button></div></div></div><div id="attendanceReportResult"><p class="empty">Select Load Full School Report to view the school’s complete attendance for today.</p></div>';
+  panel.innerHTML='<div class="panel-head"><div><h2>School attendance & performance</h2><p class="muted">Review daily school attendance, missing records, and performance trends in one report.</p></div><button class="outline" id="reportBack" type="button">← Attendance options</button></div><div class="card"><div class="form-grid">'+schoolField+'<label>Quick period<select id="reportPreset"><option value="single">Single date</option><option value="today">Today</option><option value="10">Last 10 days</option><option value="30">Last 30 days</option><option value="thisMonth">This month</option><option value="previousMonth">Previous month (full month)</option><option value="custom">Custom date range</option></select></label><label>From date<input id="reportFrom" type="date" value="'+today+'" required></label><label>To date<input id="reportTo" type="date" value="'+today+'" required></label><div class="wide actions"><button class="primary" id="runAttendanceReport" type="button">Load full school report</button><button class="outline" id="downloadAttendanceReport" type="button" disabled>Download Excel (.xlsx)</button><button class="outline" id="printAttendanceReport" type="button" disabled>Print / Save PDF</button></div></div></div><div id="attendanceReportResult"><p class="empty">Select Load Full School Report to view the school’s complete attendance for today.</p></div>';
   $('#reportBack').onclick=()=>renderAttendanceModes(panel);
   const getSchool=()=>isSuper?$('#reportSchool').value:profile.school_id;
   let currentSummary=[],currentDetails=[],currentExportDetails=[],currentSchoolName='School',activeDay=today,loadedFrom='',loadedTo='';
@@ -1884,8 +1884,21 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
   };
   $('#downloadAttendanceReport').onclick=()=>{
    if(!currentSummary.length){appMessage('Please load the report first.','error');return;}
-   try{const blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='school-attendance-'+loadedFrom+'-to-'+loadedTo+'.csv';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);appMessage('Attendance CSV download start ho gaya.','success');}
-   catch(e){appMessage('Download failed: '+(friendlyError(e)),'error');}
+   try{
+    if(!window.XLSX){appMessage('Excel export library is not ready. Refresh the page and try again.','error');return;}
+    const summaryRows=[['MS DIGITAL TECH · SCHOOL ATTENDANCE REPORT'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Total Active Students','Present','Late','Absent','Leave','Not Marked','Attendance Rate'],...currentSummary.map(x=>[x.date,x.total,x.present,x.late,x.absent,x.leave,x.unmarked,x.rate+'%'])];
+    const detailRows=[['MS DIGITAL TECH · STUDENT-WISE ATTENDANCE'],[currentSchoolName+' · '+loadedFrom+' to '+loadedTo],[],['Date','Student Name','Class','Section','Roll Number','Status'],...currentExportDetails.map(x=>[x.date,x.name,x.class,x.section,x.roll,x.status])];
+    const wb=XLSX.utils.book_new(),summaryWs=XLSX.utils.aoa_to_sheet(summaryRows),detailsWs=XLSX.utils.aoa_to_sheet(detailRows);
+    summaryWs['!cols']=[{wch:14},{wch:23},{wch:12},{wch:10},{wch:12},{wch:12},{wch:16},{wch:18}];
+    detailsWs['!cols']=[{wch:14},{wch:30},{wch:16},{wch:16},{wch:16},{wch:16}];
+    summaryWs['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+    detailsWs['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:0},e:{r:1,c:5}}];
+    summaryWs['!autofilter']={ref:'A4:H'+summaryRows.length};detailsWs['!autofilter']={ref:'A4:F'+detailRows.length};
+    summaryWs['!freeze']={xSplit:0,ySplit:4};detailsWs['!freeze']={xSplit:0,ySplit:4};
+    XLSX.utils.book_append_sheet(wb,summaryWs,'Daily Summary');XLSX.utils.book_append_sheet(wb,detailsWs,'Student Details');
+    XLSX.writeFile(wb,'MS-Digital-Tech-Attendance-'+loadedFrom+'-to-'+loadedTo+'.xlsx');
+    appMessage('Formatted Excel workbook downloaded successfully.','success');
+   }catch(e){appMessage('Excel download failed: '+friendlyError(e),'error');}
   };
   $('#printAttendanceReport').onclick=()=>{
    if(!currentSummary.length){appMessage('Please load the report first.','error');return;}
