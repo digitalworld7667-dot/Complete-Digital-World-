@@ -1825,8 +1825,8 @@ async function renderPanel(){const panel=$('#panel');if(active!=='Live User Moni
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const setPreset=value=>{const end=isoToday();if(value==='custom')return;if(value==='single'||value==='today'){$('#reportFrom').value=end;$('#reportTo').value=end;return;}if(value==='thisMonth'){$('#reportFrom').value=end.slice(0,7)+'-01';$('#reportTo').value=end;return;}if(value==='previousMonth'){const d=new Date(end+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);const start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';const last=new Date(d.getFullYear(),d.getMonth()+1,0);const finish=last.getFullYear()+'-'+String(last.getMonth()+1).padStart(2,'0')+'-'+String(last.getDate()).padStart(2,'0');$('#reportFrom').value=start;$('#reportTo').value=finish;return;}const days=Number(value);$('#reportTo').value=end;$('#reportFrom').value=shiftDate(end,-(days-1));};
   $('#reportPreset').onchange=()=>{const v=$('#reportPreset').value;if(v!=='custom'){setPreset(v);$('#runAttendanceReport').click();}};
-  $('#reportFrom').onchange=()=>{if($('#reportPreset').value==='single')$('#reportTo').value=$('#reportFrom').value;else $('#reportPreset').value='custom';};
-  $('#reportTo').onchange=()=>{if($('#reportPreset').value==='single')$('#reportFrom').value=$('#reportTo').value;else $('#reportPreset').value='custom';};
+  $('#reportFrom').onchange=()=>{$('#reportPreset').value='custom';};
+  $('#reportTo').onchange=()=>{$('#reportPreset').value='custom';};
   async function fetchAll(query,label){
    let all=[],start=0,step=1000;
    while(true){const r=await query.range(start,start+step-1);if(r.error)throw r.error;const batch=r.data||[];all=all.concat(batch);if(batch.length<step)break;start+=step;if(all.length>=30000)throw new Error(label+' contains more than 30,000 records. Shorten the date range and try again.');}
